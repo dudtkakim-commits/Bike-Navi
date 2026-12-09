@@ -13,15 +13,16 @@
   <style>
     :root {
       --bg-dark: #0b1120;
-      --bg-glass: rgba(11, 17, 32, 0.56);
-      --bg-glass-strong: rgba(15, 23, 42, 0.86);
+      /* 헬스데이터 투명도를 높여 지도가 선명하게 비치도록 설정 */
+      --bg-glass: rgba(11, 17, 32, 0.30);
+      --bg-glass-strong: rgba(15, 23, 42, 0.78);
       --bg-card: #1e293b;
       --bg-card-sub: #131c31;
-      --border-glass: rgba(148, 163, 184, 0.28);
+      --border-glass: rgba(255, 255, 255, 0.28);
       --border-solid: #334155;
       --text-main: #f8fafc;
-      --text-sub: #cbd5e1;
-      --text-muted: #94a3b8;
+      --text-sub: #e2e8f0;
+      --text-muted: #cbd5e1;
       --accent-blue: #38bdf8;
       --accent-green: #22c55e;
       --accent-amber: #f59e0b;
@@ -54,15 +55,16 @@
       width: 100vw;
       height: 100dvh;
       overflow: hidden;
+      touch-action: pan-x pan-y;
     }
 
     #map-rotator {
       position: absolute;
-      width: 165%;
-      height: 165%;
-      top: -32.5%;
-      left: -32.5%;
-      transition: transform 0.35s ease-out;
+      width: 170%;
+      height: 170%;
+      top: -35%;
+      left: -35%;
+      transition: transform 0.45s ease-out;
       transform-origin: center center;
     }
 
@@ -71,18 +73,18 @@
       height: 100%;
     }
 
-    /* 정중앙 내 위치 고정 마커 */
+    /* 정중앙 내 위치 마커 (정북고정 시 진행 방향대로 회전) */
     .center-rider-marker {
       position: absolute;
       top: 50%;
       left: 50%;
       width: clamp(34px, 9vw, 42px);
       height: clamp(34px, 9vw, 42px);
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%) rotate(0deg);
       z-index: 15;
       pointer-events: none;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.85));
-      transition: transform 0.35s ease-out;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.9));
+      transition: transform 0.3s ease-out;
     }
 
     .center-pulse {
@@ -94,19 +96,19 @@
       transform: translate(-50%, -50%);
       border-radius: 50%;
       background: rgba(56, 189, 248, 0.22);
-      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
       z-index: 14;
       pointer-events: none;
     }
 
     /* =====================================================================
-       2. 상단 투명 플로팅 바 (메뉴 / 전용지도 / 센서상태)
+       2. 상단 투명 플로팅 바 (메뉴 / 경로지정 / 지도검색 / 센서상태)
        ===================================================================== */
     .hud-top {
       position: absolute;
       top: max(8px, env(safe-area-inset-top));
-      left: clamp(8px, 2.5vw, 14px);
-      right: clamp(8px, 2.5vw, 14px);
+      left: clamp(8px, 2.2vw, 14px);
+      right: clamp(8px, 2.2vw, 14px);
       z-index: 30;
       display: flex;
       flex-direction: column;
@@ -118,55 +120,59 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .top-left-group, .sensor-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .glass-pill {
       background: var(--bg-glass-strong);
       border: 1px solid var(--border-glass);
       color: var(--text-main);
-      border-radius: 20px;
-      padding: clamp(6px, 1.6vw, 8px) clamp(10px, 2.8vw, 13px);
-      font-size: clamp(11px, 3vw, 13px);
+      border-radius: 18px;
+      padding: clamp(6px, 1.5vw, 8px) clamp(8px, 2.2vw, 11px);
+      font-size: clamp(11px, 2.9vw, 12.5px);
       font-weight: 700;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      gap: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
     .glass-pill.active {
-      background: rgba(2, 132, 199, 0.9);
+      background: rgba(2, 132, 199, 0.92);
       border-color: #7dd3fc;
       color: #fff;
-    }
-
-    .sensor-pills {
-      display: flex;
-      gap: 5px;
     }
 
     .ble-pill {
       background: var(--bg-glass-strong);
       border: 1px solid var(--border-glass);
-      border-radius: 20px;
-      padding: clamp(5px, 1.5vw, 7px) clamp(9px, 2.4vw, 12px);
-      font-size: clamp(10.5px, 2.8vw, 12px);
+      border-radius: 18px;
+      padding: clamp(5px, 1.4vw, 7px) clamp(8px, 2vw, 11px);
+      font-size: clamp(10.5px, 2.7vw, 12px);
       font-weight: 700;
       color: var(--text-main);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      white-space: nowrap;
       cursor: pointer;
     }
 
     .ble-pill.connected {
       border-color: var(--accent-green);
-      background: rgba(20, 83, 45, 0.85);
+      background: rgba(20, 83, 45, 0.88);
     }
 
     .ble-pill.connecting {
@@ -178,6 +184,7 @@
       height: 8px;
       border-radius: 50%;
       background: #64748b;
+      flex-shrink: 0;
     }
 
     .dot.on {
@@ -189,7 +196,7 @@
       background: var(--accent-amber);
     }
 
-    /* 경로 안내 & 자동정지 상태 배너 */
+    /* 상태 배너 (경로 안내 / 직접 경로찍기 / 자동정지 / 전체화면 안내) */
     .status-banners {
       display: flex;
       flex-direction: column;
@@ -198,7 +205,7 @@
     }
 
     .nav-hud-bar {
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid var(--accent-amber);
       border-radius: 12px;
       padding: 7px 11px;
@@ -206,7 +213,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
+    }
+
+    .pick-hud-bar {
+      background: rgba(2, 132, 199, 0.92);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 7px 11px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: clamp(11.5px, 3vw, 13px);
+      font-weight: 800;
+      color: #fff;
     }
 
     .autopause-banner {
@@ -228,29 +249,29 @@
     }
 
     /* =====================================================================
-       3. 우측 플로팅 지도 조작 버튼 (확대/축소, 정중앙고정, 정북고정)
+       3. 우측 플로팅 지도 조작 버튼 (확대/축소, 중앙고정, 정북고정, 자전거길)
        ===================================================================== */
     .map-side-controls {
       position: absolute;
-      right: clamp(8px, 2.5vw, 14px);
-      top: 32%;
-      transform: translateY(-30%);
+      right: clamp(8px, 2.2vw, 14px);
+      top: 30%;
+      transform: translateY(-28%);
       z-index: 25;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .map-sq-btn {
-      width: clamp(38px, 10vw, 44px);
-      height: clamp(38px, 10vw, 44px);
+      width: clamp(40px, 10.5vw, 46px);
+      height: clamp(40px, 10.5vw, 46px);
       border-radius: 12px;
       background: var(--bg-glass-strong);
       border: 1px solid var(--border-glass);
       color: var(--text-main);
       font-size: clamp(15px, 4.2vw, 18px);
       font-weight: 800;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -267,19 +288,19 @@
     }
 
     .map-sq-btn span.mini-txt {
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 700;
       margin-top: 1px;
     }
 
     /* =====================================================================
-       4. 하단 투명 헬스데이터 오버레이 창 (지도 위 직접 배치)
+       4. 하단 투명 헬스데이터 오버레이 창 (투명도 상향 + 회색 라벨 글씨 확대)
        ===================================================================== */
     .hud-bottom {
       position: absolute;
       bottom: max(8px, env(safe-area-inset-bottom));
-      left: clamp(8px, 2.5vw, 14px);
-      right: clamp(8px, 2.5vw, 14px);
+      left: clamp(8px, 2.2vw, 14px);
+      right: clamp(8px, 2.2vw, 14px);
       z-index: 30;
       display: flex;
       flex-direction: column;
@@ -287,44 +308,58 @@
       pointer-events: none;
     }
 
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
     .gps-mini-tag {
-      align-self: flex-start;
-      background: rgba(11, 17, 32, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(11, 17, 32, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 8px;
-      padding: 3px 8px;
-      font-size: clamp(10px, 2.6vw, 11px);
-      color: var(--text-sub);
-      backdrop-filter: blur(4px);
+      padding: 3px 9px;
+      font-size: clamp(11px, 3vw, 12.5px);
+      font-weight: 700;
+      color: #f1f5f9;
+      backdrop-filter: blur(3px);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
     /* 투명 핵심 계기판 (속도 / 심박존 / 케이던스) */
     .transparent-primary-grid {
       display: grid;
       grid-template-columns: 1.15fr 1.25fr 1fr;
-      gap: clamp(5px, 1.6vw, 8px);
+      gap: clamp(5px, 1.5vw, 8px);
       pointer-events: auto;
     }
 
     .t-card {
       background: var(--bg-glass);
-      border: 1px solid var(--border-glass);
+      border: 1.2px solid var(--border-glass);
       border-radius: 14px;
-      padding: clamp(6px, 1.8vw, 10px) clamp(4px, 1.2vw, 6px);
-      backdrop-filter: blur(6px);
+      padding: clamp(6px, 1.8vw, 10px) clamp(3px, 1vw, 6px);
+      backdrop-filter: blur(3px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98), 0 0 10px rgba(0, 0, 0, 0.85);
       transition: border-color 0.25s, background-color 0.25s;
     }
 
+    /* 회색 라벨 글씨 크기 확대 (카드 내부에 깔끔히 맞도록 clamp 적용) */
     .t-label {
-      font-size: clamp(9.5px, 2.6vw, 11px);
+      font-size: clamp(11.5px, 3.2vw, 13.5px);
       font-weight: 800;
-      color: var(--text-sub);
-      letter-spacing: 0.4px;
+      color: #e2e8f0;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .t-value {
@@ -345,9 +380,10 @@
     }
 
     .t-unit {
-      font-size: clamp(10px, 2.6vw, 11.5px);
-      font-weight: 700;
-      color: var(--text-sub);
+      font-size: clamp(11.5px, 3.1vw, 13.5px);
+      font-weight: 800;
+      color: #e2e8f0;
+      white-space: nowrap;
     }
 
     /* 심박수 존 배지 */
@@ -355,42 +391,53 @@
       margin-top: 2px;
       padding: 2px 7px;
       border-radius: 10px;
-      font-size: clamp(9.5px, 2.6vw, 11px);
+      font-size: clamp(10.5px, 2.9vw, 12px);
       font-weight: 800;
-      background: rgba(148, 163, 184, 0.25);
-      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.55);
+      color: #f8fafc;
       white-space: nowrap;
+      max-width: 96%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* 투명 보조 계기판 (시간, 거리, 평속, 고도, 칼로리) */
+    /* 투명 보조 계기판 (운동시간, 총거리, 평균속도, 현재고도, 칼로리) */
     .transparent-sub-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: clamp(4px, 1.2vw, 6px);
+      gap: clamp(4px, 1.1vw, 6px);
       pointer-events: auto;
     }
 
     .t-sub-card {
       background: var(--bg-glass);
-      border: 1px solid var(--border-glass);
+      border: 1.2px solid var(--border-glass);
       border-radius: 10px;
-      padding: clamp(5px, 1.3vw, 7px) 2px;
-      backdrop-filter: blur(6px);
+      padding: clamp(5px, 1.4vw, 7px) 2px;
+      backdrop-filter: blur(3px);
       text-align: center;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98), 0 0 8px rgba(0, 0, 0, 0.85);
     }
 
+    /* 하단 보조 카드 회색 글씨 확대 (4글자 한글이 한 줄에 꽉 차도록 최적화) */
     .t-sub-lbl {
-      font-size: clamp(9px, 2.4vw, 10.5px);
-      color: var(--text-sub);
-      margin-bottom: 1px;
+      font-size: clamp(11px, 3vw, 12.5px);
+      font-weight: 800;
+      color: #e2e8f0;
+      letter-spacing: -0.4px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .t-sub-val {
-      font-size: clamp(12px, 3.4vw, 15px);
-      font-weight: 800;
+      font-size: clamp(12.5px, 3.5vw, 15.5px);
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
-      color: #fff;
+      color: #ffffff;
+      white-space: nowrap;
     }
 
     /* 하단 주행 컨트롤 바 */
@@ -405,7 +452,7 @@
       border: none;
       border-radius: 12px;
       padding: clamp(10px, 2.6vw, 13px) 6px;
-      font-size: clamp(12px, 3.3vw, 14px);
+      font-size: clamp(12.5px, 3.4vw, 14.5px);
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -417,8 +464,8 @@
 
     .btn-go { background: var(--accent-green); color: #052e16; }
     .btn-pause { background: var(--accent-amber); color: #451a03; }
-    .btn-finish { background: rgba(30, 41, 59, 0.92); color: #f8fafc; border: 1px solid var(--border-glass); }
-    .btn-records { background: rgba(2, 132, 199, 0.92); color: #fff; border: 1px solid #7dd3fc; }
+    .btn-finish { background: rgba(30, 41, 59, 0.88); color: #f8fafc; border: 1px solid var(--border-glass); }
+    .btn-records { background: rgba(2, 132, 199, 0.90); color: #fff; border: 1px solid #7dd3fc; }
 
     /* =====================================================================
        5. 전용 전체화면 창 (카카오맵 전용창 / 기록조회창 / 신체정보 메뉴창)
@@ -455,7 +502,7 @@
       border: none;
       border-radius: 10px;
       padding: 7px 12px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -483,7 +530,7 @@
       border-radius: 10px;
       padding: 10px 12px;
       color: #fff;
-      font-size: 13.5px;
+      font-size: 14px;
       user-select: text;
     }
 
@@ -499,8 +546,8 @@
       border: 1px solid var(--border-solid);
       color: var(--text-sub);
       border-radius: 16px;
-      padding: 5px 10px;
-      font-size: 11.5px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -579,7 +626,7 @@
     }
 
     .record-date {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--accent-blue);
     }
@@ -609,13 +656,14 @@
     }
 
     .detail-box .lbl {
-      font-size: 10.5px;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--text-muted);
       margin-bottom: 3px;
     }
 
     .detail-box .val {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       color: #fff;
     }
@@ -672,7 +720,7 @@
     }
 
     .form-section h3 {
-      font-size: 14px;
+      font-size: 14.5px;
       color: var(--accent-blue);
     }
 
@@ -689,7 +737,7 @@
     }
 
     .field-box label {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-sub);
       font-weight: 700;
     }
@@ -699,7 +747,7 @@
       grid-template-columns: 1.4fr 1fr 0.3fr 1fr;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 12.5px;
     }
 
     .zone-input {
@@ -710,7 +758,7 @@
       padding: 7px 6px;
       color: #fff;
       text-align: center;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
       user-select: text;
     }
@@ -737,7 +785,7 @@
 <!-- =======================================================================
      1. 메인 주행 화면 (전체화면 카카오맵 + 투명 헬스데이터 오버레이)
      ======================================================================= -->
-<div class="main-screen">
+<div id="main-screen" class="main-screen">
   <div id="map-rotator">
     <div id="main-map"></div>
   </div>
@@ -746,7 +794,7 @@
     <div>카카오맵을 불러오는 중입니다...</div>
   </div>
 
-  <!-- 화면 정중앙 내 위치 고정 마커 -->
+  <!-- 화면 정중앙 내 위치 마커 (정북고정 시 진행 방향대로 회전) -->
   <div class="center-pulse"></div>
   <svg class="center-rider-marker" id="rider-arrow" viewBox="0 0 40 40">
     <polygon points="20,3 35,35 20,27 5,35" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
@@ -755,8 +803,9 @@
   <!-- 상단 투명 플로팅 툴바 -->
   <div class="hud-top">
     <div class="top-row">
-      <div style="display:flex; gap:5px;">
+      <div class="top-left-group">
         <button class="glass-pill" onclick="openMenuView()">☰ 메뉴</button>
+        <button id="btn-main-pick" class="glass-pill" onclick="startMainMapPick()">📍 경로지정</button>
         <button class="glass-pill" onclick="openExplorerView()">🗺️ 지도검색</button>
       </div>
 
@@ -773,26 +822,35 @@
     </div>
 
     <div class="status-banners">
-      <!-- 자동 정지 알림 배너 -->
+      <!-- 메인 화면 직접 경로지정 안내 배너 -->
+      <div id="pick-hud-bar" class="pick-hud-bar">
+        <span>📍 지도 터치로 목적지 지정 (<span id="main-pick-cnt">0</span>개)</span>
+        <div style="display:flex; gap:5px;">
+          <button onclick="finishMainMapPick()" style="background:#052e16; color:#4ade80; border:1px solid #4ade80; border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:800; cursor:pointer;">안내시작</button>
+          <button onclick="cancelMainMapPick()" style="background:rgba(15,23,42,0.7); color:#fff; border:1px solid #fff; border-radius:8px; padding:4px 8px; font-size:11.5px; font-weight:700; cursor:pointer;">취소</button>
+        </div>
+      </div>
+
+      <!-- 자동 일시정지 배너 (5초 이상 미이동 시) -->
       <div id="autopause-banner" class="autopause-banner">
-        ⏸ 자동 일시정지 중 (움직임 감지 시 자동 재개)
+        ⏸ 자동 일시정지 중 (5초 이상 미이동 · 이동 시 자동 재개)
       </div>
 
       <!-- 목적지 안내 HUD -->
       <div id="nav-hud-bar" class="nav-hud-bar">
         <div style="overflow:hidden;">
-          <div id="nav-dest-name" style="font-size:12px; font-weight:800; color:#fbbf24; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">목적지 안내</div>
-          <div id="nav-dest-info" style="font-size:11.5px; font-weight:700; color:#fff;">남은 거리 -- km · 예상 --분</div>
+          <div id="nav-dest-name" style="font-size:12.5px; font-weight:800; color:#fbbf24; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">목적지 안내</div>
+          <div id="nav-dest-info" style="font-size:12px; font-weight:700; color:#fff;">남은 거리 -- km · 예상 --분</div>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-          <span id="nav-arrow-icon" style="font-size:15px; font-weight:800; color:#38bdf8;">⬆</span>
-          <button onclick="clearRoute()" style="background:rgba(239,68,68,0.25); border:1px solid #ef4444; color:#fca5a5; border-radius:8px; padding:4px 8px; font-size:11px; font-weight:700; cursor:pointer;">종료</button>
+          <span id="nav-arrow-icon" style="font-size:16px; font-weight:800; color:#38bdf8;">⬆</span>
+          <button onclick="clearRoute()" style="background:rgba(239,68,68,0.28); border:1px solid #ef4444; color:#fca5a5; border-radius:8px; padding:4px 8px; font-size:11.5px; font-weight:700; cursor:pointer;">종료</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 우측 플로팅 지도 컨트롤 (확대/축소, 정중앙 고정, 정북 고정) -->
+  <!-- 우측 플로팅 지도 컨트롤 (확대/축소, 중앙고정, 정북고정, 자전거길) -->
   <div class="map-side-controls">
     <button class="map-sq-btn" onclick="zoomMainMap(-1)" title="지도 확대">+</button>
     <button class="map-sq-btn" onclick="zoomMainMap(1)" title="지도 축소">−</button>
@@ -809,7 +867,10 @@
 
   <!-- 하단 투명 헬스데이터 오버레이 창 -->
   <div class="hud-bottom">
-    <div id="gps-badge" class="gps-mini-tag">GPS 수신 대기 중...</div>
+    <div class="status-strip">
+      <div id="gps-badge" class="gps-mini-tag">GPS 수신 대기 중...</div>
+      <div id="fs-hint-tag" class="gps-mini-tag" style="display:none; color:#7dd3fc; cursor:pointer;" onclick="requestAppFullScreen()">⛶ 전체화면 전환</div>
+    </div>
 
     <!-- 핵심 계기판: 속도 / 심박수(존1~5) / 케이던스 -->
     <div class="transparent-primary-grid">
@@ -822,7 +883,7 @@
       <div id="hr-card" class="t-card">
         <span class="t-label">HEART RATE</span>
         <span id="val-hr" class="t-value" style="color:#f87171;">--</span>
-        <span id="hr-zone-badge" class="hr-zone-pill">대기 중</span>
+        <span id="hr-zone-badge" class="hr-zone-pill">센서 대기</span>
       </div>
 
       <div class="t-card">
@@ -832,7 +893,7 @@
       </div>
     </div>
 
-    <!-- 보조 주행 수치: 시간 / 거리 / 평속 / 고도 / 칼로리 -->
+    <!-- 보조 주행 수치: 운동시간 / 총거리 / 평균속도 / 현재고도 / 칼로리 -->
     <div class="transparent-sub-grid">
       <div class="t-sub-card">
         <div class="t-sub-lbl">운동시간</div>
@@ -916,10 +977,8 @@
     </div>
   </div>
 
-  <!-- 기록 목록 영역 -->
   <div id="record-list-container" class="scroll-body"></div>
 
-  <!-- 선택한 날짜의 상세 기록 & 이동지도 영역 -->
   <div id="record-detail-container" class="scroll-body" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <span id="detail-date-title" style="font-size:14px; font-weight:800; color:#38bdf8;"></span>
@@ -931,7 +990,7 @@
 
     <div id="detail-stats-grid" class="stat-grid-detail"></div>
 
-    <div style="font-size:12.5px; font-weight:800; color:var(--text-sub); margin-top:4px;">📍 이동 경로 지도 (우측 상단 버튼으로 전체화면 전환)</div>
+    <div style="font-size:13px; font-weight:800; color:var(--text-sub); margin-top:4px;">📍 이동 경로 지도 (우측 상단 버튼으로 전체화면 전환)</div>
     <div id="replay-map-wrapper" class="replay-map-wrapper">
       <div id="replay-map"></div>
       <button id="btn-replay-fs" class="replay-fs-btn" onclick="toggleReplayMapFullScreen()">⛶ 지도 전체화면</button>
@@ -975,7 +1034,7 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-        <span style="font-size:12px; font-weight:800; color:var(--text-sub);">심박수 존 (Zone 1 ~ Zone 5 BPM)</span>
+        <span style="font-size:12.5px; font-weight:800; color:var(--text-sub);">심박수 존 (Zone 1 ~ Zone 5 BPM)</span>
         <button class="cat-chip" style="color:#38bdf8; border-color:#38bdf8;" onclick="autoCalcZonesByAge()">나이 기준 자동계산</button>
       </div>
 
@@ -1016,10 +1075,10 @@
     <!-- 블루투스 센서 자동 연결 관리 -->
     <div class="form-section">
       <h3>📡 블루투스 센서 자동연결 관리</h3>
-      <p style="font-size:12px; color:var(--text-muted); line-height:1.45;">
-        한 번 연결한 센서는 기기 ID가 저장되어 다음 실행 시 자동으로 연결됩니다. 다른 센서로 교체할 때만 재검색을 누르세요.
+      <p style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">
+        한 번 연결한 센서는 기기 ID가 저장되어 다음 실행 시 자동으로 연결됩니다. 다른 센서로 교체할 때만 새로 페어링을 누르세요.
       </p>
-      <div style="font-size:12px; color:var(--text-sub);" id="saved-sensor-info">저장된 센서 정보 불러오는 중...</div>
+      <div style="font-size:12.5px; color:var(--text-sub);" id="saved-sensor-info">저장된 센서 정보 불러오는 중...</div>
       <div class="form-grid-2">
         <button class="action-btn btn-finish" onclick="pairNewSensor('hr')">❤️ 티커핏 새로 페어링</button>
         <button class="action-btn btn-finish" onclick="pairNewSensor('cad')">🔄 M2Me 새로 페어링</button>
@@ -1029,7 +1088,7 @@
     <!-- 화면 및 API 키 설정 -->
     <div class="form-section">
       <h3>⚙️ 화면 및 카카오 API 키 설정</h3>
-      <button class="action-btn btn-records" onclick="toggleFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
+      <button class="action-btn btn-records" onclick="requestAppFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
       <div class="search-input-row" style="margin-top:4px;">
         <input id="menu-kakao-key" class="std-input" type="text" placeholder="카카오 JavaScript 앱 키" />
         <button class="glass-pill active" style="border-radius:10px;" onclick="saveKakaoKeyFromMenu()">키 저장</button>
@@ -1043,12 +1102,12 @@
   // 1. 기본 상수 및 PWA Standalone Manifest 주입
   // =========================================================================
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
-  const KEY_API = "bikenavi_kakao_key_v2";
-  const KEY_PROFILE = "bikenavi_body_profile_v2";
-  const KEY_RECORDS = "bikenavi_saved_rides_v2";
-  const KEY_ACTIVE_SESSION = "bikenavi_active_session_v2";
-  const KEY_BLE_HR = "bikenavi_ble_hr_device";
-  const KEY_BLE_CAD = "bikenavi_ble_cad_device";
+  const KEY_API = "bikenavi_kakao_key_v3";
+  const KEY_PROFILE = "bikenavi_body_profile_v3";
+  const KEY_RECORDS = "bikenavi_saved_rides_v3";
+  const KEY_ACTIVE_SESSION = "bikenavi_active_session_v3";
+  const KEY_BLE_HR = "bikenavi_ble_hr_device_v3";
+  const KEY_BLE_CAD = "bikenavi_ble_cad_device_v3";
 
   (function setupPwaManifest() {
     const iconSvg = encodeURIComponent(
@@ -1072,21 +1131,53 @@
     document.getElementById("pwa-manifest").href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
   })();
 
-  async function toggleFullScreen() {
-    try {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        const el = document.documentElement;
-        if (el.requestFullscreen) await el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
-      }
-    } catch (_) {}
+  // =========================================================================
+  // 2. 실행 시 자동 전체화면 전환 (주소창 숨김)
+  // =========================================================================
+  function isAppInFullScreen() {
+    return !!(
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone ||
+      document.fullscreenElement ||
+      document.webkitFullscreenElement
+    );
   }
 
+  async function requestAppFullScreen() {
+    if (isAppInFullScreen()) {
+      document.getElementById("fs-hint-tag").style.display = "none";
+      return;
+    }
+    try {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        await el.requestFullscreen({ navigationUI: "hide" });
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      }
+      document.getElementById("fs-hint-tag").style.display = "none";
+    } catch (_) {
+      // 브라우저 보안상 사용자 터치가 선행되어야 할 때 힌트 표시 후 첫 터치 시 즉시 전환
+      document.getElementById("fs-hint-tag").style.display = "inline-block";
+    }
+    try { window.scrollTo(0, 1); } catch (_) {}
+  }
+
+  document.addEventListener("fullscreenchange", () => {
+    document.getElementById("fs-hint-tag").style.display = isAppInFullScreen() ? "none" : "inline-block";
+    setTimeout(() => { if (mainMap) mainMap.relayout(); }, 150);
+  });
+
+  // 화면 어디든 첫 터치/클릭 시 주소창 숨김(전체화면) + 미연결 BLE 센서 재시도
+  function onFirstUserGesture() {
+    requestAppFullScreen();
+    triggerBleAutoConnectCycle();
+  }
+  document.addEventListener("pointerdown", onFirstUserGesture, { capture: true });
+  document.addEventListener("touchstart", onFirstUserGesture, { capture: true, passive: true });
+
   // =========================================================================
-  // 2. 신체정보 & 심박 존(Zone 1~5) 상태 관리
+  // 3. 신체정보 & 심박 존(Zone 1~5) 상태 관리
   // =========================================================================
   let bodyProfile = {
     height: 175,
@@ -1094,20 +1185,18 @@
     age: 45,
     gender: "male",
     zones: [
-      { zone: 1, name: "회복", min: 88, max: 105, color: "#38bdf8", bg: "rgba(56, 189, 248, 0.22)" },
-      { zone: 2, name: "지방연소", min: 106, max: 122, color: "#22c55e", bg: "rgba(34, 197, 94, 0.22)" },
-      { zone: 3, name: "유산소", min: 123, max: 140, color: "#eab308", bg: "rgba(234, 179, 8, 0.24)" },
-      { zone: 4, name: "무산소/역치", min: 141, max: 157, color: "#f97316", bg: "rgba(249, 115, 22, 0.26)" },
-      { zone: 5, name: "최대강도", min: 158, max: 185, color: "#ef4444", bg: "rgba(239, 68, 68, 0.28)" }
+      { zone: 1, name: "회복", min: 88, max: 105, color: "#38bdf8", bg: "rgba(56, 189, 248, 0.25)" },
+      { zone: 2, name: "지방연소", min: 106, max: 122, color: "#22c55e", bg: "rgba(34, 197, 94, 0.25)" },
+      { zone: 3, name: "유산소", min: 123, max: 140, color: "#eab308", bg: "rgba(234, 179, 8, 0.28)" },
+      { zone: 4, name: "무산소/역치", min: 141, max: 157, color: "#f97316", bg: "rgba(249, 115, 22, 0.30)" },
+      { zone: 5, name: "최대강도", min: 158, max: 185, color: "#ef4444", bg: "rgba(239, 68, 68, 0.32)" }
     ]
   };
 
   function loadBodyProfile() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY_PROFILE));
-      if (saved && saved.zones && saved.zones.length === 5) {
-        bodyProfile = saved;
-      }
+      if (saved && saved.zones && saved.zones.length === 5) bodyProfile = saved;
     } catch (_) {}
     syncProfileToForm();
   }
@@ -1127,13 +1216,7 @@
   function autoCalcZonesByAge() {
     const age = parseInt(document.getElementById("prof-age").value, 10) || 40;
     const maxHr = Math.max(120, 220 - age);
-    const ratios = [
-      [0.50, 0.60],
-      [0.60, 0.70],
-      [0.70, 0.80],
-      [0.80, 0.90],
-      [0.90, 1.05]
-    ];
+    const ratios = [[0.50, 0.60], [0.60, 0.70], [0.70, 0.80], [0.80, 0.90], [0.90, 1.05]];
     ratios.forEach(([rMin, rMax], idx) => {
       const n = idx + 1;
       document.getElementById(`z${n}-min`).value = Math.round(maxHr * rMin) + (idx > 0 ? 1 : 0);
@@ -1148,11 +1231,11 @@
     bodyProfile.gender = document.getElementById("prof-gender").value;
 
     const meta = [
-      { zone: 1, name: "회복", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.22)" },
-      { zone: 2, name: "지방연소", color: "#22c55e", bg: "rgba(34, 197, 94, 0.22)" },
-      { zone: 3, name: "유산소", color: "#eab308", bg: "rgba(234, 179, 8, 0.24)" },
-      { zone: 4, name: "무산소/역치", color: "#f97316", bg: "rgba(249, 115, 22, 0.26)" },
-      { zone: 5, name: "최대강도", color: "#ef4444", bg: "rgba(239, 68, 68, 0.28)" }
+      { zone: 1, name: "회복", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.25)" },
+      { zone: 2, name: "지방연소", color: "#22c55e", bg: "rgba(34, 197, 94, 0.25)" },
+      { zone: 3, name: "유산소", color: "#eab308", bg: "rgba(234, 179, 8, 0.28)" },
+      { zone: 4, name: "무산소/역치", color: "#f97316", bg: "rgba(249, 115, 22, 0.30)" },
+      { zone: 5, name: "최대강도", color: "#ef4444", bg: "rgba(239, 68, 68, 0.32)" }
     ];
 
     bodyProfile.zones = meta.map((m, idx) => {
@@ -1177,27 +1260,22 @@
     if (!bpm || bpm <= 0) {
       valEl.textContent = "--";
       valEl.style.color = "#f87171";
-      badgeEl.textContent = "대기 중";
-      badgeEl.style.background = "rgba(148, 163, 184, 0.25)";
-      badgeEl.style.color = "#e2e8f0";
-      cardEl.style.borderColor = "rgba(148, 163, 184, 0.28)";
+      badgeEl.textContent = "센서 대기";
+      badgeEl.style.background = "rgba(15, 23, 42, 0.55)";
+      badgeEl.style.color = "#f8fafc";
+      cardEl.style.borderColor = "rgba(255, 255, 255, 0.28)";
       return;
     }
 
     valEl.textContent = bpm;
     let matched = bodyProfile.zones[0];
     if (bpm < bodyProfile.zones[0].min) {
-      matched = { zone: 0, name: "안정", color: "#94a3b8", bg: "rgba(148, 163, 184, 0.25)" };
+      matched = { zone: 0, name: "안정", color: "#e2e8f0", bg: "rgba(15, 23, 42, 0.65)" };
     } else {
       for (const z of bodyProfile.zones) {
-        if (bpm >= z.min && bpm <= z.max) {
-          matched = z;
-          break;
-        }
+        if (bpm >= z.min && bpm <= z.max) { matched = z; break; }
       }
-      if (bpm > bodyProfile.zones[4].max) {
-        matched = bodyProfile.zones[4];
-      }
+      if (bpm > bodyProfile.zones[4].max) matched = bodyProfile.zones[4];
     }
 
     valEl.style.color = matched.color;
@@ -1208,25 +1286,38 @@
   }
 
   // =========================================================================
-  // 3. 지도 및 주행 상태 변수
+  // 4. 지도 · 3초 자동복귀 · 정북고정(경로 정북고정 + 손회전 5초 복귀) 상태
   // =========================================================================
   let mainMap = null;
   let explorerMap = null;
   let replayMap = null;
   let placesService = null;
 
-  let centerLocked = true; // 현위치 정중앙 고정
-  let northLocked = true;  // 정북 고정 기본값 (false 시 헤딩업)
+  let centerLocked = true;
+  let northLocked = true; // true: 안내 경로·지도 정북 고정, 내 아이콘만 회전
   let bicycleLayerOn = true;
   let currentHeading = 0;
 
-  // 경로 안내
+  // 3초 뒤 현재 위치 자동 복귀 타이머
+  let autoRecenterTimer = null;
+
+  // 두 손가락 지도 회전 및 5초 뒤 정북 자동 복귀 상태
+  let manualMapAngle = 0;
+  let isTwoFingerRotating = false;
+  let touchStartAngle = 0;
+  let baseMapAngle = 0;
+  let northResetTimer = null;
+
+  // 경로 안내 및 메인 직접 경로찍기
   let activeDestination = null;
   let routePolyline = null;
   let destMarker = null;
   let routePathCoords = [];
 
-  // 전용창 선택 장소
+  let isMainPickMode = false;
+  let mainPickedPoints = [];
+  let mainPickMarkers = [];
+
   let explorerMarker = null;
   let selectedExplorerPlace = null;
 
@@ -1239,7 +1330,7 @@
   let currentCadence = 0;
   let lastCadenceTs = 0;
 
-  // 운동 세션 기록 & 자동정지
+  // 운동 세션 기록 & 5초 자동정지
   let isWorkoutActive = false;
   let isManualPaused = false;
   let isAutoPaused = false;
@@ -1248,39 +1339,36 @@
   let movingSeconds = 0;
   let totalDistanceKm = 0;
   let totalCalories = 0;
-
   let maxSpeedKmh = 0;
   let minSpeedKmh = Infinity;
-
   let maxHr = 0;
   let minHr = Infinity;
   let hrSum = 0;
   let hrCount = 0;
-
   let maxAlt = -Infinity;
   let minAlt = Infinity;
 
   let lastTrackLat = null;
   let lastTrackLng = null;
-  let trackPoints = []; // [{lat, lng, speed, hr, cad, alt, t}]
+  let trackPoints = [];
   let trackPolyline = null;
   let workoutTimer = null;
   let wakeLock = null;
 
   // =========================================================================
-  // 4. 초기화 및 카카오맵 SDK 로드
+  // 5. 초기화 및 카카오맵 SDK 로드
   // =========================================================================
   window.addEventListener("DOMContentLoaded", () => {
+    requestAppFullScreen();
     loadBodyProfile();
     restoreActiveSession();
     startGPS();
     initAutoBluetoothConnect();
+    initTwoFingerMapRotation();
 
     const savedKey = localStorage.getItem(KEY_API) || DEFAULT_KAKAO_APP_KEY;
     document.getElementById("menu-kakao-key").value = savedKey;
-    if (savedKey) {
-      loadKakaoMapSDK(savedKey);
-    }
+    if (savedKey) loadKakaoMapSDK(savedKey);
   });
 
   function saveKakaoKeyFromMenu() {
@@ -1294,9 +1382,7 @@
     const script = document.createElement("script");
     script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(appKey)}&libraries=services&autoload=false`;
     script.onload = () => {
-      kakao.maps.load(() => {
-        initMainMap();
-      });
+      kakao.maps.load(() => initMainMap());
     };
     script.onerror = () => {
       document.getElementById("map-load-msg").innerHTML = `
@@ -1331,10 +1417,33 @@
       strokeStyle: "solid"
     });
 
-    // 지도를 손으로 드래그하면 정중앙 고정 해제
+    // 지도 이동 시작 시 자동복귀 타이머 일시 해제
     kakao.maps.event.addListener(mainMap, "dragstart", () => {
       centerLocked = false;
       document.getElementById("btn-center-lock").classList.remove("active");
+      if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
+    });
+
+    // 지도 이동 완료 후 3초 뒤 현재 위치로 자동 복귀 (직접 경로지정 모드 중이 아닐 때)
+    kakao.maps.event.addListener(mainMap, "dragend", () => {
+      if (!isMainPickMode) {
+        scheduleAutoRecenter(3000);
+      }
+    });
+
+    // 메인 화면 직접 경로지정 모드일 때 지도 터치 좌표 추가
+    kakao.maps.event.addListener(mainMap, "click", (mouseEvent) => {
+      if (!isMainPickMode) return;
+      const lat = mouseEvent.latLng.getLat();
+      const lng = mouseEvent.latLng.getLng();
+      mainPickedPoints.push({ lat, lng });
+      document.getElementById("main-pick-cnt").textContent = mainPickedPoints.length;
+
+      const marker = new kakao.maps.Marker({
+        map: mainMap,
+        position: new kakao.maps.LatLng(lat, lng)
+      });
+      mainPickMarkers.push(marker);
     });
 
     window.addEventListener("resize", () => {
@@ -1347,7 +1456,27 @@
     });
   }
 
-  // 지도 확대(-1) / 축소(+1)
+  // 3초 뒤 현재 위치 정중앙으로 자동 복귀 예약
+  function scheduleAutoRecenter(delayMs = 3000) {
+    if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
+    autoRecenterTimer = setTimeout(() => {
+      if (!isMainPickMode) {
+        enableCenterLock(true);
+      }
+    }, delayMs);
+  }
+
+  function enableCenterLock(smoothPan = false) {
+    if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
+    centerLocked = true;
+    document.getElementById("btn-center-lock").classList.add("active");
+    if (mainMap && currentLat !== null && currentLng !== null) {
+      const pos = new kakao.maps.LatLng(currentLat, currentLng);
+      if (smoothPan) mainMap.panTo(pos);
+      else mainMap.setCenter(pos);
+    }
+  }
+
   function zoomMainMap(delta) {
     if (!mainMap) return;
     const nextLevel = Math.min(14, Math.max(1, mainMap.getLevel() + delta));
@@ -1357,18 +1486,16 @@
     }
   }
 
-  // 현위치 정중앙 고정 복귀
-  function enableCenterLock() {
-    centerLocked = true;
-    document.getElementById("btn-center-lock").classList.add("active");
-    if (mainMap && currentLat !== null && currentLng !== null) {
-      mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
-    }
+  // 정북고정(안내 경로 정북 고정, 내 아이콘 회전) <-> 헤딩업 전환
+  function toggleNorthLock() {
+    if (northResetTimer) clearTimeout(northResetTimer);
+    northLocked = !northLocked;
+    manualMapAngle = 0;
+    updateNorthButtonUI();
+    updateOrientationVisuals();
   }
 
-  // 정북 고정 / 헤딩업 회전 전환
-  function toggleNorthLock() {
-    northLocked = !northLocked;
+  function updateNorthButtonUI() {
     const btn = document.getElementById("btn-north-lock");
     const txt = document.getElementById("txt-north-mode");
     if (northLocked) {
@@ -1378,21 +1505,75 @@
       btn.classList.remove("active");
       txt.textContent = "헤딩업";
     }
-    updateOrientationVisuals();
   }
 
   function updateOrientationVisuals() {
     const rotator = document.getElementById("map-rotator");
     const arrow = document.getElementById("rider-arrow");
-    if (northLocked) {
-      // 정북 고정: 지도는 0도 유지, 중앙 화살표만 진행 방향으로 회전
-      rotator.style.transform = "rotate(0deg)";
-      arrow.style.transform = `translate(-50%, -50%) rotate(${currentHeading}deg)`;
-    } else {
-      // 헤딩업: 지도가 진행 방향 반대로 회전, 중앙 화살표는 위(12시) 고정
-      rotator.style.transform = `rotate(${-currentHeading}deg)`;
-      arrow.style.transform = "translate(-50%, -50%) rotate(0deg)";
+
+    if (isTwoFingerRotating) {
+      // 손으로 지도를 직접 회전시키는 중
+      rotator.style.transform = `rotate(${manualMapAngle}deg)`;
+      arrow.style.transform = `translate(-50%, -50%) rotate(${currentHeading + manualMapAngle}deg)`;
+      return;
     }
+
+    if (northLocked) {
+      // 정북고정: 지도와 안내 경로는 0도(정북) 고정, 중앙 내 아이콘만 진행 방향으로 회전
+      rotator.style.transform = `rotate(${manualMapAngle}deg)`;
+      arrow.style.transform = `translate(-50%, -50%) rotate(${currentHeading + manualMapAngle}deg)`;
+    } else {
+      // 헤딩업: 지도가 진행 방향 반대로 회전, 내 아이콘은 12시 방향
+      rotator.style.transform = `rotate(${-currentHeading}deg)`;
+      arrow.style.transform = `translate(-50%, -50%) rotate(0deg)`;
+    }
+  }
+
+  // 두 손가락 터치 지도 회전 + 손 뗀 후 5초 뒤 정북(0°) 자동 고정
+  function initTwoFingerMapRotation() {
+    const screenEl = document.getElementById("main-screen");
+    const rotator = document.getElementById("map-rotator");
+    const arrow = document.getElementById("rider-arrow");
+
+    screenEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        isTwoFingerRotating = true;
+        if (northResetTimer) clearTimeout(northResetTimer);
+        rotator.style.transition = "none";
+        arrow.style.transition = "none";
+        touchStartAngle = getTwoFingerAngle(e.touches[0], e.touches[1]);
+        baseMapAngle = northLocked ? manualMapAngle : -currentHeading;
+      }
+    }, { passive: true });
+
+    screenEl.addEventListener("touchmove", (e) => {
+      if (isTwoFingerRotating && e.touches.length === 2) {
+        const curAngle = getTwoFingerAngle(e.touches[0], e.touches[1]);
+        manualMapAngle = baseMapAngle + (curAngle - touchStartAngle);
+        updateOrientationVisuals();
+      }
+    }, { passive: true });
+
+    screenEl.addEventListener("touchend", (e) => {
+      if (isTwoFingerRotating && e.touches.length < 2) {
+        isTwoFingerRotating = false;
+        rotator.style.transition = "transform 0.45s ease-out";
+        arrow.style.transition = "transform 0.3s ease-out";
+
+        // 손으로 회전시킨 후 5초 뒤 정북(0도)으로 자동 복귀 고정
+        if (northResetTimer) clearTimeout(northResetTimer);
+        northResetTimer = setTimeout(() => {
+          manualMapAngle = 0;
+          northLocked = true;
+          updateNorthButtonUI();
+          updateOrientationVisuals();
+        }, 5000);
+      }
+    }, { passive: true });
+  }
+
+  function getTwoFingerAngle(t1, t2) {
+    return (Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180) / Math.PI;
   }
 
   function toggleBicycleLayer() {
@@ -1409,8 +1590,52 @@
   }
 
   // =========================================================================
-  // 5. 카카오맵 전용창 (장소/시설 검색, 지도 클릭 목적지 지정, 경로 전송)
+  // 6. 메인 화면 직접 경로지정 & 카카오맵 전용 검색창
   // =========================================================================
+  function startMainMapPick() {
+    if (!mainMap) return;
+    isMainPickMode = true;
+    mainPickedPoints = [];
+    clearMainPickMarkers();
+    if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
+
+    document.getElementById("main-pick-cnt").textContent = "0";
+    document.getElementById("pick-hud-bar").style.display = "flex";
+    document.getElementById("btn-main-pick").classList.add("active");
+  }
+
+  function cancelMainMapPick() {
+    isMainPickMode = false;
+    mainPickedPoints = [];
+    clearMainPickMarkers();
+    document.getElementById("pick-hud-bar").style.display = "none";
+    document.getElementById("btn-main-pick").classList.remove("active");
+    scheduleAutoRecenter(3000);
+  }
+
+  async function finishMainMapPick() {
+    isMainPickMode = false;
+    document.getElementById("pick-hud-bar").style.display = "none";
+    document.getElementById("btn-main-pick").classList.remove("active");
+
+    if (mainPickedPoints.length === 0) {
+      clearMainPickMarkers();
+      scheduleAutoRecenter(3000);
+      return;
+    }
+
+    const pts = [...mainPickedPoints];
+    clearMainPickMarkers();
+    const label = pts.length > 1 ? `지정 코스 (경유 ${pts.length - 1}곳)` : "지도 지정 목적지";
+    await buildRouteWithWaypoints(label, pts);
+  }
+
+  function clearMainPickMarkers() {
+    mainPickMarkers.forEach((m) => m.setMap(null));
+    mainPickMarkers = [];
+  }
+
+  // 카카오맵 전용창 열기/닫기
   function openExplorerView() {
     document.getElementById("view-map-explorer").style.display = "flex";
     setTimeout(() => {
@@ -1456,7 +1681,7 @@
     if (!keyword || !placesService) return;
 
     drawer.style.display = "flex";
-    drawer.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; padding:10px;">"${keyword}" 검색 중...</div>`;
+    drawer.innerHTML = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center; padding:10px;">"${keyword}" 검색 중...</div>`;
 
     const opts = {};
     if (explorerMap) {
@@ -1476,18 +1701,16 @@
           card.className = "place-card";
           card.innerHTML = `
             <div>
-              <div style="font-size:13px; font-weight:800; color:#fff;">${item.place_name}</div>
-              <div style="font-size:11px; color:#94a3b8;">${item.road_address_name || item.address_name}</div>
+              <div style="font-size:13.5px; font-weight:800; color:#fff;">${item.place_name}</div>
+              <div style="font-size:11.5px; color:#cbd5e1;">${item.road_address_name || item.address_name}</div>
             </div>
-            <div style="font-size:12px; font-weight:800; color:#38bdf8;">${dist}</div>
+            <div style="font-size:12.5px; font-weight:800; color:#38bdf8;">${dist}</div>
           `;
-          card.onclick = () => {
-            selectPlaceInExplorer({ name: item.place_name, lat, lng });
-          };
+          card.onclick = () => selectPlaceInExplorer({ name: item.place_name, lat, lng });
           drawer.appendChild(card);
         });
       } else {
-        drawer.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; padding:10px;">검색 결과가 없습니다.</div>`;
+        drawer.innerHTML = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center; padding:10px;">검색 결과가 없습니다.</div>`;
       }
     }, opts);
   }
@@ -1510,17 +1733,25 @@
     if (!selectedExplorerPlace) return;
     const dest = selectedExplorerPlace;
     closeExplorerView();
-    await buildRouteToDestination(dest.name, dest.lat, dest.lng);
+    await buildRouteWithWaypoints(dest.name, [{ lat: dest.lat, lng: dest.lng }]);
   }
 
-  async function buildRouteToDestination(name, destLat, destLng) {
-    if (!mainMap) return;
-    activeDestination = { name, lat: destLat, lng: destLng };
+  async function buildRouteWithWaypoints(name, waypoints) {
+    if (!mainMap || !waypoints || waypoints.length === 0) return;
+    const lastPt = waypoints[waypoints.length - 1];
+    activeDestination = { name, lat: lastPt.lat, lng: lastPt.lng };
+
+    const allPts = [];
+    if (currentLat !== null && currentLng !== null) {
+      allPts.push({ lat: currentLat, lng: currentLng });
+    }
+    waypoints.forEach((p) => allPts.push(p));
 
     let path = [];
-    if (currentLat !== null && currentLng !== null) {
+    if (allPts.length >= 2) {
       try {
-        const url = `https://router.project-osrm.org/route/v1/bicycle/${currentLng.toFixed(6)},${currentLat.toFixed(6)};${destLng.toFixed(6)},${destLat.toFixed(6)}?overview=full&geometries=geojson`;
+        const coordsStr = allPts.map((p) => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(";");
+        const url = `https://router.project-osrm.org/route/v1/bicycle/${coordsStr}?overview=full&geometries=geojson`;
         const res = await fetch(url);
         if (res.ok) {
           const json = await res.json();
@@ -1529,14 +1760,13 @@
           }
         }
       } catch (_) {}
-      if (path.length === 0) {
-        path = [new kakao.maps.LatLng(currentLat, currentLng), new kakao.maps.LatLng(destLat, destLng)];
-      }
-    } else {
-      path = [new kakao.maps.LatLng(destLat, destLng)];
     }
 
-    renderRoutePolyline(name, path, destLat, destLng);
+    if (path.length === 0) {
+      path = allPts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
+    }
+
+    renderRoutePolyline(name, path, lastPt.lat, lastPt.lng);
   }
 
   function renderRoutePolyline(name, path, destLat, destLng) {
@@ -1549,7 +1779,7 @@
       path: path,
       strokeWeight: 6,
       strokeColor: "#f59e0b",
-      strokeOpacity: 0.9,
+      strokeOpacity: 0.92,
       strokeStyle: "solid"
     });
 
@@ -1558,17 +1788,32 @@
       position: new kakao.maps.LatLng(destLat, destLng)
     });
 
+    // 경로 전체 영역을 먼저 보여준 뒤, 3초 후 현재 내 위치로 자동 복귀
+    const bounds = new kakao.maps.LatLngBounds();
+    path.forEach((pt) => bounds.extend(pt));
+    centerLocked = false;
+    document.getElementById("btn-center-lock").classList.remove("active");
+    mainMap.setBounds(bounds);
+
+    // 안내 경로 정북 고정 적용
+    manualMapAngle = 0;
+    northLocked = true;
+    updateNorthButtonUI();
+    updateOrientationVisuals();
+
     document.getElementById("nav-dest-name").textContent = `🏁 ${name}`;
     document.getElementById("nav-hud-bar").style.display = "flex";
     updateNavHud();
-    enableCenterLock();
+
+    // 3초 뒤 현재 위치로 자동 복귀
+    scheduleAutoRecenter(3000);
   }
 
   function updateNavHud() {
     if (!activeDestination || currentLat === null) return;
     const remKm = haversineKm(currentLat, currentLng, activeDestination.lat, activeDestination.lng);
     const bearing = calculateBearing(currentLat, currentLng, activeDestination.lat, activeDestination.lng);
-    const rel = northLocked ? bearing : (bearing - currentHeading + 360) % 360;
+    const rel = northLocked ? (bearing + manualMapAngle + 360) % 360 : (bearing - currentHeading + 360) % 360;
     const arrows = ["⬆", "↗", "➡", "↘", "⬇", "↙", "⬅", "↖"];
     const speedRef = currentSpeedKmh >= 8 ? currentSpeedKmh : 18;
     const eta = Math.max(1, Math.round((remKm / speedRef) * 60));
@@ -1613,7 +1858,7 @@
   }
 
   // =========================================================================
-  // 6. GPS 추적 + 자동 정지(Auto-Pause) + 칼로리/고도/최고·최저 통계
+  // 7. GPS 추적 + 5초 이상 미이동 자동 일시정지 + 칼로리/고도/통계
   // =========================================================================
   function startGPS() {
     if (!("geolocation" in navigator)) {
@@ -1649,14 +1894,12 @@
 
         document.getElementById("gps-badge").textContent = `GPS ±${Math.round(accuracy)}m`;
 
-        // 현위치 정중앙 고정 유지
         if (mainMap && centerLocked) {
           mainMap.setCenter(new kakao.maps.LatLng(latitude, longitude));
         }
 
         if (activeDestination) updateNavHud();
 
-        // 운동 중 거리·고도·속도 통계 누적 (자동 일시정지가 아닐 때)
         if (isWorkoutActive && !isManualPaused && !isAutoPaused) {
           if (currentSpeedKmh > maxSpeedKmh) maxSpeedKmh = currentSpeedKmh;
           if (currentSpeedKmh >= 2.5 && currentSpeedKmh < minSpeedKmh) minSpeedKmh = currentSpeedKmh;
@@ -1711,9 +1954,10 @@
   }
 
   function toggleWorkout() {
+    requestAppFullScreen();
     const btn = document.getElementById("btn-workout-toggle");
+
     if (!isWorkoutActive) {
-      // 최초 시작
       isWorkoutActive = true;
       isManualPaused = false;
       isAutoPaused = false;
@@ -1722,18 +1966,24 @@
       lastTrackLng = currentLng;
       requestWakeLock();
 
+      // 주행 시작 시 정북고정(안내 경로 정북 고정, 내 아이콘 회전) 및 중앙고정 활성화
+      if (northResetTimer) clearTimeout(northResetTimer);
+      manualMapAngle = 0;
+      northLocked = true;
+      updateNorthButtonUI();
+      updateOrientationVisuals();
+      enableCenterLock();
+
       btn.className = "action-btn btn-pause";
       btn.textContent = "⏸ 일시정지";
 
       workoutTimer = setInterval(onWorkoutTick, 1000);
     } else if (!isManualPaused) {
-      // 수동 일시정지
       isManualPaused = true;
       document.getElementById("autopause-banner").style.display = "none";
       btn.className = "action-btn btn-go";
       btn.textContent = "▶ 계속 주행";
     } else {
-      // 수동 일시정지 해제
       isManualPaused = false;
       isAutoPaused = false;
       lowSpeedSeconds = 0;
@@ -1747,10 +1997,10 @@
   function onWorkoutTick() {
     if (!isWorkoutActive || isManualPaused) return;
 
-    // 자동 일시정지 판정 (속도 2.0 km/h 미만 3초 지속 시 정지, 2.5 km/h 이상 시 즉시 재개)
+    // 5초 이상 미이동(속도 2.0 km/h 미만) 시 자동 일시정지 적용
     if (currentSpeedKmh < 2.0) {
       lowSpeedSeconds++;
-      if (lowSpeedSeconds >= 3 && !isAutoPaused) {
+      if (lowSpeedSeconds >= 5 && !isAutoPaused) {
         isAutoPaused = true;
         document.getElementById("autopause-banner").style.display = "block";
       }
@@ -1766,10 +2016,8 @@
 
     if (isAutoPaused) return;
 
-    // 실운동 시간 누적
     movingSeconds++;
 
-    // 심박수 통계 누적
     if (currentHr > 35) {
       if (currentHr > maxHr) maxHr = currentHr;
       if (currentHr < minHr) minHr = currentHr;
@@ -1777,7 +2025,6 @@
       hrCount++;
     }
 
-    // 칼로리 누적 (심박수 기반 Keytel 공식 우선, 미연결 시 속도 METs 기반)
     const w = bodyProfile.weight || 70;
     const age = bodyProfile.age || 45;
     let kcalPerSec = 0;
@@ -1794,10 +2041,7 @@
     totalCalories += kcalPerSec;
 
     updateDashboardStatsUI();
-
-    if (movingSeconds % 10 === 0) {
-      saveActiveSessionBackup();
-    }
+    if (movingSeconds % 10 === 0) saveActiveSessionBackup();
   }
 
   function updateDashboardStatsUI() {
@@ -1881,7 +2125,6 @@
     localStorage.setItem(KEY_RECORDS, JSON.stringify(allRecords));
     localStorage.removeItem(KEY_ACTIVE_SESSION);
 
-    // 현재 주행 상태 초기화
     movingSeconds = 0;
     totalDistanceKm = 0;
     totalCalories = 0;
@@ -1908,28 +2151,21 @@
   }
 
   // =========================================================================
-  // 7. 기록 저장/조회 창 및 이동지도 전체화면 전환
+  // 8. 기록 저장/조회 창 및 이동지도 전체화면 전환
   // =========================================================================
   function getSavedRecords() {
-    try {
-      return JSON.parse(localStorage.getItem(KEY_RECORDS)) || [];
-    } catch (_) {
-      return [];
-    }
+    try { return JSON.parse(localStorage.getItem(KEY_RECORDS)) || []; }
+    catch (_) { return []; }
   }
 
   function openRecordsView(targetRecordId = null) {
     document.getElementById("view-records").style.display = "flex";
-    if (targetRecordId) {
-      showRecordDetail(targetRecordId);
-    } else {
-      showRecordList();
-    }
+    if (targetRecordId) showRecordDetail(targetRecordId);
+    else showRecordList();
   }
 
   function closeRecordsView() {
-    const wrap = document.getElementById("replay-map-wrapper");
-    wrap.classList.remove("fullscreen-replay");
+    document.getElementById("replay-map-wrapper").classList.remove("fullscreen-replay");
     document.getElementById("view-records").style.display = "none";
   }
 
@@ -1943,7 +2179,7 @@
     const records = getSavedRecords();
 
     if (records.length === 0) {
-      listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:40px 10px;">저장된 주행 기록이 없습니다.<br>주행을 완료하고 '■ 종료·저장'을 누르면 이곳에 누적됩니다.</div>`;
+      listEl.innerHTML = `<div style="text-align:center; color:#cbd5e1; padding:40px 10px;">저장된 주행 기록이 없습니다.<br>주행을 완료하고 '■ 종료·저장'을 누르면 이곳에 누적됩니다.</div>`;
       return;
     }
 
@@ -1954,13 +2190,13 @@
       card.innerHTML = `
         <div class="record-item-top">
           <span class="record-date">📅 ${rec.date}</span>
-          <span style="font-size:11.5px; color:#94a3b8;">상세보기 〉</span>
+          <span style="font-size:12px; color:#cbd5e1;">상세보기 〉</span>
         </div>
         <div class="record-summary-row">
-          <div><div style="font-size:10px; color:#94a3b8;">총거리</div><div style="font-size:13.5px; font-weight:800;">${rec.distanceKm} km</div></div>
-          <div><div style="font-size:10px; color:#94a3b8;">운동시간</div><div style="font-size:13.5px; font-weight:800;">${formatDuration(rec.durationSec)}</div></div>
-          <div><div style="font-size:10px; color:#94a3b8;">평균속도</div><div style="font-size:13.5px; font-weight:800;">${rec.avgSpeed} km/h</div></div>
-          <div><div style="font-size:10px; color:#94a3b8;">칼로리</div><div style="font-size:13.5px; font-weight:800; color:#fbbf24;">${rec.calories} kcal</div></div>
+          <div><div style="font-size:11px; color:#cbd5e1;">총거리</div><div style="font-size:13.5px; font-weight:800;">${rec.distanceKm} km</div></div>
+          <div><div style="font-size:11px; color:#cbd5e1;">운동시간</div><div style="font-size:13.5px; font-weight:800;">${formatDuration(rec.durationSec)}</div></div>
+          <div><div style="font-size:11px; color:#cbd5e1;">평균속도</div><div style="font-size:13.5px; font-weight:800;">${rec.avgSpeed} km/h</div></div>
+          <div><div style="font-size:11px; color:#cbd5e1;">칼로리</div><div style="font-size:13.5px; font-weight:800; color:#fbbf24;">${rec.calories} kcal</div></div>
         </div>
       `;
       card.onclick = () => showRecordDetail(rec.id);
@@ -2004,7 +2240,6 @@
       showRecordList();
     };
 
-    // 이동 경로 지도 렌더링
     setTimeout(() => {
       if (!window.kakao || !kakao.maps) return;
       const mapEl = document.getElementById("replay-map");
@@ -2032,9 +2267,7 @@
         });
 
         new kakao.maps.Marker({ map: replayMap, position: path[0] });
-        if (path.length > 1) {
-          new kakao.maps.Marker({ map: replayMap, position: path[path.length - 1] });
-        }
+        if (path.length > 1) new kakao.maps.Marker({ map: replayMap, position: path[path.length - 1] });
         replayMap.relayout();
         replayMap.setBounds(bounds);
       }
@@ -2046,9 +2279,7 @@
     const btn = document.getElementById("btn-replay-fs");
     const isFs = wrap.classList.toggle("fullscreen-replay");
     btn.textContent = isFs ? "✕ 전체화면 닫기" : "⛶ 지도 전체화면";
-    setTimeout(() => {
-      if (replayMap) replayMap.relayout();
-    }, 100);
+    setTimeout(() => { if (replayMap) replayMap.relayout(); }, 100);
   }
 
   function exportSingleRecordCSV(rec) {
@@ -2065,12 +2296,14 @@
   }
 
   // =========================================================================
-  // 8. 블루투스 센서 자동 연결 (와후 티커핏 & M2Me VRFit)
+  // 9. 블루투스 센서 재실행 시 자동 연결 엔진 (Mutex + Advertisement 감지 + 주기 재시도)
   // =========================================================================
   let hrDevice = null;
   let cadDevice = null;
   let hrConnected = false;
   let cadConnected = false;
+  let isHrConnecting = false;
+  let isCadConnecting = false;
 
   async function initAutoBluetoothConnect() {
     updateSavedSensorText();
@@ -2082,43 +2315,67 @@
       const savedCad = JSON.parse(localStorage.getItem(KEY_BLE_CAD) || "null");
 
       if (savedHr) {
-        const foundHr = devices.find((d) => d.id === savedHr.id);
+        const foundHr = devices.find((d) => d.id === savedHr.id) ||
+                        devices.find((d) => savedHr.name && d.name === savedHr.name);
         if (foundHr) {
           hrDevice = foundHr;
-          setBlePillState("hr", "connecting", "티커핏 연결중");
-          setupHrGatt(foundHr);
+          watchDeviceAdvertisement(foundHr, "hr");
+          connectHrDevice(foundHr);
         }
       }
 
       if (savedCad) {
-        const foundCad = devices.find((d) => d.id === savedCad.id);
+        const foundCad = devices.find((d) => d.id === savedCad.id) ||
+                         devices.find((d) => savedCad.name && d.name === savedCad.name);
         if (foundCad) {
           cadDevice = foundCad;
-          setBlePillState("cad", "connecting", "M2Me 연결중");
-          setupCadenceGatt(foundCad);
+          watchDeviceAdvertisement(foundCad, "cad");
+          connectCadDevice(foundCad);
         }
       }
     } catch (_) {}
+
+    // 4초 간격 백그라운드 자동 재연결 감시 (센서가 늦게 깨어나도 자동 연결)
+    setInterval(triggerBleAutoConnectCycle, 4000);
   }
 
-  // 첫 화면 터치 시 미연결된 저장 센서 자동 재시도
-  document.addEventListener("pointerdown", () => {
-    if (!hrConnected && hrDevice) setupHrGatt(hrDevice);
-    if (!cadConnected && cadDevice) setupCadenceGatt(cadDevice);
-  }, { once: true });
+  function watchDeviceAdvertisement(device, type) {
+    if (!device || !device.watchAdvertisements) return;
+    try {
+      device.addEventListener("advertisementreceived", () => {
+        if (type === "hr" && !hrConnected) connectHrDevice(device);
+        if (type === "cad" && !cadConnected) connectCadDevice(device);
+      });
+      device.watchAdvertisements().catch(() => {});
+    } catch (_) {}
+  }
+
+  function triggerBleAutoConnectCycle() {
+    if (hrDevice && !hrConnected && !isHrConnecting) {
+      connectHrDevice(hrDevice);
+    }
+    if (cadDevice && !cadConnected && !isCadConnecting) {
+      connectCadDevice(cadDevice);
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      if (isWorkoutActive) requestWakeLock();
+      triggerBleAutoConnectCycle();
+    }
+  });
 
   async function handleSensorClick(type) {
     if (type === "hr") {
       if (hrDevice && !hrConnected) {
-        setBlePillState("hr", "connecting", "재연결중...");
-        await setupHrGatt(hrDevice);
+        await connectHrDevice(hrDevice);
       } else if (!hrConnected) {
         await pairNewSensor("hr");
       }
     } else {
       if (cadDevice && !cadConnected) {
-        setBlePillState("cad", "connecting", "재연결중...");
-        await setupCadenceGatt(cadDevice);
+        await connectCadDevice(cadDevice);
       } else if (!cadConnected) {
         await pairNewSensor("cad");
       }
@@ -2135,7 +2392,8 @@
         hrDevice = dev;
         localStorage.setItem(KEY_BLE_HR, JSON.stringify({ id: dev.id, name: dev.name || "TICKR FIT" }));
         updateSavedSensorText();
-        await setupHrGatt(dev);
+        watchDeviceAdvertisement(dev, "hr");
+        await connectHrDevice(dev);
       } else {
         const dev = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
@@ -2149,55 +2407,74 @@
         cadDevice = dev;
         localStorage.setItem(KEY_BLE_CAD, JSON.stringify({ id: dev.id, name: dev.name || "M2Me VRFit" }));
         updateSavedSensorText();
-        await setupCadenceGatt(dev);
+        watchDeviceAdvertisement(dev, "cad");
+        await connectCadDevice(dev);
       }
     } catch (err) {
       if (err.name !== "NotFoundError") alert("센서 연결 오류: " + err.message);
     }
   }
 
-  async function setupHrGatt(device) {
-    if (!device) return;
+  async function connectHrDevice(device) {
+    if (!device || isHrConnecting || hrConnected) return;
+    isHrConnecting = true;
+    setBlePillState("hr", "connecting", "티커핏 연결중");
+
     try {
       device.ongattserverdisconnected = () => {
         hrConnected = false;
-        setBlePillState("hr", "connecting", "재연결중");
-        setTimeout(() => setupHrGatt(device), 2500);
+        isHrConnecting = false;
+        setBlePillState("hr", "connecting", "티커핏 재연결");
+        setTimeout(() => connectHrDevice(device), 2000);
       };
 
-      const server = await device.gatt.connect();
+      const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
       const service = await server.getPrimaryService("heart_rate");
       const char = await service.getCharacteristic("heart_rate_measurement");
       await char.startNotifications();
 
-      char.addEventListener("characteristicvaluechanged", (e) => {
+      char.oncharacteristicvaluechanged = (e) => {
         const val = e.target.value;
         const flags = val.getUint8(0);
         currentHr = (flags & 0x01) ? val.getUint16(1, true) : val.getUint8(1);
         updateHeartRateZoneUI(currentHr);
-      });
+      };
+
+      let label = "티커핏 ON";
+      try {
+        const batSvc = await server.getPrimaryService("battery_service");
+        const batCh = await batSvc.getCharacteristic("battery_level");
+        const batVal = await batCh.readValue();
+        label = `티커핏 ${batVal.getUint8(0)}%`;
+      } catch (_) {}
 
       hrConnected = true;
-      setBlePillState("hr", "connected", "티커핏 ON");
+      setBlePillState("hr", "connected", label);
     } catch (_) {
       hrConnected = false;
       setBlePillState("hr", "off", "티커핏");
+    } finally {
+      isHrConnecting = false;
     }
   }
 
   let prevCrankRev = null;
   let prevCrankTime = null;
 
-  async function setupCadenceGatt(device) {
-    if (!device) return;
+  async function connectCadDevice(device) {
+    if (!device || isCadConnecting || cadConnected) return;
+    isCadConnecting = true;
+    setBlePillState("cad", "connecting", "M2Me 연결중");
+
     try {
       device.ongattserverdisconnected = () => {
         cadConnected = false;
-        setBlePillState("cad", "connecting", "재연결중");
-        setTimeout(() => setupCadenceGatt(device), 2500);
+        isCadConnecting = false;
+        setBlePillState("cad", "connecting", "M2Me 재연결");
+        setTimeout(() => connectCadDevice(device), 2000);
       };
 
-      const server = await device.gatt.connect();
+      const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
       prevCrankRev = null;
       prevCrankTime = null;
 
@@ -2205,7 +2482,7 @@
         const service = await server.getPrimaryService("cycling_speed_and_cadence");
         const char = await service.getCharacteristic("csc_measurement");
         await char.startNotifications();
-        char.addEventListener("characteristicvaluechanged", parseStandardCsc);
+        char.oncharacteristicvaluechanged = parseStandardCsc;
       } catch (_) {
         const services = await server.getPrimaryServices();
         let bound = false;
@@ -2214,7 +2491,7 @@
           for (const ch of chars) {
             if (ch.properties.notify) {
               await ch.startNotifications();
-              ch.addEventListener("characteristicvaluechanged", parseCustomM2Me);
+              ch.oncharacteristicvaluechanged = parseCustomM2Me;
               bound = true;
               break;
             }
@@ -2224,11 +2501,21 @@
         if (!bound) throw new Error("Notify 특성 없음");
       }
 
+      let label = "M2Me ON";
+      try {
+        const batSvc = await server.getPrimaryService("battery_service");
+        const batCh = await batSvc.getCharacteristic("battery_level");
+        const batVal = await batCh.readValue();
+        label = `M2Me ${batVal.getUint8(0)}%`;
+      } catch (_) {}
+
       cadConnected = true;
-      setBlePillState("cad", "connected", "M2Me ON");
+      setBlePillState("cad", "connected", label);
     } catch (_) {
       cadConnected = false;
       setBlePillState("cad", "off", "M2Me");
+    } finally {
+      isCadConnecting = false;
     }
   }
 
@@ -2299,7 +2586,7 @@
   }
 
   // =========================================================================
-  // 9. 메뉴 뷰 & 유틸리티 함수
+  // 10. 메뉴 뷰 & 유틸리티 함수
   // =========================================================================
   function openMenuView() {
     syncProfileToForm();
@@ -2316,10 +2603,6 @@
       if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
     } catch (_) {}
   }
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && isWorkoutActive) requestWakeLock();
-  });
 
   function formatDuration(sec) {
     const h = String(Math.floor(sec / 3600)).padStart(2, "0");
