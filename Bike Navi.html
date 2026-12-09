@@ -158,6 +158,22 @@
     }
     .nav-right-sub { display: flex; align-items: center; gap: 6px; }
 
+    /* 카카오맵 다중 경로 선택 바 (추천 / 최단 등) */
+    .route-options-bar {
+      display: none; align-items: center; gap: 5px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.76); border: 1px solid rgba(125, 211, 252, 0.55);
+      border-radius: 12px; padding: 5px 8px; backdrop-filter: blur(5px);
+    }
+    .route-opt-btn {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0; border-radius: 9px; padding: 4px 8px;
+      font-size: clamp(11px, 2.8vw, 12px); font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+    .route-opt-btn.active {
+      background: rgba(2, 132, 199, 0.88); border-color: #7dd3fc; color: #ffffff;
+    }
+
     .pick-hud-bar {
       background: rgba(2, 132, 199, 0.78); border: 1px solid #bae6fd; border-radius: 12px;
       padding: 6px 11px; display: none; align-items: center; justify-content: space-between; gap: 8px;
@@ -431,6 +447,7 @@
       flex-direction: column;
       gap: 3px;
       pointer-events: auto;
+      cursor: pointer;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 1);
     }
     .elev-top-info {
@@ -688,6 +705,9 @@
           </div>
         </div>
       </div>
+
+      <!-- 카카오맵 다중 경로 선택 바 -->
+      <div id="route-options-bar" class="route-options-bar"></div>
     </div>
   </div>
 
@@ -813,7 +833,7 @@
     </div>
 
     <!-- 맨밑 경사도 포함 전체 거리 내비게이션 바 -->
-    <div class="elevation-nav-bar">
+    <div id="elevation-nav-bar" class="elevation-nav-bar" onclick="handleElevationBarNavigate(event)">
       <div class="elev-top-info">
         <div class="elev-grade-readout">
           <span>⛰️ 경사도</span>
@@ -1198,8 +1218,10 @@
   let autoRecenterTimer = null, northResetTimer = null, rotateRafId = null;
   let manualMapAngle = 0, pinchScale = 1, isTwoFingerGesture = false, touchStartAngle = 0, touchStartDist = 0, baseMapAngle = 0;
 
-  // 경로, 교차로 턴 정보, 고도/경사도 프로필 상태
+  // 경로, 다중 경로 후보(추천/최단 등), 교차로 턴 정보, 고도/경사도 프로필 상태
   let activeDestination = null, activeWaypoints = [], routePolyline = null, destMarker = null, routePathCoords = [];
+  let candidateRoutes = [];
+  let selectedRouteIndex = 0;
   let routeTurnSteps = []; // [{ lat, lng, icon, text, name, pathIdx }]
   let routeElevationProfile = []; // [{ distKm, elevM, gradePct, color }]
   let routeTotalDistKm = 0;
@@ -1390,7 +1412,11 @@
     });
 
     kakao.maps.event.addListener(mainMap, "dragend", () => {
-      if (!isMainPickMode) scheduleAutoRecenter(3000);
+      if (!isMainPickMode) {
+        // 경로 확정 후 드래그 이동/회전 시 5초간 유지 후 5초 후 현위치로 이동
+        const recenterDelay = activeDestination ? 5000 : 3000;
+        scheduleAutoRecenter(recenterDelay);
+      }
     });
 
     kakao.maps.event.addListener(mainMap, "click", (mouseEvent) => {
@@ -1503,6 +1529,9 @@
       if (e.touches.length === 2) {
         e.stopPropagation();
         isTwoFingerGesture = true;
+        centerLocked = false;
+        document.getElementById("btn-center-lock").classList.remove("active");
+        if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
         if (northResetTimer) clearTimeout(northResetTimer);
         rotator.style.transition = "none";
         arrow.style.transition = "none";
@@ -1543,14 +1572,18 @@
         arrow.style.transition = "transform 0.35s ease-out";
         updateOrientationVisuals();
 
-        // 손으로 회전시킨 뒤 2초 후 자동으로 핸드폰 위쪽(전방) 기준 복귀
+        // 경로 확정 후 회전/이동 시 5초간 유지 후 5초 후 현위치로 이동 (미확정 시 2초 기준 유지)
         if (northResetTimer) clearTimeout(northResetTimer);
+        const holdMs = activeDestination ? 5000 : 2000;
         northResetTimer = setTimeout(() => {
           manualMapAngle = 0;
           forwardUpMode = true;
           updateOrientationButtonUI();
           updateOrientationVisuals();
-        }, 2000);
+          if (activeDestination && !isMainPickMode) {
+            enableCenterLock(true);
+          }
+        }, holdMs);
       }
     };
 
@@ -1592,7 +1625,7 @@
   }
 
   // =========================================================================
-  // 경로 지정 · 교차로 턴 안내(다음/다다음) · 고도/경사도 바 · 경로 이탈
+  // 경로 지정 · 카카오맵 다중 경로(추천/최단 등) · 교차로 턴 안내 · 경사도 바
   // =========================================================================
   function startMainMapPick() {
     if (!mainMap) return;
@@ -1802,7 +1835,6 @@
         else if (turnAngle > 75) { icon = "➡️"; label = "우회전 교차로"; }
         else if (turnAngle > 35) { icon = "↗️"; label = "우측 방향"; }
 
-        // 인접 중복 턴 병합 (40m 이내)
         if (steps.length > 0) {
           const prev = steps[steps.length - 1];
           if (haversineKm(prev.lat, prev.lng, p1.getLat(), p1.getLng()) * 1000 < 40) continue;
@@ -1814,6 +1846,85 @@
     const last = pathCoords[pathCoords.length - 1];
     steps.push({ lat: last.getLat(), lng: last.getLng(), icon: "🏁", label: destName || "목적지 도착", pathIdx: pathCoords.length - 1 });
     return steps;
+  }
+
+  function calcPathLengthKm(pathCoords) {
+    if (!pathCoords || pathCoords.length < 2) return 0;
+    let sum = 0;
+    for (let i = 1; i < pathCoords.length; i++) {
+      sum += haversineKm(pathCoords[i - 1].getLat(), pathCoords[i - 1].getLng(), pathCoords[i].getLat(), pathCoords[i].getLng());
+    }
+    return sum;
+  }
+
+  function parseRouteCandidate(routeObj, name, fallbackLabel, fallbackPath) {
+    const path = (routeObj && routeObj.geometry && Array.isArray(routeObj.geometry.coordinates) && routeObj.geometry.coordinates.length > 1)
+      ? routeObj.geometry.coordinates.map((c) => new kakao.maps.LatLng(c[1], c[0]))
+      : fallbackPath;
+
+    let parsedSteps = [];
+    if (routeObj && Array.isArray(routeObj.legs)) {
+      routeObj.legs.forEach((leg) => {
+        (leg.steps || []).forEach((st) => {
+          const mType = st.maneuver?.type || "";
+          if (mType === "depart") return;
+          if (mType === "new name" && (!st.name || st.distance < 30)) return;
+          const loc = st.maneuver?.location;
+          if (Array.isArray(loc) && loc.length === 2) {
+            const tr = translateOsrmManeuver(st, name);
+            parsedSteps.push({ lat: loc[1], lng: loc[0], icon: tr.icon, label: tr.label });
+          }
+        });
+      });
+    }
+    if (parsedSteps.length === 0) parsedSteps = extractTurnsFromGeometry(path, name);
+
+    const distKm = (routeObj && typeof routeObj.distance === "number")
+      ? Number((routeObj.distance / 1000).toFixed(2))
+      : Number(calcPathLengthKm(path).toFixed(2));
+    const durationMin = (routeObj && typeof routeObj.duration === "number")
+      ? Math.max(1, Math.round(routeObj.duration / 60))
+      : Math.max(1, Math.round((distKm / 18) * 60));
+
+    return {
+      tag: fallbackLabel,
+      path,
+      steps: parsedSteps,
+      distKm,
+      durationMin
+    };
+  }
+
+  function renderRouteOptionsBar(name, destLat, destLng) {
+    const bar = document.getElementById("route-options-bar");
+    if (!bar || !candidateRoutes || candidateRoutes.length <= 1) {
+      if (bar) { bar.style.display = "none"; bar.innerHTML = ""; }
+      return;
+    }
+
+    bar.style.display = "flex";
+    bar.innerHTML = "";
+    candidateRoutes.forEach((cand, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `route-opt-btn${idx === selectedRouteIndex ? " active" : ""}`;
+      btn.textContent = `${cand.tag} (${cand.distKm.toFixed(1)}km · ${cand.durationMin}분)`;
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        selectRouteOption(idx, name, destLat, destLng);
+      };
+      bar.appendChild(btn);
+    });
+  }
+
+  function selectRouteOption(idx, name, destLat, destLng) {
+    if (!candidateRoutes[idx]) return;
+    selectedRouteIndex = idx;
+    const chosen = candidateRoutes[idx];
+    routeTurnSteps = chosen.steps;
+    renderRouteOptionsBar(name, destLat, destLng);
+    renderRoutePolyline(name, chosen.path, destLat, destLng);
+    fetchAndRenderRouteElevation(chosen.path);
   }
 
   async function buildRouteWithWaypoints(name, waypoints, isReroute = false) {
@@ -1829,50 +1940,53 @@
     if (currentLat !== null && currentLng !== null) allPts.push({ lat: currentLat, lng: currentLng });
     waypoints.forEach((p) => allPts.push(p));
 
-    let path = [];
-    let parsedSteps = [];
+    const fallbackPath = allPts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
+    let candidates = [];
 
     if (allPts.length >= 2) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3000);
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
       try {
         const coordsStr = allPts.map((p) => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(";");
-        const url = `https://router.project-osrm.org/route/v1/bicycle/${coordsStr}?overview=full&geometries=geojson&steps=true`;
+        const url = `https://router.project-osrm.org/route/v1/bicycle/${coordsStr}?overview=full&geometries=geojson&steps=true&alternatives=true`;
         const res = await fetch(url, { signal: controller.signal });
         if (res.ok) {
           const json = await res.json();
-          if (json.routes && json.routes[0] && json.routes[0].geometry) {
-            path = json.routes[0].geometry.coordinates.map((c) => new kakao.maps.LatLng(c[1], c[0]));
-
-            if (Array.isArray(json.routes[0].legs)) {
-              json.routes[0].legs.forEach((leg) => {
-                (leg.steps || []).forEach((st) => {
-                  const mType = st.maneuver?.type || "";
-                  if (mType === "depart") return;
-                  if (mType === "new name" && (!st.name || st.distance < 30)) return;
-                  const loc = st.maneuver?.location; // [lng, lat]
-                  if (Array.isArray(loc) && loc.length === 2) {
-                    const tr = translateOsrmManeuver(st, name);
-                    parsedSteps.push({ lat: loc[1], lng: loc[0], icon: tr.icon, label: tr.label });
-                  }
-                });
-              });
+          if (Array.isArray(json.routes) && json.routes.length > 0) {
+            const labels = ["추천 경로", "최단 경로", "대안 경로"];
+            json.routes.slice(0, 3).forEach((rObj, idx) => {
+              candidates.push(parseRouteCandidate(rObj, name, labels[idx] || `경로 ${idx + 1}`, fallbackPath));
+            });
+            // 최단 거리 경로 라벨 정렬 표기
+            if (candidates.length >= 2) {
+              let minIdx = 0;
+              for (let i = 1; i < candidates.length; i++) {
+                if (candidates[i].distKm < candidates[minIdx].distKm) minIdx = i;
+              }
+              if (minIdx > 0 && candidates[minIdx].distKm < candidates[0].distKm) {
+                candidates[minIdx].tag = "최단 경로";
+              }
             }
           }
         }
       } catch (_) {} finally { clearTimeout(timeoutId); }
     }
 
-    if (path.length === 0) path = allPts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
-    if (parsedSteps.length === 0) parsedSteps = extractTurnsFromGeometry(path, name);
+    if (candidates.length === 0) {
+      candidates = [parseRouteCandidate(null, name, "추천 경로", fallbackPath)];
+    }
 
-    routeTurnSteps = parsedSteps;
+    candidateRoutes = candidates;
+    selectedRouteIndex = 0;
+    routeTurnSteps = candidates[0].steps;
+
     isReroutingNow = false;
     lastRerouteCompletedTs = Date.now();
     offRouteStrikeCount = 0;
 
-    renderRoutePolyline(name, path, lastPt.lat, lastPt.lng);
-    fetchAndRenderRouteElevation(path);
+    renderRouteOptionsBar(name, lastPt.lat, lastPt.lng);
+    renderRoutePolyline(name, candidates[0].path, lastPt.lat, lastPt.lng);
+    fetchAndRenderRouteElevation(candidates[0].path);
 
     if (isReroute) speakKoreanAlert("경로를 재설정했습니다.");
   }
@@ -2007,7 +2121,6 @@
   async function fetchAndRenderRouteElevation(pathCoords, preloadedElevs = null) {
     if (!pathCoords || pathCoords.length < 2) return;
 
-    // 전체 경로 누적 거리 계산 및 최대 60개 샘플 포인트 추출
     const cumDists = [0];
     for (let i = 1; i < pathCoords.length; i++) {
       cumDists.push(cumDists[i - 1] + haversineKm(
@@ -2045,10 +2158,8 @@
       } catch (_) {}
     }
 
-    // API 실패 시 평지 기본값 처리
     sampled.forEach((p) => { if (p.elevM === null || isNaN(p.elevM)) p.elevM = currentAlt || 20; });
 
-    // 구간별 경사도(%) 계산
     routeElevationProfile = sampled.map((p, i) => {
       let grade = 0;
       if (i > 0) {
@@ -2120,7 +2231,6 @@
     if (startLabel) startLabel.textContent = `진행 ${clampedKm.toFixed(1)}km`;
     if (midLabel) midLabel.textContent = `주행위치 ${pct}%`;
 
-    // 현재 위치 구간의 경사도 반영
     if (routeElevationProfile.length >= 2) {
       let matchedSeg = routeElevationProfile[1];
       for (let i = 1; i < routeElevationProfile.length; i++) {
@@ -2131,6 +2241,34 @@
       }
       updateCurrentGradeBadge(matchedSeg.gradePct);
     }
+  }
+
+  // 맨 밑 내비게이션 바 위치이동 시 지도도 해당 위치로 이동
+  function handleElevationBarNavigate(ev) {
+    if (!mainMap) return;
+    const chartBox = document.querySelector(".elev-chart-box") || document.getElementById("elevation-nav-bar");
+    const rect = chartBox.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+
+    const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    centerLocked = false;
+    document.getElementById("btn-center-lock").classList.remove("active");
+    if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
+
+    if (routePathCoords && routePathCoords.length >= 2) {
+      const targetIdx = Math.min(routePathCoords.length - 1, Math.round(ratio * (routePathCoords.length - 1)));
+      mainMap.panTo(routePathCoords[targetIdx]);
+    } else if (activeDestination) {
+      const startLat = currentLat !== null ? currentLat : activeDestination.lat;
+      const startLng = currentLng !== null ? currentLng : activeDestination.lng;
+      const lat = startLat + (activeDestination.lat - startLat) * ratio;
+      const lng = startLng + (activeDestination.lng - startLng) * ratio;
+      mainMap.panTo(new kakao.maps.LatLng(lat, lng));
+    } else if (currentLat !== null && currentLng !== null) {
+      mainMap.panTo(new kakao.maps.LatLng(currentLat, currentLng));
+    }
+
+    scheduleAutoRecenter(activeDestination ? 5000 : 3000);
   }
 
   // 경로 이탈 거리 계산 및 5초 후 자동 재설정
@@ -2221,7 +2359,6 @@
     document.getElementById("nav-dest-dist").textContent = `남은 ${remKm.toFixed(2)} km`;
     document.getElementById("nav-eta-text").textContent = `도착 ${arrH}:${arrM} (약 ${etaMin}분)`;
 
-    // 전체 거리 내비게이션 바 위 현재 주행 위치 갱신
     const traveledKm = Math.max(0, routeTotalDistKm - remKm);
     updateElevationCursorProgress(traveledKm);
 
@@ -2236,10 +2373,13 @@
   function clearRoute() {
     dismissOffRouteAlert();
     activeDestination = null; activeWaypoints = []; routePathCoords = []; routeTurnSteps = [];
+    candidateRoutes = []; selectedRouteIndex = 0;
     routeElevationProfile = []; routeTotalDistKm = 0;
     if (routePolyline) { routePolyline.setMap(null); routePolyline = null; }
     if (destMarker) { destMarker.setMap(null); destMarker = null; }
     document.getElementById("nav-hud-bar").style.display = "none";
+    const optsBar = document.getElementById("route-options-bar");
+    if (optsBar) { optsBar.style.display = "none"; optsBar.innerHTML = ""; }
     document.getElementById("idle-clock-pill").style.display = "inline-block";
     document.getElementById("elev-axis-end").textContent = "전체 -- km";
     updateUpcomingTurnsUI();
@@ -2271,6 +2411,9 @@
       activeDestination = { name: destName, lat: last.getLat(), lng: last.getLng() };
       activeWaypoints = [{ lat: last.getLat(), lng: last.getLng() }];
       routeTurnSteps = extractTurnsFromGeometry(path, destName);
+      candidateRoutes = [];
+      const optsBar = document.getElementById("route-options-bar");
+      if (optsBar) { optsBar.style.display = "none"; optsBar.innerHTML = ""; }
       closeExplorerView();
       renderRoutePolyline(destName, path, last.getLat(), last.getLng());
       fetchAndRenderRouteElevation(path, hasEle ? elevs : null);
@@ -2339,7 +2482,6 @@
       currentAlt = Math.round(altitude);
       document.getElementById("val-alt").textContent = `${currentAlt}m`;
 
-      // 경로 미설정 상태일 때 실시간 고도 변화로 현재 경사도 추정
       if (!activeDestination) {
         if (prevGradeAlt !== null && prevGradeDistKm !== null) {
           const dM = (totalDistanceKm - prevGradeDistKm) * 1000;
@@ -2416,7 +2558,6 @@
       lastTrackLat = currentLat; lastTrackLng = currentLng;
       requestWakeLock();
 
-      // 주행 시작 시 핸드폰 위쪽(전방) 기준으로 정렬
       if (northResetTimer) clearTimeout(northResetTimer);
       isTwoFingerGesture = false; manualMapAngle = 0; pinchScale = 1; forwardUpMode = true;
       updateOrientationButtonUI();
