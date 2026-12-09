@@ -34,7 +34,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
     }
 
-    /* 1. 메인 전체화면 지도 레이어 (GPU 가속 및 화면 깨짐/깜빡임 방지) */
+    /* 1. 메인 전체화면 지도 레이어 */
     .main-screen { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background-color: #0b1120; }
     #map-rotator {
       position: absolute; width: 150vmax; height: 150vmax;
@@ -54,7 +54,7 @@
       transform: translate3d(-50%, -50%, 0) rotate(0deg);
       z-index: 15; pointer-events: none;
       filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.95));
-      transition: transform 0.18s linear;
+      transition: transform 0.35s ease-out;
     }
     .center-pulse {
       position: absolute; top: 50%; left: 50%;
@@ -110,56 +110,58 @@
 
     .status-banners { display: flex; flex-direction: column; gap: 5px; pointer-events: auto; }
 
-    /* 경로 미설정 시 상단 정가운데 현재시간 배지 */
+    /* 경로 미설정 시 상단 정가운데 현재시간 배지 (라벨 없이 시간 최대 확대) */
     .idle-clock-pill {
       align-self: center;
       background: rgba(15, 23, 42, 0.52);
       border: 1.2px solid var(--border-glass);
       border-radius: 16px;
-      padding: 4px 14px;
-      font-size: clamp(13px, 3.6vw, 16px);
+      padding: 4px 16px;
+      font-size: clamp(20px, 5.6vw, 26px);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       color: #ffffff;
       backdrop-filter: blur(4px);
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98);
+      line-height: 1.15;
     }
 
-    /* 도착지 정보 HUD (좌: 목적지/남은거리, 정가운데: 현재시간, 우: 도착예정시간/방향/종료) */
+    /* 도착지 정보 HUD (좌: 목적지/남은거리, 정가운데: 대형 시간표시, 우: 도착 ??:?? (약 ??분)) */
     .nav-hud-bar {
       background: rgba(15, 23, 42, 0.68); border: 1.3px solid #ef4444; border-radius: 14px;
-      padding: 8px 10px; display: none;
-      grid-template-columns: 1fr auto 1fr;
+      padding: 7px 9px; display: none;
+      grid-template-columns: minmax(0, 0.95fr) auto minmax(0, 1.3fr);
       align-items: center; gap: 6px;
       backdrop-filter: blur(5px); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98);
     }
     .nav-left-col { overflow: hidden; text-align: left; }
     .nav-dest-title {
-      font-size: clamp(13.5px, 3.8vw, 16.5px); font-weight: 900; color: #fca5a5;
+      font-size: clamp(13.5px, 3.7vw, 16px); font-weight: 900; color: #fca5a5;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .nav-rem-dist {
-      font-size: clamp(13px, 3.6vw, 15.5px); font-weight: 900; color: #ffffff; margin-top: 2px;
+      font-size: clamp(13.5px, 3.7vw, 16px); font-weight: 900; color: #ffffff; margin-top: 2px;
       white-space: nowrap;
     }
+
+    /* 정가운데 시간 표시 (텍스트 라벨 제거 & 시간 크기 최대 확대) */
     .nav-center-clock {
-      background: rgba(11, 17, 32, 0.65); border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 10px; padding: 4px 9px; text-align: center;
+      background: rgba(11, 17, 32, 0.72); border: 1.2px solid rgba(56, 189, 248, 0.55);
+      border-radius: 12px; padding: 4px 10px; text-align: center;
+      display: flex; align-items: center; justify-content: center;
     }
-    .nav-clock-lbl { font-size: clamp(9.5px, 2.5vw, 11px); font-weight: 800; color: #cbd5e1; }
     .nav-clock-val {
-      font-size: clamp(15px, 4.3vw, 18.5px); font-weight: 900; color: #38bdf8;
-      font-variant-numeric: tabular-nums; line-height: 1.15;
+      font-size: clamp(22px, 6.4vw, 30px); font-weight: 900; color: #38bdf8;
+      font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -0.5px;
     }
-    .nav-right-col { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
-    .nav-eta-box { text-align: right; }
-    .nav-eta-time {
-      font-size: clamp(13px, 3.6vw, 15.5px); font-weight: 900; color: #4ade80;
-      font-variant-numeric: tabular-nums; white-space: nowrap;
+
+    /* 우측 도착 예정 시간 & 방향/종료 */
+    .nav-right-col { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 3px; overflow: hidden; }
+    .nav-eta-full {
+      font-size: clamp(13.5px, 3.8vw, 17px); font-weight: 900; color: #4ade80;
+      font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.4px;
     }
-    .nav-eta-min {
-      font-size: clamp(11.5px, 3.1vw, 13.5px); font-weight: 800; color: #f1f5f9; white-space: nowrap;
-    }
+    .nav-right-sub { display: flex; align-items: center; gap: 6px; }
 
     .pick-hud-bar {
       background: rgba(2, 132, 199, 0.78); border: 1px solid #bae6fd; border-radius: 12px;
@@ -172,6 +174,53 @@
       text-align: center; display: none; animation: pulseOpacity 1.4s infinite;
     }
     @keyframes pulseOpacity { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+    /* 화면 정중앙 빨간색 경로 이탈 경고 팝업 */
+    .offroute-alert-popup {
+      position: fixed;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 95;
+      width: min(88vw, 360px);
+      background: rgba(185, 28, 28, 0.94);
+      border: 2.5px solid #fecaca;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      color: #ffffff;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), 0 0 24px rgba(239, 68, 68, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: offRoutePulse 0.9s infinite alternate;
+    }
+    @keyframes offRoutePulse {
+      from { transform: translate(-50%, -50%) scale(0.98); border-color: #fca5a5; }
+      to   { transform: translate(-50%, -50%) scale(1.02); border-color: #ffffff; }
+    }
+    .offroute-title {
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+    .offroute-desc {
+      font-size: clamp(13.5px, 3.8vw, 16px);
+      font-weight: 800;
+      color: #fee2e2;
+      line-height: 1.4;
+    }
+    .offroute-countdown {
+      font-size: clamp(22px, 6vw, 28px);
+      font-weight: 900;
+      color: #fef08a;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 16px;
+      border-radius: 12px;
+      margin-top: 2px;
+    }
 
     /* 3. 좌측 중간 속도 / 이동거리 스택 */
     .left-speed-dist-stack {
@@ -245,7 +294,7 @@
       pointer-events: auto; cursor: pointer; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
-    /* 윗줄 3열: 운동시간 / 심박수 / 케이던스 (기존 크기 유지) */
+    /* 윗줄 3열: 운동시간 / 심박수 / 케이던스 */
     .transparent-primary-grid { display: grid; grid-template-columns: 1.15fr 1.25fr 1fr; gap: clamp(5px, 1.5vw, 8px); pointer-events: auto; }
     .t-card {
       background: var(--bg-glass); border: 1.2px solid var(--border-glass); border-radius: 14px;
@@ -290,7 +339,7 @@
     .compass-mini-svg {
       width: clamp(15px, 4vw, 18px);
       height: clamp(15px, 4vw, 18px);
-      transition: transform 0.18s linear;
+      transition: transform 0.35s ease-out;
       flex-shrink: 0;
     }
 
@@ -416,6 +465,13 @@
     <div>카카오맵을 불러오는 중입니다...</div>
   </div>
 
+  <!-- 화면 정중앙 빨간색 경로 이탈 경고 팝업 -->
+  <div id="offroute-alert-popup" class="offroute-alert-popup">
+    <div class="offroute-title">⚠️ 경로 이탈 경고</div>
+    <div class="offroute-desc">설정된 안내 경로를 이탈했습니다.<br>잠시 후 경로를 자동 재설정합니다.</div>
+    <div id="offroute-countdown" class="offroute-countdown">5초 후 재설정</div>
+  </div>
+
   <!-- 정중앙 내 위치 방향 아이콘 -->
   <div class="center-pulse"></div>
   <svg class="center-rider-marker" id="rider-arrow" viewBox="0 0 40 40">
@@ -448,8 +504,8 @@
     </div>
 
     <div class="status-banners">
-      <!-- 경로 미설정 시 정가운데 현재시간 표시 -->
-      <div id="idle-clock-pill" class="idle-clock-pill">🕒 --:--:--</div>
+      <!-- 경로 미설정 시 정가운데 현재시간 (라벨 없이 시간만 크게) -->
+      <div id="idle-clock-pill" class="idle-clock-pill">--:--:--</div>
 
       <div id="pick-hud-bar" class="pick-hud-bar">
         <span>📍 지도 터치로 목적지 지정 (<span id="main-pick-cnt">0</span>개)</span>
@@ -463,25 +519,23 @@
         ⏸ 자동 일시정지 중 (5초 이상 미이동 · 이동 시 자동 재개)
       </div>
 
-      <!-- 도착지 정보 HUD (정가운데 현재시간 + 확대된 도착지/남은거리 + 도착 예정 시간) -->
+      <!-- 도착지 정보 HUD: 좌(목적지/남은거리) · 정가운데(대형 시간표시) · 우(도착 ??:?? (약 ??분)) -->
       <div id="nav-hud-bar" class="nav-hud-bar">
         <div class="nav-left-col">
           <div id="nav-dest-name" class="nav-dest-title">🏁 목적지 안내</div>
-          <div id="nav-dest-dist" class="nav-rem-dist">남은거리 -- km</div>
+          <div id="nav-dest-dist" class="nav-rem-dist">남은 -- km</div>
         </div>
 
         <div class="nav-center-clock">
-          <div class="nav-clock-lbl">현재시간</div>
           <div id="nav-cur-clock" class="nav-clock-val">--:--</div>
         </div>
 
         <div class="nav-right-col">
-          <div class="nav-eta-box">
-            <div id="nav-eta-clock" class="nav-eta-time">도착 --:--</div>
-            <div id="nav-eta-min" class="nav-eta-min">약 --분</div>
+          <div id="nav-eta-text" class="nav-eta-full">도착 --:-- (약 --분)</div>
+          <div class="nav-right-sub">
+            <span id="nav-arrow-icon" style="font-size:17px; font-weight:900; color:#38bdf8;">⬆</span>
+            <button onclick="clearRoute()" style="background:rgba(239,68,68,0.38); border:1px solid #ef4444; color:#fca5a5; border-radius:8px; padding:3px 8px; font-size:11.5px; font-weight:800; cursor:pointer;">종료</button>
           </div>
-          <span id="nav-arrow-icon" style="font-size:17px; font-weight:900; color:#38bdf8;">⬆</span>
-          <button onclick="clearRoute()" style="background:rgba(239,68,68,0.38); border:1px solid #ef4444; color:#fca5a5; border-radius:8px; padding:5px 7px; font-size:11.5px; font-weight:800; cursor:pointer;">종료</button>
         </div>
       </div>
     </div>
@@ -522,7 +576,7 @@
       <div id="fs-hint-tag" class="fs-hint-pill" style="display:none;" onclick="requestAppFullScreen()">⛶ 주소창 숨기기 (전체화면)</div>
     </div>
 
-    <!-- 윗줄 3열: 운동시간 / 심박수 / 케이던스 (크기 유지) -->
+    <!-- 윗줄 3열: 운동시간 / 심박수 / 케이던스 -->
     <div class="transparent-primary-grid">
       <div class="t-card">
         <span class="t-label">운동시간</span>
@@ -543,7 +597,7 @@
       </div>
     </div>
 
-    <!-- 아랫줄 5열: 평균속도 / 나침반(모양+영문) / 현재온도 / 현재고도 / 칼로리 -->
+    <!-- 아랫줄 5열: 평균속도 / 나침반 / 현재온도 / 현재고도 / 칼로리 -->
     <div class="transparent-sub-grid">
       <div class="t-sub-card">
         <div class="t-sub-lbl">평균속도</div>
@@ -767,9 +821,36 @@
     setTimeout(() => { if (mainMap) mainMap.relayout(); }, 150);
   });
 
+  // 음성 안내(TTS) 엔진 및 모바일 첫 터치 활성화
+  let ttsUnlocked = false;
+  function speakKoreanAlert(text) {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ko-KR";
+      utter.rate = 1.05;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  function unlockTtsOnGesture() {
+    if (ttsUnlocked) return;
+    ttsUnlocked = true;
+    try {
+      if ("speechSynthesis" in window) {
+        const silent = new SpeechSynthesisUtterance("");
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+      }
+    } catch (_) {}
+  }
+
   function onValidUserActivation() {
     if (!isAppInFullScreen()) requestAppFullScreen();
     enableDeviceCompassPermission();
+    unlockTtsOnGesture();
     triggerBleAutoConnectCycle();
   }
   document.addEventListener("touchend", onValidUserActivation, { capture: true, passive: true });
@@ -790,7 +871,7 @@
     const { hm, hms } = getNowTimeStrings();
     const idleEl = document.getElementById("idle-clock-pill");
     const navClockEl = document.getElementById("nav-cur-clock");
-    if (idleEl) idleEl.textContent = `🕒 ${hms}`;
+    if (idleEl) idleEl.textContent = hms;
     if (navClockEl) navClockEl.textContent = hm;
     if (activeDestination) updateNavHud();
   }
@@ -885,7 +966,7 @@
   }
 
   // =========================================================================
-  // 지도 · 나침반 센서 융합(아이콘 실시간 방향 회전) · 현재 온도
+  // 지도 · 최적화된 나침반 딜레이 · 경로 이탈 감지 & 5초 후 자동 재설정
   // =========================================================================
   let mainMap = null, explorerMap = null, replayMap = null, placesService = null, geocoderService = null;
   let savedMapZoomLevel = parseInt(localStorage.getItem(KEY_MAP_ZOOM), 10) || 3;
@@ -900,6 +981,7 @@
   let currentHeading = 0;
   let compassListenerAttached = false;
   let lastCompassTs = 0;
+  let lastCompassProcessTs = 0;
   let lastBearingLat = null, lastBearingLng = null;
 
   let autoRecenterTimer = null, northResetTimer = null, rotateRafId = null;
@@ -908,6 +990,15 @@
   let activeDestination = null, activeWaypoints = [], routePolyline = null, destMarker = null, routePathCoords = [];
   let isMainPickMode = false, mainPickedPoints = [], mainPickMarkers = [];
   let explorerMarker = null, selectedExplorerPlace = null;
+
+  // 경로 이탈 감지 상태
+  const OFF_ROUTE_THRESHOLD_M = 45; // 안내 경로에서 45m 이상 이탈 시 경고
+  let offRouteStrikeCount = 0;
+  let isOffRouteAlertActive = false;
+  let offRouteCountdownSec = 5;
+  let offRouteCountdownTimer = null;
+  let lastRerouteCompletedTs = 0;
+  let isReroutingNow = false;
 
   let currentLat = null, currentLng = null, currentAlt = 0, currentSpeedKmh = 0, currentHr = 0, currentCadence = 0;
   let lastCadenceTs = 0, lastGpsUpdateTs = 0, gpsWatchId = null;
@@ -933,13 +1024,16 @@
     if (savedKey) loadKakaoMapSDK(savedKey);
   });
 
-  // 스마트폰 지자기 나침반 센서 연결 (정지 상태 및 저속 회전 시에도 아이콘 실시간 회전)
+  // 최적화된 딜레이(250ms 샘플링 + 4.5도 데드밴드 + 저역통과 감쇠) 나침반
   function initDeviceCompass() {
     if (compassListenerAttached) return;
     compassListenerAttached = true;
 
     const handleOrientation = (e) => {
-      // 빠른 주행 중(10km/h 이상) 유효한 GPS heading이 최근 들어왔다면 GPS 우선
+      const now = Date.now();
+      // 250ms 간격 샘플링으로 과도한 센서 반응 억제
+      if (now - lastCompassProcessTs < 250) return;
+
       let heading = null;
       if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
         heading = e.webkitCompassHeading;
@@ -951,8 +1045,9 @@
       }
 
       if (heading !== null && !isNaN(heading)) {
-        lastCompassTs = Date.now();
-        applySmoothHeading(heading);
+        lastCompassProcessTs = now;
+        lastCompassTs = now;
+        applySmoothHeading(heading, false);
       }
     };
 
@@ -970,11 +1065,16 @@
     }
   }
 
-  function applySmoothHeading(targetDeg) {
+  function applySmoothHeading(targetDeg, isGpsCourse = false) {
     const normalizedTarget = ((targetDeg % 360) + 360) % 360;
     const diff = ((normalizedTarget - currentHeading + 540) % 360) - 180;
-    if (Math.abs(diff) < 1.2) return;
-    currentHeading = (currentHeading + diff * 0.45 + 360) % 360;
+    // 미세 진동 무시 (나침반 4.5도, GPS 주행방위 2.5도)
+    const deadband = isGpsCourse ? 2.5 : 4.5;
+    if (Math.abs(diff) < deadband) return;
+
+    // 부드러운 감쇠 계수 적용
+    const alpha = isGpsCourse ? 0.45 : 0.24;
+    currentHeading = (currentHeading + diff * alpha + 360) % 360;
     updateOrientationVisuals();
     updateCompassCardUI();
     if (activeDestination) updateNavHud();
@@ -992,7 +1092,6 @@
     if (txt) txt.textContent = getCardinalEnglish(currentHeading);
   }
 
-  // GPS 위치 기반 현재 온도 자동 조회 (Open-Meteo 무료 API, 10분 간격 갱신)
   async function fetchCurrentTemperature(lat, lng) {
     const now = Date.now();
     if (now - lastWeatherFetchTs < 600000) return;
@@ -1003,8 +1102,7 @@
       if (res.ok) {
         const data = await res.json();
         if (data && data.current_weather && typeof data.current_weather.temperature === "number") {
-          const tempC = Math.round(data.current_weather.temperature);
-          document.getElementById("val-temp").textContent = `${tempC}°C`;
+          document.getElementById("val-temp").textContent = `${Math.round(data.current_weather.temperature)}°C`;
         }
       }
     } catch (_) {
@@ -1155,6 +1253,7 @@
     });
   }
 
+  // 두 손가락 좌/우 회전 후 자동으로 정북(0°) 고정 복귀
   function initTwoFingerMapGestures() {
     const rotator = document.getElementById("map-rotator");
     const arrow = document.getElementById("rider-arrow");
@@ -1200,16 +1299,18 @@
         }
         pinchScale = 1;
         rotator.style.transition = "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
-        arrow.style.transition = "transform 0.18s linear";
+        arrow.style.transition = "transform 0.35s ease-out";
         updateOrientationVisuals();
 
+        // 정북고정 모드일 때는 회전 손을 뗀 뒤 1.8초 후 자동으로 정북(0°) 고정 복귀
         if (northResetTimer) clearTimeout(northResetTimer);
+        const autoSnapDelay = northLocked ? 1800 : 5000;
         northResetTimer = setTimeout(() => {
           manualMapAngle = 0;
           northLocked = true;
           updateNorthButtonUI();
           updateOrientationVisuals();
-        }, 5000);
+        }, autoSnapDelay);
       }
     };
 
@@ -1229,7 +1330,7 @@
   }
 
   // =========================================================================
-  // 경로 지정 & 통합 검색
+  // 경로 지정 · 통합 검색 · 경로 이탈 감지 및 5초 후 자동 재설정
   // =========================================================================
   function startMainMapPick() {
     if (!mainMap) return;
@@ -1399,8 +1500,11 @@
     await buildRouteWithWaypoints(dest.name, [{ lat: dest.lat, lng: dest.lng }]);
   }
 
-  async function buildRouteWithWaypoints(name, waypoints) {
+  async function buildRouteWithWaypoints(name, waypoints, isReroute = false) {
     if (!mainMap || !waypoints || waypoints.length === 0) return;
+    isReroutingNow = true;
+    dismissOffRouteAlert();
+
     const lastPt = waypoints[waypoints.length - 1];
     activeDestination = { name, lat: lastPt.lat, lng: lastPt.lng };
     activeWaypoints = waypoints.map((p) => ({ lat: p.lat, lng: p.lng }));
@@ -1426,7 +1530,15 @@
       } catch (_) {} finally { clearTimeout(timeoutId); }
     }
     if (path.length === 0) path = allPts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
+
+    isReroutingNow = false;
+    lastRerouteCompletedTs = Date.now();
+    offRouteStrikeCount = 0;
+
     renderRoutePolyline(name, path, lastPt.lat, lastPt.lng);
+    if (isReroute) {
+      speakKoreanAlert("경로를 재설정했습니다.");
+    }
   }
 
   function redrawActiveRouteOverlay() {
@@ -1473,12 +1585,104 @@
     updateNavHud();
   }
 
+  // 안내 경로 폴리라인과 현재 위치 간의 최단 거리(미터) 계산
+  function getMinDistanceToRouteMeters(lat, lng, coords) {
+    if (!coords || coords.length === 0) return 0;
+    if (coords.length === 1) {
+      return haversineKm(lat, lng, coords[0].getLat(), coords[0].getLng()) * 1000;
+    }
+    const cosLat = Math.cos((lat * Math.PI) / 180);
+    const mPerDegLat = 111320;
+    const mPerDegLng = 111320 * cosLat;
+
+    let minDistM = Infinity;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const ax = (coords[i].getLng() - lng) * mPerDegLng;
+      const ay = (coords[i].getLat() - lat) * mPerDegLat;
+      const bx = (coords[i + 1].getLng() - lng) * mPerDegLng;
+      const by = (coords[i + 1].getLat() - lat) * mPerDegLat;
+
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+      let t = 0;
+      if (lenSq > 0) {
+        t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
+      }
+      const projX = ax + t * dx;
+      const projY = ay + t * dy;
+      const dist = Math.hypot(projX, projY);
+      if (dist < minDistM) minDistM = dist;
+    }
+    return minDistM;
+  }
+
+  function checkOffRouteStatus(lat, lng) {
+    if (!activeDestination || routePathCoords.length < 2 || isReroutingNow) return;
+    // 경로 재설정 직후 8초간은 중복 이탈 판정 유예
+    if (Date.now() - lastRerouteCompletedTs < 8000) return;
+
+    const distFromPathM = getMinDistanceToRouteMeters(lat, lng, routePathCoords);
+
+    if (distFromPathM > OFF_ROUTE_THRESHOLD_M) {
+      offRouteStrikeCount++;
+      // 연속 2회 이상 이탈 감지 시 경고 팝업 + 음성 + 5초 후 자동 재설정 시작
+      if (offRouteStrikeCount >= 2 && !isOffRouteAlertActive) {
+        triggerOffRouteWarningAndReroute();
+      }
+    } else {
+      offRouteStrikeCount = 0;
+      if (isOffRouteAlertActive && distFromPathM <= 30) {
+        dismissOffRouteAlert();
+      }
+    }
+  }
+
+  function triggerOffRouteWarningAndReroute() {
+    isOffRouteAlertActive = true;
+    offRouteCountdownSec = 5;
+
+    const popup = document.getElementById("offroute-alert-popup");
+    const countEl = document.getElementById("offroute-countdown");
+    countEl.textContent = `${offRouteCountdownSec}초 후 재설정`;
+    popup.style.display = "flex";
+
+    speakKoreanAlert("경로를 이탈했습니다. 5초 후 경로를 자동 재설정합니다.");
+
+    if (offRouteCountdownTimer) clearInterval(offRouteCountdownTimer);
+    offRouteCountdownTimer = setInterval(() => {
+      offRouteCountdownSec--;
+      if (offRouteCountdownSec > 0) {
+        countEl.textContent = `${offRouteCountdownSec}초 후 재설정`;
+      } else {
+        clearInterval(offRouteCountdownTimer);
+        offRouteCountdownTimer = null;
+        isOffRouteAlertActive = false;
+        popup.style.display = "none";
+
+        if (activeDestination && activeWaypoints.length > 0) {
+          buildRouteWithWaypoints(activeDestination.name, activeWaypoints, true);
+        }
+      }
+    }, 1000);
+  }
+
+  function dismissOffRouteAlert() {
+    if (offRouteCountdownTimer) {
+      clearInterval(offRouteCountdownTimer);
+      offRouteCountdownTimer = null;
+    }
+    isOffRouteAlertActive = false;
+    offRouteStrikeCount = 0;
+    const popup = document.getElementById("offroute-alert-popup");
+    if (popup) popup.style.display = "none";
+  }
+
   function updateNavHud() {
     if (!activeDestination) return;
     if (currentLat === null || currentLng === null) {
-      document.getElementById("nav-dest-dist").textContent = "남은거리 GPS 대기";
-      document.getElementById("nav-eta-clock").textContent = "도착 --:--";
-      document.getElementById("nav-eta-min").textContent = "약 --분";
+      document.getElementById("nav-dest-dist").textContent = "남은 GPS 대기";
+      document.getElementById("nav-eta-text").textContent = "도착 --:-- (약 --분)";
       return;
     }
 
@@ -1489,20 +1693,24 @@
     const speedRef = currentSpeedKmh >= 8 ? currentSpeedKmh : 18;
     const etaMin = Math.max(1, Math.round((remKm / speedRef) * 60));
 
-    // 도착 예정 시각 계산
     const arrivalDate = new Date(Date.now() + etaMin * 60 * 1000);
     const arrH = String(arrivalDate.getHours()).padStart(2, "0");
     const arrM = String(arrivalDate.getMinutes()).padStart(2, "0");
 
     document.getElementById("nav-arrow-icon").textContent = arrows[Math.round(rel / 45) % 8];
     document.getElementById("nav-dest-dist").textContent = `남은 ${remKm.toFixed(2)} km`;
-    document.getElementById("nav-eta-clock").textContent = `도착 ${arrH}:${arrM}`;
-    document.getElementById("nav-eta-min").textContent = `약 ${etaMin}분`;
+    document.getElementById("nav-eta-text").textContent = `도착 ${arrH}:${arrM} (약 ${etaMin}분)`;
 
-    if (remKm * 1000 <= 30) { alert(`목적지 [${activeDestination.name}]에 도착했습니다!`); clearRoute(); }
+    if (remKm * 1000 <= 30) {
+      dismissOffRouteAlert();
+      speakKoreanAlert(`목적지 ${activeDestination.name}에 도착했습니다.`);
+      alert(`목적지 [${activeDestination.name}]에 도착했습니다!`);
+      clearRoute();
+    }
   }
 
   function clearRoute() {
+    dismissOffRouteAlert();
     activeDestination = null; activeWaypoints = []; routePathCoords = [];
     if (routePolyline) { routePolyline.setMap(null); routePolyline = null; }
     if (destMarker) { destMarker.setMap(null); destMarker = null; }
@@ -1575,16 +1783,15 @@
     currentSpeedKmh = kmh >= 1.5 ? kmh : 0;
     document.getElementById("val-speed").textContent = currentSpeedKmh.toFixed(1);
 
-    // GPS 진행 방위각 보완 (지자기 나침반이 없거나 6km/h 이상 고속 이동 시)
     const compassFresh = (Date.now() - lastCompassTs) < 2500;
     if (currentSpeedKmh >= 6.0 && heading !== null && !isNaN(heading)) {
-      applySmoothHeading(heading);
+      applySmoothHeading(heading, true);
     } else if (!compassFresh) {
       if (lastBearingLat !== null && lastBearingLng !== null) {
         const movedM = haversineKm(lastBearingLat, lastBearingLng, latitude, longitude) * 1000;
         if (movedM >= 3.5) {
           const brg = calculateBearing(lastBearingLat, lastBearingLng, latitude, longitude);
-          applySmoothHeading(brg);
+          applySmoothHeading(brg, true);
           lastBearingLat = latitude;
           lastBearingLng = longitude;
         }
@@ -1602,7 +1809,11 @@
     }
 
     if (mainMap && centerLocked) mainMap.setCenter(new kakao.maps.LatLng(latitude, longitude));
-    if (activeDestination) updateNavHud();
+
+    if (activeDestination) {
+      updateNavHud();
+      checkOffRouteStatus(latitude, longitude);
+    }
 
     if (isWorkoutActive && !isManualPaused && !isAutoPaused) {
       if (currentSpeedKmh > maxSpeedKmh) maxSpeedKmh = currentSpeedKmh;
@@ -1646,12 +1857,14 @@
   function toggleWorkout() {
     requestAppFullScreen();
     enableDeviceCompassPermission();
+    unlockTtsOnGesture();
     const btn = document.getElementById("btn-workout-toggle");
     if (!isWorkoutActive) {
       isWorkoutActive = true; isManualPaused = false; isAutoPaused = false; lowSpeedSeconds = 0;
       lastTrackLat = currentLat; lastTrackLng = currentLng;
       requestWakeLock();
 
+      // 정북고정 모드에서 주행 시작 시 안내 경로를 정북(0°)으로 고정 표시
       if (northResetTimer) clearTimeout(northResetTimer);
       isTwoFingerGesture = false; manualMapAngle = 0; pinchScale = 1; northLocked = true;
       updateNorthButtonUI();
