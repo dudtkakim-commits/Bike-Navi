@@ -27,836 +27,282 @@
       --accent-amber: #f59e0b;
       --accent-red: #ef4444;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
+      width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none;
+      background-color: var(--bg-dark); color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
     }
 
-    /* =====================================================================
-       1. 메인 전체화면 지도 레이어
-       ===================================================================== */
-    .main-screen {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      overflow: hidden;
-    }
-
+    /* 1. 메인 전체화면 지도 레이어 (GPU 가속 및 화면 깨짐/깜빡임 방지) */
+    .main-screen { position: relative; width: 100vw; height: 100dvh; overflow: hidden; background-color: #0b1120; }
     #map-rotator {
-      position: absolute;
-      width: 175%;
-      height: 175%;
-      top: -37.5%;
-      left: -37.5%;
-      transition: transform 0.45s ease-out;
+      position: absolute; width: 150vmax; height: 150vmax;
+      top: calc(50% - 75vmax); left: calc(50% - 75vmax);
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
       transform-origin: center center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      will-change: transform;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    #main-map { width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 
-    #main-map {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* 정중앙 내 위치 마커 (정북고정 시 진행 방향대로 회전) */
     .center-rider-marker {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: clamp(34px, 9vw, 42px);
-      height: clamp(34px, 9vw, 42px);
-      transform: translate(-50%, -50%) rotate(0deg);
-      z-index: 15;
-      pointer-events: none;
+      position: absolute; top: 50%; left: 50%;
+      width: clamp(34px, 9vw, 42px); height: clamp(34px, 9vw, 42px);
+      transform: translate3d(-50%, -50%, 0) rotate(0deg);
+      z-index: 15; pointer-events: none;
       filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.9));
-      transition: transform 0.3s ease-out;
+      transition: transform 0.25s ease-out;
     }
-
     .center-pulse {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: clamp(46px, 12vw, 58px);
-      height: clamp(46px, 12vw, 58px);
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: rgba(56, 189, 248, 0.22);
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
-      z-index: 14;
-      pointer-events: none;
+      position: absolute; top: 50%; left: 50%;
+      width: clamp(46px, 12vw, 58px); height: clamp(46px, 12vw, 58px);
+      transform: translate3d(-50%, -50%, 0); border-radius: 50%;
+      background: rgba(56, 189, 248, 0.22); border: 1.5px solid rgba(56, 189, 248, 0.65);
+      z-index: 14; pointer-events: none;
     }
 
-    /* =====================================================================
-       2. 상단 투명 플로팅 바 (메뉴 / 경로지정 / 지도검색 / GPS수신율 / 센서)
-       ===================================================================== */
+    /* 2. 상단 투명 플로팅 바 */
     .hud-top {
-      position: absolute;
-      top: max(8px, env(safe-area-inset-top));
-      left: clamp(6px, 2vw, 12px);
-      right: clamp(6px, 2vw, 12px);
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      pointer-events: none;
+      position: absolute; top: max(8px, env(safe-area-inset-top));
+      left: clamp(6px, 2vw, 12px); right: clamp(6px, 2vw, 12px);
+      z-index: 30; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
     }
-
-    .top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      pointer-events: auto;
-      flex-wrap: wrap;
-    }
-
-    .top-left-group, .sensor-pills {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; pointer-events: auto; flex-wrap: wrap; }
+    .top-left-group, .sensor-pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
     .glass-pill {
-      background: var(--bg-btn-glass);
-      border: 1.2px solid var(--border-glass);
-      color: var(--text-main);
-      border-radius: 18px;
-      padding: clamp(5px, 1.4vw, 7px) clamp(7px, 2vw, 10px);
-      font-size: clamp(10.5px, 2.8vw, 12px);
-      font-weight: 800;
-      backdrop-filter: blur(4px);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      white-space: nowrap;
+      background: var(--bg-btn-glass); border: 1.2px solid var(--border-glass); color: var(--text-main);
+      border-radius: 18px; padding: clamp(5px, 1.4vw, 7px) clamp(7px, 2vw, 10px);
+      font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 800; backdrop-filter: blur(4px);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
+    .glass-pill.active { background: rgba(2, 132, 199, 0.68); border-color: #7dd3fc; color: #fff; }
 
-    .glass-pill.active {
-      background: rgba(2, 132, 199, 0.68);
-      border-color: #7dd3fc;
-      color: #fff;
-    }
-
-    /* GPS 수신율 및 감도 컬러 배지 (미연결: 회색, 약함: 노랑, 좋음: 녹색) */
     .gps-signal-pill {
-      background: rgba(71, 85, 105, 0.48);
-      border: 1.2px solid rgba(148, 163, 184, 0.65);
-      color: #e2e8f0;
-      border-radius: 18px;
-      padding: clamp(5px, 1.4vw, 7px) clamp(7px, 2vw, 10px);
-      font-size: clamp(10.5px, 2.7vw, 12px);
-      font-weight: 800;
-      backdrop-filter: blur(4px);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-      transition: all 0.25s ease;
+      background: rgba(71, 85, 105, 0.48); border: 1.2px solid rgba(148, 163, 184, 0.65); color: #e2e8f0;
+      border-radius: 18px; padding: clamp(5px, 1.4vw, 7px) clamp(7px, 2vw, 10px);
+      font-size: clamp(10.5px, 2.7vw, 12px); font-weight: 800; backdrop-filter: blur(4px);
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95); transition: all 0.25s ease;
     }
-
-    .gps-signal-pill .gps-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #94a3b8;
-      flex-shrink: 0;
-    }
-
-    .gps-signal-pill.weak {
-      background: rgba(161, 98, 7, 0.52);
-      border-color: #facc15;
-      color: #fef08a;
-    }
-
-    .gps-signal-pill.weak .gps-dot {
-      background: #facc15;
-      box-shadow: 0 0 8px #facc15;
-    }
-
-    .gps-signal-pill.good {
-      background: rgba(21, 128, 61, 0.52);
-      border-color: #4ade80;
-      color: #dcfce7;
-    }
-
-    .gps-signal-pill.good .gps-dot {
-      background: #4ade80;
-      box-shadow: 0 0 8px #4ade80;
-    }
+    .gps-signal-pill .gps-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .gps-signal-pill.weak { background: rgba(161, 98, 7, 0.52); border-color: #facc15; color: #fef08a; }
+    .gps-signal-pill.weak .gps-dot { background: #facc15; box-shadow: 0 0 8px #facc15; }
+    .gps-signal-pill.good { background: rgba(21, 128, 61, 0.52); border-color: #4ade80; color: #dcfce7; }
+    .gps-signal-pill.good .gps-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
     .ble-pill {
-      background: var(--bg-btn-glass);
-      border: 1.2px solid var(--border-glass);
-      border-radius: 18px;
+      background: var(--bg-btn-glass); border: 1.2px solid var(--border-glass); border-radius: 18px;
       padding: clamp(5px, 1.4vw, 7px) clamp(7px, 1.9vw, 10px);
-      font-size: clamp(10.5px, 2.7vw, 12px);
-      font-weight: 800;
-      color: var(--text-main);
-      backdrop-filter: blur(4px);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      cursor: pointer;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      font-size: clamp(10.5px, 2.7vw, 12px); font-weight: 800; color: var(--text-main);
+      backdrop-filter: blur(4px); display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap; cursor: pointer; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
+    .ble-pill.connected { border-color: #4ade80; background: rgba(20, 83, 45, 0.58); }
+    .ble-pill.connecting { border-color: #facc15; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .dot.on { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .dot.wait { background: #facc15; }
 
-    .ble-pill.connected {
-      border-color: #4ade80;
-      background: rgba(20, 83, 45, 0.58);
-    }
-
-    .ble-pill.connecting {
-      border-color: #facc15;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #94a3b8;
-      flex-shrink: 0;
-    }
-
-    .dot.on {
-      background: #4ade80;
-      box-shadow: 0 0 8px #4ade80;
-    }
-
-    .dot.wait {
-      background: #facc15;
-    }
-
-    /* 상태 배너 */
-    .status-banners {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      pointer-events: auto;
-    }
-
+    .status-banners { display: flex; flex-direction: column; gap: 5px; pointer-events: auto; }
     .nav-hud-bar {
-      background: rgba(15, 23, 42, 0.68);
-      border: 1px solid var(--accent-amber);
-      border-radius: 12px;
-      padding: 7px 11px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      backdrop-filter: blur(5px);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      background: rgba(15, 23, 42, 0.68); border: 1px solid #ef4444; border-radius: 12px;
+      padding: 7px 11px; display: none; align-items: center; justify-content: space-between; gap: 8px;
+      backdrop-filter: blur(5px); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
-
     .pick-hud-bar {
-      background: rgba(2, 132, 199, 0.78);
-      border: 1px solid #bae6fd;
-      border-radius: 12px;
-      padding: 7px 11px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: clamp(11.5px, 3vw, 13px);
-      font-weight: 800;
-      color: #fff;
+      background: rgba(2, 132, 199, 0.78); border: 1px solid #bae6fd; border-radius: 12px;
+      padding: 7px 11px; display: none; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: clamp(11.5px, 3vw, 13px); font-weight: 800; color: #fff;
     }
-
     .autopause-banner {
-      background: rgba(217, 119, 6, 0.80);
-      border: 1px solid #fde68a;
-      color: #fff;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: clamp(11.5px, 3.1vw, 13px);
-      font-weight: 800;
-      text-align: center;
-      display: none;
-      animation: pulseOpacity 1.4s infinite;
+      background: rgba(217, 119, 6, 0.80); border: 1px solid #fde68a; color: #fff;
+      border-radius: 10px; padding: 6px 12px; font-size: clamp(11.5px, 3.1vw, 13px); font-weight: 800;
+      text-align: center; display: none; animation: pulseOpacity 1.4s infinite;
     }
+    @keyframes pulseOpacity { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
 
-    @keyframes pulseOpacity {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.65; }
-    }
-
-    /* =====================================================================
-       3. 우측 플로팅 지도 조작 버튼
-       ===================================================================== */
+    /* 3. 우측 플로팅 지도 조작 버튼 */
     .map-side-controls {
-      position: absolute;
-      right: clamp(8px, 2.2vw, 14px);
-      top: 29%;
-      transform: translateY(-27%);
-      z-index: 25;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      position: absolute; right: clamp(8px, 2.2vw, 14px); top: 29%; transform: translateY(-27%);
+      z-index: 25; display: flex; flex-direction: column; gap: 6px;
     }
-
     .map-sq-btn {
-      width: clamp(40px, 10.5vw, 46px);
-      height: clamp(40px, 10.5vw, 46px);
-      border-radius: 12px;
-      background: var(--bg-btn-glass);
-      border: 1.2px solid var(--border-glass);
-      color: var(--text-main);
-      font-size: clamp(15px, 4.2vw, 18px);
-      font-weight: 800;
-      backdrop-filter: blur(4px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      line-height: 1.1;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      width: clamp(40px, 10.5vw, 46px); height: clamp(40px, 10.5vw, 46px); border-radius: 12px;
+      background: var(--bg-btn-glass); border: 1.2px solid var(--border-glass); color: var(--text-main);
+      font-size: clamp(15px, 4.2vw, 18px); font-weight: 800; backdrop-filter: blur(4px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; line-height: 1.1; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
+    .map-sq-btn.active { border-color: #7dd3fc; color: #7dd3fc; background: rgba(12, 74, 110, 0.56); }
+    .map-sq-btn span.mini-txt { font-size: 9.5px; font-weight: 800; margin-top: 1px; }
 
-    .map-sq-btn.active {
-      border-color: #7dd3fc;
-      color: #7dd3fc;
-      background: rgba(12, 74, 110, 0.56);
-    }
-
-    .map-sq-btn span.mini-txt {
-      font-size: 9.5px;
-      font-weight: 800;
-      margin-top: 1px;
-    }
-
-    /* =====================================================================
-       4. 하단 투명 헬스데이터 오버레이 창
-       ===================================================================== */
+    /* 4. 하단 투명 헬스데이터 오버레이 창 */
     .hud-bottom {
-      position: absolute;
-      bottom: max(8px, env(safe-area-inset-bottom));
-      left: clamp(8px, 2.2vw, 14px);
-      right: clamp(8px, 2.2vw, 14px);
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      gap: clamp(5px, 1.4vw, 8px);
-      pointer-events: none;
+      position: absolute; bottom: max(8px, env(safe-area-inset-bottom));
+      left: clamp(8px, 2.2vw, 14px); right: clamp(8px, 2.2vw, 14px);
+      z-index: 30; display: flex; flex-direction: column; gap: clamp(5px, 1.4vw, 8px); pointer-events: none;
     }
-
-    .status-strip {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .status-strip { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
     .fs-hint-pill {
-      background: rgba(2, 132, 199, 0.65);
-      border: 1px solid #7dd3fc;
-      border-radius: 10px;
-      padding: 4px 10px;
-      font-size: clamp(11px, 3vw, 12.5px);
-      font-weight: 800;
-      color: #fff;
-      pointer-events: auto;
-      cursor: pointer;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      background: rgba(2, 132, 199, 0.65); border: 1px solid #7dd3fc; border-radius: 10px;
+      padding: 4px 10px; font-size: clamp(11px, 3vw, 12.5px); font-weight: 800; color: #fff;
+      pointer-events: auto; cursor: pointer; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
-    /* 투명 핵심 계기판 (속도 / 심박존 / 케이던스) */
-    .transparent-primary-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1.25fr 1fr;
-      gap: clamp(5px, 1.5vw, 8px);
-      pointer-events: auto;
-    }
-
+    .transparent-primary-grid { display: grid; grid-template-columns: 1.15fr 1.25fr 1fr; gap: clamp(5px, 1.5vw, 8px); pointer-events: auto; }
     .t-card {
-      background: var(--bg-glass);
-      border: 1.2px solid var(--border-glass);
-      border-radius: 14px;
-      padding: clamp(6px, 1.8vw, 10px) clamp(3px, 1vw, 6px);
-      backdrop-filter: blur(2.5px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      background: var(--bg-glass); border: 1.2px solid var(--border-glass); border-radius: 14px;
+      padding: clamp(6px, 1.8vw, 10px) clamp(3px, 1vw, 6px); backdrop-filter: blur(2.5px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 0.9);
       transition: border-color 0.25s, background-color 0.25s;
     }
-
     .t-label {
-      font-size: clamp(12.5px, 3.5vw, 15px);
-      font-weight: 900;
-      color: #f1f5f9;
-      letter-spacing: 0.1px;
-      white-space: nowrap;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: clamp(12.5px, 3.5vw, 15px); font-weight: 900; color: #f1f5f9;
+      letter-spacing: 0.1px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
     }
+    .t-value { font-size: clamp(30px, 8.6vw, 42px); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; margin: 2px 0; }
+    .t-value.speed { font-size: clamp(34px, 9.6vw, 48px); color: #38bdf8; }
+    .t-value.cadence { color: #34d399; }
+    .t-unit { font-size: clamp(12px, 3.3vw, 14px); font-weight: 800; color: #f1f5f9; white-space: nowrap; }
 
-    .t-value {
-      font-size: clamp(30px, 8.6vw, 42px);
-      font-weight: 900;
-      line-height: 1.05;
-      font-variant-numeric: tabular-nums;
-      margin: 2px 0;
-    }
-
-    .t-value.speed {
-      font-size: clamp(34px, 9.6vw, 48px);
-      color: #38bdf8;
-    }
-
-    .t-value.cadence {
-      color: #34d399;
-    }
-
-    .t-unit {
-      font-size: clamp(12px, 3.3vw, 14px);
-      font-weight: 800;
-      color: #f1f5f9;
-      white-space: nowrap;
-    }
-
-    /* 심박수 존 배지 */
     .hr-zone-pill {
-      margin-top: 2px;
-      padding: 2px 8px;
-      border-radius: 10px;
-      font-size: clamp(11.5px, 3.1vw, 13px);
-      font-weight: 800;
-      background: rgba(15, 23, 42, 0.45);
-      color: #ffffff;
-      white-space: nowrap;
-      max-width: 96%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-top: 2px; padding: 2px 8px; border-radius: 10px;
+      font-size: clamp(11.5px, 3.1vw, 13px); font-weight: 800;
+      background: rgba(15, 23, 42, 0.45); color: #ffffff;
+      white-space: nowrap; max-width: 96%; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* 투명 보조 계기판 (운동시간, 총거리, 평균속도, 현재고도, 칼로리) */
-    .transparent-sub-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: clamp(4px, 1.1vw, 6px);
-      pointer-events: auto;
-    }
-
+    .transparent-sub-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, 1.1vw, 6px); pointer-events: auto; }
     .t-sub-card {
-      background: var(--bg-glass);
-      border: 1.2px solid var(--border-glass);
-      border-radius: 10px;
-      padding: clamp(5px, 1.4vw, 7px) 1px;
-      backdrop-filter: blur(2.5px);
-      text-align: center;
-      overflow: hidden;
+      background: var(--bg-glass); border: 1.2px solid var(--border-glass); border-radius: 10px;
+      padding: clamp(5px, 1.4vw, 7px) 1px; backdrop-filter: blur(2.5px);
+      text-align: center; overflow: hidden;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, 0.9);
     }
-
     .t-sub-lbl {
-      font-size: clamp(12px, 3.3vw, 14px);
-      font-weight: 900;
-      color: #f1f5f9;
-      letter-spacing: -0.6px;
-      margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: clamp(12px, 3.3vw, 14px); font-weight: 900; color: #f1f5f9;
+      letter-spacing: -0.6px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .t-sub-val { font-size: clamp(13px, 3.7vw, 16px); font-weight: 900; font-variant-numeric: tabular-nums; color: #ffffff; white-space: nowrap; }
 
-    .t-sub-val {
-      font-size: clamp(13px, 3.7vw, 16px);
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    /* 하단 주행 컨트롤 바 */
-    .bottom-controls {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr 1.1fr;
-      gap: clamp(6px, 1.6vw, 8px);
-      pointer-events: auto;
-    }
-
+    .bottom-controls { display: grid; grid-template-columns: 1.3fr 1fr 1.1fr; gap: clamp(6px, 1.6vw, 8px); pointer-events: auto; }
     .action-btn {
-      border-radius: 12px;
-      padding: clamp(10px, 2.6vw, 13px) 6px;
-      font-size: clamp(13px, 3.5vw, 15px);
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      backdrop-filter: blur(4px);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      border-radius: 12px; padding: clamp(10px, 2.6vw, 13px) 6px;
+      font-size: clamp(13px, 3.5vw, 15px); font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      backdrop-filter: blur(4px); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
+    .btn-go { background: rgba(34, 197, 94, 0.58); border: 1.3px solid #86efac; color: #ffffff; }
+    .btn-pause { background: rgba(245, 158, 11, 0.65); border: 1.3px solid #fde047; color: #ffffff; }
+    .btn-finish { background: rgba(30, 41, 59, 0.45); border: 1.2px solid var(--border-glass); color: #ffffff; }
+    .btn-records { background: rgba(2, 132, 199, 0.55); border: 1.2px solid #7dd3fc; color: #ffffff; }
 
-    .btn-go {
-      background: rgba(34, 197, 94, 0.58);
-      border: 1.3px solid #86efac;
-      color: #ffffff;
-    }
-
-    .btn-pause {
-      background: rgba(245, 158, 11, 0.65);
-      border: 1.3px solid #fde047;
-      color: #ffffff;
-    }
-
-    .btn-finish {
-      background: rgba(30, 41, 59, 0.45);
-      border: 1.2px solid var(--border-glass);
-      color: #ffffff;
-    }
-
-    .btn-records {
-      background: rgba(2, 132, 199, 0.55);
-      border: 1.2px solid #7dd3fc;
-      color: #ffffff;
-    }
-
-    /* =====================================================================
-       5. 전용 전체화면 창 (카카오맵 전용창 / 기록조회창 / 신체정보 메뉴창)
-       ===================================================================== */
+    /* 5. 전용 전체화면 창 */
     .full-overlay-view {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: var(--bg-dark);
-      display: none;
-      flex-direction: column;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      position: fixed; inset: 0; z-index: 80; background: var(--bg-dark);
+      display: none; flex-direction: column;
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
     }
-
     .view-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: #0f172a;
-      border-bottom: 1px solid var(--border-solid);
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; background: #0f172a; border-bottom: 1px solid var(--border-solid); flex-shrink: 0;
     }
-
-    .view-header h2 {
-      font-size: clamp(15px, 4.2vw, 18px);
-      font-weight: 800;
-    }
-
+    .view-header h2 { font-size: clamp(15px, 4.2vw, 18px); font-weight: 800; }
     .close-view-btn {
-      background: #334155;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      background: #334155; color: #fff; border: none; border-radius: 10px;
+      padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
-    /* 카카오맵 전용창 내부 */
     .explorer-search-box {
-      padding: 10px 12px;
-      background: #0f172a;
-      border-bottom: 1px solid var(--border-solid);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
+      padding: 10px 12px; background: #0f172a; border-bottom: 1px solid var(--border-solid);
+      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
     }
-
-    .search-input-row {
-      display: flex;
-      gap: 6px;
-    }
-
+    .search-input-row { display: flex; gap: 6px; }
     .std-input {
-      flex: 1;
-      background: #1e293b;
-      border: 1px solid var(--border-solid);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: #fff;
-      font-size: 14px;
-      user-select: text;
+      flex: 1; background: #1e293b; border: 1px solid var(--border-solid);
+      border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 14px; user-select: text;
     }
-
-    .cat-chips {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
+    .cat-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
     .cat-chip {
-      background: #1e293b;
-      border: 1px solid var(--border-solid);
-      color: var(--text-sub);
-      border-radius: 16px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
+      background: #1e293b; border: 1px solid var(--border-solid); color: var(--text-sub);
+      border-radius: 16px; padding: 6px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
-
-    .explorer-body {
-      position: relative;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #explorer-map {
-      width: 100%;
-      flex: 1;
-    }
-
+    .explorer-body { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    #explorer-map { width: 100%; flex: 1; }
     .explorer-results-drawer {
-      max-height: 46%;
-      overflow-y: auto;
-      background: #0f172a;
-      border-top: 1px solid var(--border-solid);
-      padding: 8px 12px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
+      max-height: 46%; overflow-y: auto; background: #0f172a;
+      border-top: 1px solid var(--border-solid); padding: 8px 12px;
+      display: none; flex-direction: column; gap: 6px;
     }
-
     .place-card {
-      background: #1e293b;
-      border: 1px solid var(--border-solid);
-      border-radius: 10px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
+      background: #1e293b; border: 1px solid var(--border-solid); border-radius: 10px;
+      padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
     }
-
-    .place-card.selected {
-      border-color: #38bdf8;
-      background: #0f2942;
-    }
-
+    .place-card.selected { border-color: #38bdf8; background: #0f2942; }
     .explorer-footer-bar {
-      padding: 10px 12px;
-      background: #0f172a;
-      border-top: 1px solid var(--border-solid);
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 8px;
+      padding: 10px 12px; background: #0f172a; border-top: 1px solid var(--border-solid);
+      display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px;
     }
 
-    /* 기록 조회창 내부 */
-    .scroll-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .scroll-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .record-item-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-solid);
-      border-radius: 12px;
-      padding: 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      background: var(--bg-card); border: 1px solid var(--border-solid); border-radius: 12px;
+      padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
     }
-
-    .record-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .record-date {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--accent-blue);
-    }
-
+    .record-item-top { display: flex; justify-content: space-between; align-items: center; }
+    .record-date { font-size: 14px; font-weight: 800; color: var(--accent-blue); }
     .record-summary-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: var(--bg-card-sub);
-      border-radius: 8px;
-      padding: 8px 4px;
-      text-align: center;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--bg-card-sub); border-radius: 8px; padding: 8px 4px; text-align: center;
     }
-
-    .stat-grid-detail {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
+    .stat-grid-detail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .detail-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-solid);
-      border-radius: 10px;
-      padding: 8px 6px;
-      text-align: center;
+      background: var(--bg-card); border: 1px solid var(--border-solid);
+      border-radius: 10px; padding: 8px 6px; text-align: center;
     }
-
-    .detail-box .lbl {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-
-    .detail-box .val {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #fff;
-    }
+    .detail-box .lbl { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+    .detail-box .val { font-size: 14.5px; font-weight: 800; color: #fff; }
 
     .replay-map-wrapper {
-      position: relative;
-      width: 100%;
-      height: 240px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border-solid);
-      margin-top: 4px;
+      position: relative; width: 100%; height: 240px; border-radius: 12px;
+      overflow: hidden; border: 1px solid var(--border-solid); margin-top: 4px;
     }
-
     .replay-map-wrapper.fullscreen-replay {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 120;
-      border-radius: 0;
-      border: none;
+      position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 120; border-radius: 0; border: none;
     }
-
-    #replay-map {
-      width: 100%;
-      height: 100%;
-    }
-
+    #replay-map { width: 100%; height: 100%; }
     .replay-fs-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 125;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      border: 1px solid var(--border-glass);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+      position: absolute; top: 10px; right: 10px; z-index: 125;
+      background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid var(--border-glass);
+      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* 메뉴 & 신체정보 관리 폼 */
     .form-section {
-      background: var(--bg-card);
-      border: 1px solid var(--border-solid);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--bg-card); border: 1px solid var(--border-solid);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
-
-    .form-section h3 {
-      font-size: 14.5px;
-      color: var(--accent-blue);
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .field-box {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field-box label {
-      font-size: 12px;
-      color: var(--text-sub);
-      font-weight: 700;
-    }
-
-    .zone-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 0.3fr 1fr;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-    }
-
+    .form-section h3 { font-size: 14.5px; color: var(--accent-blue); }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-box { display: flex; flex-direction: column; gap: 4px; }
+    .field-box label { font-size: 12px; color: var(--text-sub); font-weight: 700; }
+    .zone-row { display: grid; grid-template-columns: 1.4fr 1fr 0.3fr 1fr; align-items: center; gap: 6px; font-size: 12.5px; }
     .zone-input {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid var(--border-solid);
-      border-radius: 8px;
-      padding: 7px 6px;
-      color: #fff;
-      text-align: center;
-      font-size: 13.5px;
-      font-weight: 700;
-      user-select: text;
+      width: 100%; background: #0f172a; border: 1px solid var(--border-solid); border-radius: 8px;
+      padding: 7px 6px; color: #fff; text-align: center; font-size: 13.5px; font-weight: 700; user-select: text;
     }
-
     .map-load-msg {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #0b1120;
-      color: var(--text-sub);
-      font-size: 13px;
-      gap: 10px;
-      z-index: 5;
-      padding: 20px;
-      text-align: center;
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #0b1120; color: var(--text-sub); font-size: 13px; gap: 10px; z-index: 5; padding: 20px; text-align: center;
     }
   </style>
 </head>
 <body>
 
-<!-- =======================================================================
-     1. 메인 주행 화면 (전체화면 카카오맵 + 투명 헬스데이터 오버레이)
-     ======================================================================= -->
 <div id="main-screen" class="main-screen">
   <div id="map-rotator">
     <div id="main-map"></div>
@@ -866,20 +312,17 @@
     <div>카카오맵을 불러오는 중입니다...</div>
   </div>
 
-  <!-- 화면 정중앙 내 위치 마커 (정북고정 시 진행 방향대로 회전) -->
   <div class="center-pulse"></div>
   <svg class="center-rider-marker" id="rider-arrow" viewBox="0 0 40 40">
     <polygon points="20,3 35,35 20,27 5,35" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
   </svg>
 
-  <!-- 상단 투명 플로팅 툴바 -->
   <div class="hud-top">
     <div class="top-row">
       <div class="top-left-group">
         <button class="glass-pill" onclick="openMenuView()">☰ 메뉴</button>
         <button id="btn-main-pick" class="glass-pill" onclick="startMainMapPick()">📍 경로지정</button>
         <button class="glass-pill" onclick="openExplorerView()">🗺️ 지도검색</button>
-        <!-- 지도검색 옆 GPS 수신율 및 감도 컬러 배지 (미연결: 회색, 약함: 노랑, 좋음: 녹색) -->
         <div id="gps-signal-pill" class="gps-signal-pill" title="GPS 수신율">
           <span class="gps-dot"></span>
           <span id="gps-signal-txt">GPS 0%</span>
@@ -899,7 +342,6 @@
     </div>
 
     <div class="status-banners">
-      <!-- 메인 화면 직접 경로지정 안내 배너 -->
       <div id="pick-hud-bar" class="pick-hud-bar">
         <span>📍 지도 터치로 목적지 지정 (<span id="main-pick-cnt">0</span>개)</span>
         <div style="display:flex; gap:5px;">
@@ -908,15 +350,13 @@
         </div>
       </div>
 
-      <!-- 자동 일시정지 배너 (5초 이상 미이동 시) -->
       <div id="autopause-banner" class="autopause-banner">
         ⏸ 자동 일시정지 중 (5초 이상 미이동 · 이동 시 자동 재개)
       </div>
 
-      <!-- 목적지 안내 HUD -->
       <div id="nav-hud-bar" class="nav-hud-bar">
         <div style="overflow:hidden;">
-          <div id="nav-dest-name" style="font-size:12.5px; font-weight:800; color:#fbbf24; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">목적지 안내</div>
+          <div id="nav-dest-name" style="font-size:12.5px; font-weight:800; color:#f87171; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">목적지 안내</div>
           <div id="nav-dest-info" style="font-size:12px; font-weight:700; color:#fff;">남은 거리 -- km · 예상 --분</div>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
@@ -927,7 +367,6 @@
     </div>
   </div>
 
-  <!-- 우측 플로팅 지도 컨트롤 (확대/축소, 중앙고정, 정북고정, 자전거길) -->
   <div class="map-side-controls">
     <button class="map-sq-btn" onclick="zoomMainMap(-1)" title="지도 확대">+</button>
     <button class="map-sq-btn" onclick="zoomMainMap(1)" title="지도 축소">−</button>
@@ -942,13 +381,11 @@
     </button>
   </div>
 
-  <!-- 하단 투명 헬스데이터 오버레이 창 -->
   <div class="hud-bottom">
     <div class="status-strip">
       <div id="fs-hint-tag" class="fs-hint-pill" style="display:none;" onclick="requestAppFullScreen()">⛶ 주소창 숨기기 (전체화면)</div>
     </div>
 
-    <!-- 핵심 계기판: 속도 / 심박수(존1~5) / 케이던스 -->
     <div class="transparent-primary-grid">
       <div class="t-card">
         <span class="t-label">SPEED</span>
@@ -969,7 +406,6 @@
       </div>
     </div>
 
-    <!-- 보조 주행 수치: 운동시간 / 총거리 / 평균속도 / 현재고도 / 칼로리 -->
     <div class="transparent-sub-grid">
       <div class="t-sub-card">
         <div class="t-sub-lbl">운동시간</div>
@@ -993,7 +429,6 @@
       </div>
     </div>
 
-    <!-- 주행 제어 버튼 -->
     <div class="bottom-controls">
       <button id="btn-workout-toggle" class="action-btn btn-go" onclick="toggleWorkout()">▶ 주행 시작</button>
       <button class="action-btn btn-finish" onclick="finishAndSaveWorkout()">■ 종료·저장</button>
@@ -1002,9 +437,7 @@
   </div>
 </div>
 
-<!-- =======================================================================
-     2. 카카오맵 전용창 (카카오맵 전체 검색 결과, 주변 시설, GPX 불러오기)
-     ======================================================================= -->
+<!-- 카카오맵 통합 검색창 -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header">
     <h2>🗺️ 카카오맵 통합 검색</h2>
@@ -1041,9 +474,7 @@
   </div>
 </div>
 
-<!-- =======================================================================
-     3. 기록 저장 / 조회 창 (날짜별 상세 데이터 & 전체화면 이동지도)
-     ======================================================================= -->
+<!-- 기록 저장/조회 창 -->
 <div id="view-records" class="full-overlay-view">
   <div class="view-header">
     <h2 id="records-view-title">📊 주행 기록 조회</h2>
@@ -1074,9 +505,7 @@
   </div>
 </div>
 
-<!-- =======================================================================
-     4. 메뉴 & 신체정보 등록 관리 창
-     ======================================================================= -->
+<!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
     <h2>☰ 설정 및 신체정보 관리</h2>
@@ -1087,24 +516,12 @@
     <div class="form-section">
       <h3>🏃 신체정보 등록 관리 (칼로리 · 심박존 연동)</h3>
       <div class="form-grid-2">
-        <div class="field-box">
-          <label>키 (cm)</label>
-          <input id="prof-height" class="std-input" type="number" placeholder="175" />
-        </div>
-        <div class="field-box">
-          <label>몸무게 (kg)</label>
-          <input id="prof-weight" class="std-input" type="number" placeholder="70" />
-        </div>
-        <div class="field-box">
-          <label>나이 (만 나이)</label>
-          <input id="prof-age" class="std-input" type="number" placeholder="45" onchange="autoCalcZonesByAge()" />
-        </div>
+        <div class="field-box"><label>키 (cm)</label><input id="prof-height" class="std-input" type="number" placeholder="175" /></div>
+        <div class="field-box"><label>몸무게 (kg)</label><input id="prof-weight" class="std-input" type="number" placeholder="70" /></div>
+        <div class="field-box"><label>나이 (만 나이)</label><input id="prof-age" class="std-input" type="number" placeholder="45" onchange="autoCalcZonesByAge()" /></div>
         <div class="field-box">
           <label>성별</label>
-          <select id="prof-gender" class="std-input">
-            <option value="male">남성</option>
-            <option value="female">여성</option>
-          </select>
+          <select id="prof-gender" class="std-input"><option value="male">남성</option><option value="female">여성</option></select>
         </div>
       </div>
 
@@ -1113,36 +530,11 @@
         <button class="cat-chip" style="color:#38bdf8; border-color:#38bdf8;" onclick="autoCalcZonesByAge()">나이 기준 자동계산</button>
       </div>
 
-      <div class="zone-row">
-        <span style="color:#38bdf8; font-weight:800;">Zone 1 (회복)</span>
-        <input id="z1-min" class="zone-input" type="number" />
-        <span style="text-align:center;">~</span>
-        <input id="z1-max" class="zone-input" type="number" />
-      </div>
-      <div class="zone-row">
-        <span style="color:#22c55e; font-weight:800;">Zone 2 (지방연소)</span>
-        <input id="z2-min" class="zone-input" type="number" />
-        <span style="text-align:center;">~</span>
-        <input id="z2-max" class="zone-input" type="number" />
-      </div>
-      <div class="zone-row">
-        <span style="color:#eab308; font-weight:800;">Zone 3 (유산소)</span>
-        <input id="z3-min" class="zone-input" type="number" />
-        <span style="text-align:center;">~</span>
-        <input id="z3-max" class="zone-input" type="number" />
-      </div>
-      <div class="zone-row">
-        <span style="color:#f97316; font-weight:800;">Zone 4 (무산소/역치)</span>
-        <input id="z4-min" class="zone-input" type="number" />
-        <span style="text-align:center;">~</span>
-        <input id="z4-max" class="zone-input" type="number" />
-      </div>
-      <div class="zone-row">
-        <span style="color:#ef4444; font-weight:800;">Zone 5 (최대강도)</span>
-        <input id="z5-min" class="zone-input" type="number" />
-        <span style="text-align:center;">~</span>
-        <input id="z5-max" class="zone-input" type="number" />
-      </div>
+      <div class="zone-row"><span style="color:#38bdf8; font-weight:800;">Zone 1 (회복)</span><input id="z1-min" class="zone-input" type="number" /><span style="text-align:center;">~</span><input id="z1-max" class="zone-input" type="number" /></div>
+      <div class="zone-row"><span style="color:#22c55e; font-weight:800;">Zone 2 (지방연소)</span><input id="z2-min" class="zone-input" type="number" /><span style="text-align:center;">~</span><input id="z2-max" class="zone-input" type="number" /></div>
+      <div class="zone-row"><span style="color:#eab308; font-weight:800;">Zone 3 (유산소)</span><input id="z3-min" class="zone-input" type="number" /><span style="text-align:center;">~</span><input id="z3-max" class="zone-input" type="number" /></div>
+      <div class="zone-row"><span style="color:#f97316; font-weight:800;">Zone 4 (무산소/역치)</span><input id="z4-min" class="zone-input" type="number" /><span style="text-align:center;">~</span><input id="z4-max" class="zone-input" type="number" /></div>
+      <div class="zone-row"><span style="color:#ef4444; font-weight:800;">Zone 5 (최대강도)</span><input id="z5-min" class="zone-input" type="number" /><span style="text-align:center;">~</span><input id="z5-max" class="zone-input" type="number" /></div>
 
       <button class="action-btn btn-go" style="background:#16a34a;" onclick="saveBodyProfile()">💾 신체정보 및 심박존 저장</button>
     </div>
@@ -1171,9 +563,6 @@
 </div>
 
 <script>
-  // =========================================================================
-  // 1. 기본 상수 및 Blob 기반 PWA Standalone Manifest 주입
-  // =========================================================================
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -1181,6 +570,7 @@
   const KEY_ACTIVE_SESSION = "bikenavi_active_session_v4";
   const KEY_BLE_HR = "bikenavi_ble_hr_device_v4";
   const KEY_BLE_CAD = "bikenavi_ble_cad_device_v4";
+  const KEY_MAP_ZOOM = "bikenavi_last_map_zoom_v5";
 
   (function setupPwaManifest() {
     try {
@@ -1193,13 +583,8 @@
         `</svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
       const manifest = {
-        name: "My Bike Navi Pro",
-        short_name: "BikeNavi",
-        start_url: location.href,
-        display: "standalone",
-        orientation: "portrait",
-        background_color: "#0b1120",
-        theme_color: "#0b1120",
+        name: "My Bike Navi Pro", short_name: "BikeNavi", start_url: location.href,
+        display: "standalone", orientation: "portrait", background_color: "#0b1120", theme_color: "#0b1120",
         icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
@@ -1207,31 +592,20 @@
     } catch (_) {}
   })();
 
-  // =========================================================================
-  // 2. 실행 시 자동 전체화면 전환 (주소창 숨김)
-  // =========================================================================
   function isAppInFullScreen() {
     return !!(
       window.matchMedia("(display-mode: standalone)").matches ||
       window.matchMedia("(display-mode: fullscreen)").matches ||
-      window.navigator.standalone ||
-      document.fullscreenElement ||
-      document.webkitFullscreenElement
+      window.navigator.standalone || document.fullscreenElement || document.webkitFullscreenElement
     );
   }
 
   async function requestAppFullScreen() {
-    if (isAppInFullScreen()) {
-      document.getElementById("fs-hint-tag").style.display = "none";
-      return;
-    }
+    if (isAppInFullScreen()) { document.getElementById("fs-hint-tag").style.display = "none"; return; }
     try {
       const el = document.documentElement;
-      if (el.requestFullscreen) {
-        await el.requestFullscreen({ navigationUI: "hide" });
-      } else if (el.webkitRequestFullscreen) {
-        await el.webkitRequestFullscreen();
-      }
+      if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
+      else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
       document.getElementById("fs-hint-tag").style.display = "none";
     } catch (_) {
       document.getElementById("fs-hint-tag").style.display = "inline-block";
@@ -1243,29 +617,21 @@
     document.getElementById("fs-hint-tag").style.display = isAppInFullScreen() ? "none" : "inline-block";
     setTimeout(() => { if (mainMap) mainMap.relayout(); }, 150);
   });
-
   document.addEventListener("webkitfullscreenchange", () => {
     document.getElementById("fs-hint-tag").style.display = isAppInFullScreen() ? "none" : "inline-block";
     setTimeout(() => { if (mainMap) mainMap.relayout(); }, 150);
   });
 
   function onValidUserActivation() {
-    if (!isAppInFullScreen()) {
-      requestAppFullScreen();
-    }
+    if (!isAppInFullScreen()) requestAppFullScreen();
     triggerBleAutoConnectCycle();
   }
   document.addEventListener("touchend", onValidUserActivation, { capture: true, passive: true });
   document.addEventListener("click", onValidUserActivation, { capture: true });
 
-  // =========================================================================
-  // 3. 신체정보 & 심박 존(Zone 1~5) 상태 관리
-  // =========================================================================
+  // 신체정보 & 심박존 관리
   let bodyProfile = {
-    height: 175,
-    weight: 70,
-    age: 45,
-    gender: "male",
+    height: 175, weight: 70, age: 45, gender: "male",
     zones: [
       { zone: 1, name: "회복", min: 88, max: 105, color: "#38bdf8", bg: "rgba(56, 189, 248, 0.25)" },
       { zone: 2, name: "지방연소", min: 106, max: 122, color: "#22c55e", bg: "rgba(34, 197, 94, 0.25)" },
@@ -1289,9 +655,8 @@
     document.getElementById("prof-age").value = bodyProfile.age;
     document.getElementById("prof-gender").value = bodyProfile.gender || "male";
     bodyProfile.zones.forEach((z, idx) => {
-      const n = idx + 1;
-      document.getElementById(`z${n}-min`).value = z.min;
-      document.getElementById(`z${n}-max`).value = z.max;
+      document.getElementById(`z${idx + 1}-min`).value = z.min;
+      document.getElementById(`z${idx + 1}-max`).value = z.max;
     });
   }
 
@@ -1300,9 +665,8 @@
     const maxHr = Math.max(120, 220 - age);
     const ratios = [[0.50, 0.60], [0.60, 0.70], [0.70, 0.80], [0.80, 0.90], [0.90, 1.05]];
     ratios.forEach(([rMin, rMax], idx) => {
-      const n = idx + 1;
-      document.getElementById(`z${n}-min`).value = Math.round(maxHr * rMin) + (idx > 0 ? 1 : 0);
-      document.getElementById(`z${n}-max`).value = Math.round(maxHr * rMax);
+      document.getElementById(`z${idx + 1}-min`).value = Math.round(maxHr * rMin) + (idx > 0 ? 1 : 0);
+      document.getElementById(`z${idx + 1}-max`).value = Math.round(maxHr * rMax);
     });
   }
 
@@ -1311,7 +675,6 @@
     bodyProfile.weight = parseFloat(document.getElementById("prof-weight").value) || 70;
     bodyProfile.age = parseInt(document.getElementById("prof-age").value, 10) || 45;
     bodyProfile.gender = document.getElementById("prof-gender").value;
-
     const meta = [
       { zone: 1, name: "회복", color: "#38bdf8", bg: "rgba(56, 189, 248, 0.25)" },
       { zone: 2, name: "지방연소", color: "#22c55e", bg: "rgba(34, 197, 94, 0.25)" },
@@ -1319,16 +682,11 @@
       { zone: 4, name: "무산소/역치", color: "#f97316", bg: "rgba(249, 115, 22, 0.30)" },
       { zone: 5, name: "최대강도", color: "#ef4444", bg: "rgba(239, 68, 68, 0.32)" }
     ];
-
-    bodyProfile.zones = meta.map((m, idx) => {
-      const n = idx + 1;
-      return {
-        ...m,
-        min: parseInt(document.getElementById(`z${n}-min`).value, 10) || 60,
-        max: parseInt(document.getElementById(`z${n}-max`).value, 10) || 200
-      };
-    });
-
+    bodyProfile.zones = meta.map((m, idx) => ({
+      ...m,
+      min: parseInt(document.getElementById(`z${idx + 1}-min`).value, 10) || 60,
+      max: parseInt(document.getElementById(`z${idx + 1}-max`).value, 10) || 200
+    }));
     localStorage.setItem(KEY_PROFILE, JSON.stringify(bodyProfile));
     updateHeartRateZoneUI(currentHr);
     alert("신체정보 및 심박수 존이 저장되었습니다.");
@@ -1338,118 +696,59 @@
     const valEl = document.getElementById("val-hr");
     const badgeEl = document.getElementById("hr-zone-badge");
     const cardEl = document.getElementById("hr-card");
-
     if (!bpm || bpm <= 0) {
-      valEl.textContent = "--";
-      valEl.style.color = "#f87171";
-      badgeEl.textContent = "센서 대기";
-      badgeEl.style.background = "rgba(15, 23, 42, 0.45)";
-      badgeEl.style.color = "#ffffff";
-      cardEl.style.borderColor = "rgba(255, 255, 255, 0.32)";
+      valEl.textContent = "--"; valEl.style.color = "#f87171";
+      badgeEl.textContent = "센서 대기"; badgeEl.style.background = "rgba(15, 23, 42, 0.45)";
+      badgeEl.style.color = "#ffffff"; cardEl.style.borderColor = "rgba(255, 255, 255, 0.32)";
       return;
     }
-
     valEl.textContent = bpm;
     let matched = bodyProfile.zones[0];
     if (bpm < bodyProfile.zones[0].min) {
       matched = { zone: 0, name: "안정", color: "#f1f5f9", bg: "rgba(15, 23, 42, 0.55)" };
     } else {
-      for (const z of bodyProfile.zones) {
-        if (bpm >= z.min && bpm <= z.max) { matched = z; break; }
-      }
+      for (const z of bodyProfile.zones) { if (bpm >= z.min && bpm <= z.max) { matched = z; break; } }
       if (bpm > bodyProfile.zones[4].max) matched = bodyProfile.zones[4];
     }
-
-    valEl.style.color = matched.color;
-    cardEl.style.borderColor = matched.color;
-    badgeEl.style.background = matched.bg;
-    badgeEl.style.color = matched.color;
+    valEl.style.color = matched.color; cardEl.style.borderColor = matched.color;
+    badgeEl.style.background = matched.bg; badgeEl.style.color = matched.color;
     badgeEl.textContent = matched.zone === 0 ? "안정 구간" : `ZONE ${matched.zone} · ${matched.name}`;
   }
 
-  // =========================================================================
-  // 4. 지도 · 3초 자동복귀 · 정북고정(경로 정북고정 + 두손가락 회전 5초 복귀)
-  // =========================================================================
-  let mainMap = null;
-  let explorerMap = null;
-  let replayMap = null;
-  let placesService = null;
-  let geocoderService = null;
+  // 지도 · 마지막 확대 크기 저장 · 정북 안내 · 부드러운 회전/줌
+  let mainMap = null, explorerMap = null, replayMap = null, placesService = null, geocoderService = null;
+  let savedMapZoomLevel = parseInt(localStorage.getItem(KEY_MAP_ZOOM), 10) || 3;
 
-  let centerLocked = true;
-  let northLocked = true;
-  let bicycleLayerOn = true;
-  let currentHeading = 0;
+  function setSavedZoomLevel(lvl) {
+    const clamped = Math.min(14, Math.max(1, lvl));
+    savedMapZoomLevel = clamped;
+    localStorage.setItem(KEY_MAP_ZOOM, String(clamped));
+  }
 
-  let autoRecenterTimer = null;
+  let centerLocked = true, northLocked = true, bicycleLayerOn = true, currentHeading = 0;
+  let autoRecenterTimer = null, northResetTimer = null, rotateRafId = null;
+  let manualMapAngle = 0, pinchScale = 1, isTwoFingerGesture = false, touchStartAngle = 0, touchStartDist = 0, baseMapAngle = 0;
 
-  let manualMapAngle = 0;
-  let isTwoFingerRotating = false;
-  let touchStartAngle = 0;
-  let baseMapAngle = 0;
-  let northResetTimer = null;
+  let activeDestination = null, activeWaypoints = [], routePolyline = null, destMarker = null, routePathCoords = [];
+  let isMainPickMode = false, mainPickedPoints = [], mainPickMarkers = [];
+  let explorerMarker = null, selectedExplorerPlace = null;
 
-  // 경로 안내 및 직접 경로지정 (수정 1: 경로 원본 좌표 유지 및 재그리기 지원)
-  let activeDestination = null;
-  let activeWaypoints = [];
-  let routePolyline = null;
-  let destMarker = null;
-  let routePathCoords = [];
+  let currentLat = null, currentLng = null, currentAlt = 0, currentSpeedKmh = 0, currentHr = 0, currentCadence = 0;
+  let lastCadenceTs = 0, lastGpsUpdateTs = 0, gpsWatchId = null;
 
-  let isMainPickMode = false;
-  let mainPickedPoints = [];
-  let mainPickMarkers = [];
+  let isWorkoutActive = false, isManualPaused = false, isAutoPaused = false, lowSpeedSeconds = 0;
+  let movingSeconds = 0, totalDistanceKm = 0, totalCalories = 0;
+  let maxSpeedKmh = 0, minSpeedKmh = Infinity, maxHr = 0, minHr = Infinity, hrSum = 0, hrCount = 0;
+  let maxAlt = -Infinity, minAlt = Infinity, lastTrackLat = null, lastTrackLng = null;
+  let trackPoints = [], trackPolyline = null, workoutTimer = null, wakeLock = null;
 
-  let explorerMarker = null;
-  let selectedExplorerPlace = null;
-
-  // 실시간 센서 & GPS
-  let currentLat = null;
-  let currentLng = null;
-  let currentAlt = 0;
-  let currentSpeedKmh = 0;
-  let currentHr = 0;
-  let currentCadence = 0;
-  let lastCadenceTs = 0;
-  let lastGpsUpdateTs = 0;
-  let gpsWatchId = null;
-
-  // 운동 세션 기록 & 5초 자동정지
-  let isWorkoutActive = false;
-  let isManualPaused = false;
-  let isAutoPaused = false;
-  let lowSpeedSeconds = 0;
-
-  let movingSeconds = 0;
-  let totalDistanceKm = 0;
-  let totalCalories = 0;
-  let maxSpeedKmh = 0;
-  let minSpeedKmh = Infinity;
-  let maxHr = 0;
-  let minHr = Infinity;
-  let hrSum = 0;
-  let hrCount = 0;
-  let maxAlt = -Infinity;
-  let minAlt = Infinity;
-
-  let lastTrackLat = null;
-  let lastTrackLng = null;
-  let trackPoints = [];
-  let trackPolyline = null;
-  let workoutTimer = null;
-  let wakeLock = null;
-
-  // =========================================================================
-  // 5. 초기화 및 카카오맵 SDK 로드
-  // =========================================================================
   window.addEventListener("DOMContentLoaded", () => {
     requestAppFullScreen();
     loadBodyProfile();
     restoreActiveSession();
     startGPS();
     initAutoBluetoothConnect();
-    initTwoFingerMapRotation();
-
+    initTwoFingerMapGestures();
     const savedKey = localStorage.getItem(KEY_API) || DEFAULT_KAKAO_APP_KEY;
     document.getElementById("menu-kakao-key").value = savedKey;
     if (savedKey) loadKakaoMapSDK(savedKey);
@@ -1465,14 +764,10 @@
   function loadKakaoMapSDK(appKey) {
     const script = document.createElement("script");
     script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(appKey)}&libraries=services&autoload=false`;
-    script.onload = () => {
-      kakao.maps.load(() => initMainMap());
-    };
+    script.onload = () => kakao.maps.load(() => initMainMap());
     script.onerror = () => {
-      document.getElementById("map-load-msg").innerHTML = `
-        <div style="color:#ef4444; font-weight:800;">카카오맵 로드 실패</div>
-        <div>API 키 또는 카카오 디벨로퍼스 도메인 등록을 확인하세요.<br>현재 주소: <code>${location.origin}</code></div>
-      `;
+      document.getElementById("map-load-msg").innerHTML =
+        `<div style="color:#ef4444; font-weight:800;">카카오맵 로드 실패</div><div>API 키 및 도메인 등록을 확인하세요.<br>현재 주소: <code>${location.origin}</code></div>`;
     };
     document.head.appendChild(script);
   }
@@ -1483,7 +778,7 @@
 
     mainMap = new kakao.maps.Map(document.getElementById("main-map"), {
       center: initialCenter,
-      level: 3
+      level: savedMapZoomLevel
     });
 
     if (kakao.maps.services) {
@@ -1496,10 +791,16 @@
     trackPolyline = new kakao.maps.Polyline({
       map: mainMap,
       path: trackPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng)),
-      strokeWeight: 5,
-      strokeColor: "#38bdf8",
-      strokeOpacity: 0.9,
-      strokeStyle: "solid"
+      strokeWeight: 5, strokeColor: "#38bdf8", strokeOpacity: 0.9, strokeStyle: "solid"
+    });
+
+    kakao.maps.event.addListener(mainMap, "zoom_changed", () => {
+      if (!isTwoFingerGesture) {
+        setSavedZoomLevel(mainMap.getLevel());
+        if (centerLocked && currentLat !== null && currentLng !== null) {
+          mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
+        }
+      }
     });
 
     kakao.maps.event.addListener(mainMap, "dragstart", () => {
@@ -1509,31 +810,22 @@
     });
 
     kakao.maps.event.addListener(mainMap, "dragend", () => {
-      if (!isMainPickMode) {
-        scheduleAutoRecenter(3000);
-      }
+      if (!isMainPickMode) scheduleAutoRecenter(3000);
     });
 
     kakao.maps.event.addListener(mainMap, "click", (mouseEvent) => {
       if (!isMainPickMode) return;
-      const lat = mouseEvent.latLng.getLat();
-      const lng = mouseEvent.latLng.getLng();
+      const lat = mouseEvent.latLng.getLat(), lng = mouseEvent.latLng.getLng();
       mainPickedPoints.push({ lat, lng });
       document.getElementById("main-pick-cnt").textContent = mainPickedPoints.length;
-
-      const marker = new kakao.maps.Marker({
-        map: mainMap,
-        position: new kakao.maps.LatLng(lat, lng)
-      });
-      mainPickMarkers.push(marker);
+      mainPickMarkers.push(new kakao.maps.Marker({ map: mainMap, position: new kakao.maps.LatLng(lat, lng) }));
     });
 
     window.addEventListener("resize", () => {
       if (mainMap) {
         mainMap.relayout();
-        if (centerLocked && currentLat !== null) {
-          mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
-        }
+        mainMap.setLevel(savedMapZoomLevel, { animate: false });
+        if (centerLocked && currentLat !== null) mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
         redrawActiveRouteOverlay();
       }
     });
@@ -1541,30 +833,30 @@
 
   function scheduleAutoRecenter(delayMs = 3000) {
     if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
-    autoRecenterTimer = setTimeout(() => {
-      if (!isMainPickMode) {
-        enableCenterLock(true);
-      }
-    }, delayMs);
+    autoRecenterTimer = setTimeout(() => { if (!isMainPickMode) enableCenterLock(true); }, delayMs);
   }
 
   function enableCenterLock(smoothPan = false) {
     if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
     centerLocked = true;
     document.getElementById("btn-center-lock").classList.add("active");
-    if (mainMap && currentLat !== null && currentLng !== null) {
-      const pos = new kakao.maps.LatLng(currentLat, currentLng);
-      if (smoothPan) mainMap.panTo(pos);
-      else mainMap.setCenter(pos);
+    if (mainMap) {
+      if (mainMap.getLevel() !== savedMapZoomLevel) mainMap.setLevel(savedMapZoomLevel, { animate: false });
+      if (currentLat !== null && currentLng !== null) {
+        const pos = new kakao.maps.LatLng(currentLat, currentLng);
+        if (smoothPan) mainMap.panTo(pos);
+        else mainMap.setCenter(pos);
+      }
     }
   }
 
   function zoomMainMap(delta) {
     if (!mainMap) return;
-    const nextLevel = Math.min(14, Math.max(1, mainMap.getLevel() + delta));
-    mainMap.setLevel(nextLevel);
-    if (centerLocked && currentLat !== null) {
-      setTimeout(() => mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng)), 120);
+    const nextLevel = Math.min(14, Math.max(1, savedMapZoomLevel + delta));
+    setSavedZoomLevel(nextLevel);
+    mainMap.setLevel(nextLevel, { animate: false });
+    if (centerLocked && currentLat !== null && currentLng !== null) {
+      mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
     }
   }
 
@@ -1572,6 +864,7 @@
     if (northResetTimer) clearTimeout(northResetTimer);
     northLocked = !northLocked;
     manualMapAngle = 0;
+    pinchScale = 1;
     updateNorthButtonUI();
     updateOrientationVisuals();
   }
@@ -1579,63 +872,77 @@
   function updateNorthButtonUI() {
     const btn = document.getElementById("btn-north-lock");
     const txt = document.getElementById("txt-north-mode");
-    if (northLocked) {
-      btn.classList.add("active");
-      txt.textContent = "정북고정";
-    } else {
-      btn.classList.remove("active");
-      txt.textContent = "헤딩업";
-    }
+    if (northLocked) { btn.classList.add("active"); txt.textContent = "정북고정"; }
+    else { btn.classList.remove("active"); txt.textContent = "헤딩업"; }
   }
 
   function updateOrientationVisuals() {
-    const rotator = document.getElementById("map-rotator");
-    const arrow = document.getElementById("rider-arrow");
-
-    if (isTwoFingerRotating) {
-      rotator.style.transform = `rotate(${manualMapAngle}deg)`;
-      arrow.style.transform = `translate(-50%, -50%) rotate(${currentHeading + manualMapAngle}deg)`;
-      return;
-    }
-
-    if (northLocked) {
-      rotator.style.transform = `rotate(${manualMapAngle}deg)`;
-      arrow.style.transform = `translate(-50%, -50%) rotate(${currentHeading + manualMapAngle}deg)`;
-    } else {
-      rotator.style.transform = `rotate(${-currentHeading}deg)`;
-      arrow.style.transform = `translate(-50%, -50%) rotate(0deg)`;
-    }
+    if (rotateRafId) cancelAnimationFrame(rotateRafId);
+    rotateRafId = requestAnimationFrame(() => {
+      const rotator = document.getElementById("map-rotator");
+      const arrow = document.getElementById("rider-arrow");
+      if (isTwoFingerGesture) {
+        rotator.style.transform = `translate3d(0, 0, 0) rotate(${manualMapAngle}deg) scale(${pinchScale})`;
+        arrow.style.transform = `translate3d(-50%, -50%, 0) rotate(${currentHeading + manualMapAngle}deg)`;
+        return;
+      }
+      if (northLocked) {
+        rotator.style.transform = `translate3d(0, 0, 0) rotate(${manualMapAngle}deg) scale(1)`;
+        arrow.style.transform = `translate3d(-50%, -50%, 0) rotate(${currentHeading + manualMapAngle}deg)`;
+      } else {
+        rotator.style.transform = `translate3d(0, 0, 0) rotate(${-currentHeading}deg) scale(1)`;
+        arrow.style.transform = `translate3d(-50%, -50%, 0) rotate(0deg)`;
+      }
+    });
   }
 
-  function initTwoFingerMapRotation() {
+  function initTwoFingerMapGestures() {
     const rotator = document.getElementById("map-rotator");
     const arrow = document.getElementById("rider-arrow");
 
     rotator.addEventListener("touchstart", (e) => {
       if (e.touches.length === 2) {
-        isTwoFingerRotating = true;
+        e.stopPropagation();
+        isTwoFingerGesture = true;
         if (northResetTimer) clearTimeout(northResetTimer);
         rotator.style.transition = "none";
         arrow.style.transition = "none";
         touchStartAngle = getTwoFingerAngle(e.touches[0], e.touches[1]);
+        touchStartDist = Math.max(10, getTwoFingerDistance(e.touches[0], e.touches[1]));
         baseMapAngle = northLocked ? manualMapAngle : -currentHeading;
+        pinchScale = 1;
       }
     }, { capture: true, passive: true });
 
     rotator.addEventListener("touchmove", (e) => {
-      if (isTwoFingerRotating && e.touches.length === 2) {
+      if (isTwoFingerGesture && e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
         const curAngle = getTwoFingerAngle(e.touches[0], e.touches[1]);
-        const deltaAngle = curAngle - touchStartAngle;
-        manualMapAngle = baseMapAngle + deltaAngle;
+        const curDist = Math.max(10, getTwoFingerDistance(e.touches[0], e.touches[1]));
+        manualMapAngle = baseMapAngle + (curAngle - touchStartAngle);
+        pinchScale = Math.min(2.4, Math.max(0.42, curDist / touchStartDist));
         updateOrientationVisuals();
       }
-    }, { capture: true, passive: true });
+    }, { capture: true, passive: false });
 
-    const endTwoFingerRotate = (e) => {
-      if (isTwoFingerRotating && (!e.touches || e.touches.length < 2)) {
-        isTwoFingerRotating = false;
-        rotator.style.transition = "transform 0.45s ease-out";
-        arrow.style.transition = "transform 0.3s ease-out";
+    const finishTwoFingerGesture = (e) => {
+      if (isTwoFingerGesture && (!e.touches || e.touches.length < 2)) {
+        isTwoFingerGesture = false;
+        const logRatio = Math.log2(pinchScale);
+        if (Math.abs(logRatio) >= 0.35 && mainMap) {
+          const step = logRatio > 0 ? -Math.max(1, Math.round(logRatio)) : Math.max(1, Math.round(Math.abs(logRatio)));
+          const nextLevel = Math.min(14, Math.max(1, savedMapZoomLevel + step));
+          setSavedZoomLevel(nextLevel);
+          mainMap.setLevel(nextLevel, { animate: false });
+          if (centerLocked && currentLat !== null && currentLng !== null) {
+            mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
+          }
+        }
+        pinchScale = 1;
+        rotator.style.transition = "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)";
+        arrow.style.transition = "transform 0.25s ease-out";
+        updateOrientationVisuals();
 
         if (northResetTimer) clearTimeout(northResetTimer);
         northResetTimer = setTimeout(() => {
@@ -1647,46 +954,33 @@
       }
     };
 
-    rotator.addEventListener("touchend", endTwoFingerRotate, { capture: true, passive: true });
-    rotator.addEventListener("touchcancel", endTwoFingerRotate, { capture: true, passive: true });
+    rotator.addEventListener("touchend", finishTwoFingerGesture, { capture: true, passive: true });
+    rotator.addEventListener("touchcancel", finishTwoFingerGesture, { capture: true, passive: true });
   }
 
-  function getTwoFingerAngle(t1, t2) {
-    return (Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180) / Math.PI;
-  }
+  function getTwoFingerAngle(t1, t2) { return (Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180) / Math.PI; }
+  function getTwoFingerDistance(t1, t2) { return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); }
 
   function toggleBicycleLayer() {
     if (!mainMap) return;
     const btn = document.getElementById("btn-bike-layer");
     bicycleLayerOn = !bicycleLayerOn;
-    if (bicycleLayerOn) {
-      mainMap.addOverlayMapTypeId(kakao.maps.MapTypeId.BICYCLE);
-      btn.classList.add("active");
-    } else {
-      mainMap.removeOverlayMapTypeId(kakao.maps.MapTypeId.BICYCLE);
-      btn.classList.remove("active");
-    }
+    if (bicycleLayerOn) { mainMap.addOverlayMapTypeId(kakao.maps.MapTypeId.BICYCLE); btn.classList.add("active"); }
+    else { mainMap.removeOverlayMapTypeId(kakao.maps.MapTypeId.BICYCLE); btn.classList.remove("active"); }
   }
 
-  // =========================================================================
-  // 6. 메인 화면 직접 경로지정 & 카카오맵 전체 통합 검색창 (수정 1 & 수정 2)
-  // =========================================================================
+  // 경로 지정 & 통합 검색
   function startMainMapPick() {
     if (!mainMap) return;
-    isMainPickMode = true;
-    mainPickedPoints = [];
-    clearMainPickMarkers();
+    isMainPickMode = true; mainPickedPoints = []; clearMainPickMarkers();
     if (autoRecenterTimer) clearTimeout(autoRecenterTimer);
-
     document.getElementById("main-pick-cnt").textContent = "0";
     document.getElementById("pick-hud-bar").style.display = "flex";
     document.getElementById("btn-main-pick").classList.add("active");
   }
 
   function cancelMainMapPick() {
-    isMainPickMode = false;
-    mainPickedPoints = [];
-    clearMainPickMarkers();
+    isMainPickMode = false; mainPickedPoints = []; clearMainPickMarkers();
     document.getElementById("pick-hud-bar").style.display = "none";
     document.getElementById("btn-main-pick").classList.remove("active");
     scheduleAutoRecenter(3000);
@@ -1696,69 +990,41 @@
     isMainPickMode = false;
     document.getElementById("pick-hud-bar").style.display = "none";
     document.getElementById("btn-main-pick").classList.remove("active");
-
-    if (mainPickedPoints.length === 0) {
-      clearMainPickMarkers();
-      scheduleAutoRecenter(3000);
-      return;
-    }
-
+    if (mainPickedPoints.length === 0) { clearMainPickMarkers(); scheduleAutoRecenter(3000); return; }
     const pts = [...mainPickedPoints];
     clearMainPickMarkers();
     const label = pts.length > 1 ? `지정 코스 (경유 ${pts.length - 1}곳)` : "지도 지정 목적지";
     await buildRouteWithWaypoints(label, pts);
   }
 
-  function clearMainPickMarkers() {
-    mainPickMarkers.forEach((m) => m.setMap(null));
-    mainPickMarkers = [];
-  }
+  function clearMainPickMarkers() { mainPickMarkers.forEach((m) => m.setMap(null)); mainPickMarkers = []; }
 
   function openExplorerView() {
     document.getElementById("view-map-explorer").style.display = "flex";
     setTimeout(() => {
       if (!explorerMap && window.kakao && kakao.maps) {
         const center = new kakao.maps.LatLng(currentLat || 35.1901, currentLng || 126.8256);
-        explorerMap = new kakao.maps.Map(document.getElementById("explorer-map"), {
-          center: center,
-          level: 4
-        });
+        explorerMap = new kakao.maps.Map(document.getElementById("explorer-map"), { center, level: savedMapZoomLevel });
         explorerMap.addOverlayMapTypeId(kakao.maps.MapTypeId.BICYCLE);
-
         kakao.maps.event.addListener(explorerMap, "click", (mouseEvent) => {
-          const lat = mouseEvent.latLng.getLat();
-          const lng = mouseEvent.latLng.getLng();
-          selectPlaceInExplorer({
-            name: `지도 지정 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
-            lat,
-            lng
-          });
+          const lat = mouseEvent.latLng.getLat(), lng = mouseEvent.latLng.getLng();
+          selectPlaceInExplorer({ name: `지도 지정 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`, lat, lng });
         });
       }
       if (explorerMap) {
         explorerMap.relayout();
-        if (currentLat !== null) {
-          explorerMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
-        }
+        if (currentLat !== null) explorerMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
       }
     }, 80);
   }
 
-  function closeExplorerView() {
-    document.getElementById("view-map-explorer").style.display = "none";
-  }
+  function closeExplorerView() { document.getElementById("view-map-explorer").style.display = "none"; }
+  function quickNearbySearch(keyword) { document.getElementById("explorer-keyword").value = keyword; searchInExplorer(true); }
 
-  function quickNearbySearch(keyword) {
-    document.getElementById("explorer-keyword").value = keyword;
-    searchInExplorer(true);
-  }
-
-  // 수정 2: 카카오맵 전체 검색결과(모든 페이지 1~3페이지 최대 45건 + 주소 검색) 전부 조회
   function searchInExplorer(nearbyOnly = false) {
     const keyword = document.getElementById("explorer-keyword").value.trim();
     const drawer = document.getElementById("explorer-results");
     if (!keyword) return;
-
     if (!placesService && window.kakao && kakao.maps && kakao.maps.services) {
       placesService = new kakao.maps.services.Places();
       geocoderService = new kakao.maps.services.Geocoder();
@@ -1769,22 +1035,16 @@
     drawer.innerHTML = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center; padding:10px;">"${keyword}" 전체 검색결과 조회 중...</div>`;
 
     const opts = { size: 15 };
-    if (nearbyOnly && explorerMap) {
-      opts.location = explorerMap.getCenter();
-      opts.sort = kakao.maps.services.SortBy.DISTANCE;
-    } else {
-      opts.sort = kakao.maps.services.SortBy.ACCURACY;
-    }
+    if (nearbyOnly && explorerMap) { opts.location = explorerMap.getCenter(); opts.sort = kakao.maps.services.SortBy.DISTANCE; }
+    else { opts.sort = kakao.maps.services.SortBy.ACCURACY; }
 
-    const combinedResults = [];
-    const seenKeys = new Set();
+    const combinedResults = [], seenKeys = new Set();
     let userPickedManual = false;
 
     placesService.keywordSearch(keyword, (placeData, status, pagination) => {
       if (status === kakao.maps.services.Status.OK && Array.isArray(placeData)) {
         placeData.forEach((item) => {
-          const lat = parseFloat(item.y);
-          const lng = parseFloat(item.x);
+          const lat = parseFloat(item.y), lng = parseFloat(item.x);
           const key = `${item.id || ""}_${lat.toFixed(5)}_${lng.toFixed(5)}`;
           if (!seenKeys.has(key)) {
             seenKeys.add(key);
@@ -1792,48 +1052,34 @@
               name: item.place_name,
               category: item.category_group_name || item.category_name?.split(">").pop()?.trim() || "",
               address: item.road_address_name || item.address_name,
-              lat,
-              lng
+              lat, lng
             });
           }
         });
-
         renderExplorerResults(combinedResults, drawer, () => { userPickedManual = true; }, !userPickedManual);
-
-        // 다음 페이지가 있으면 계속 호출해 모든 검색결과를 끝까지 수집
-        if (pagination && pagination.hasNextPage) {
-          pagination.nextPage();
-          return;
-        }
+        if (pagination && pagination.hasNextPage) { pagination.nextPage(); return; }
       } else if (combinedResults.length === 0) {
         renderExplorerResults(combinedResults, drawer, () => { userPickedManual = true; }, false);
       }
     }, opts);
 
-    // 주소 검색 결과도 함께 조회하여 합산
     if (geocoderService && !nearbyOnly) {
       geocoderService.addressSearch(keyword, (addrData, addrStatus) => {
         if (addrStatus === kakao.maps.services.Status.OK && Array.isArray(addrData)) {
           let added = false;
           addrData.forEach((addr) => {
-            const lat = parseFloat(addr.y);
-            const lng = parseFloat(addr.x);
+            const lat = parseFloat(addr.y), lng = parseFloat(addr.x);
             const key = `addr_${lat.toFixed(5)}_${lng.toFixed(5)}`;
             if (!seenKeys.has(key)) {
               seenKeys.add(key);
               combinedResults.push({
-                name: addr.address_name,
-                category: "주소",
-                address: addr.road_address ? addr.road_address.address_name : addr.address_name,
-                lat,
-                lng
+                name: addr.address_name, category: "주소",
+                address: addr.road_address ? addr.road_address.address_name : addr.address_name, lat, lng
               });
               added = true;
             }
           });
-          if (added) {
-            renderExplorerResults(combinedResults, drawer, () => { userPickedManual = true; }, !userPickedManual);
-          }
+          if (added) renderExplorerResults(combinedResults, drawer, () => { userPickedManual = true; }, !userPickedManual);
         }
       });
     }
@@ -1844,28 +1090,19 @@
       drawer.innerHTML = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center; padding:12px;">검색 결과가 없습니다.</div>`;
       return;
     }
-
     const prevScroll = drawer.scrollTop;
     drawer.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:#38bdf8; padding:2px 2px 4px 2px;">전체 검색결과 총 ${results.length}건</div>`;
 
     results.forEach((item, idx) => {
       const dist = currentLat !== null ? `${haversineKm(currentLat, currentLng, item.lat, item.lng).toFixed(1)}km` : "";
       const catBadge = item.category ? `<span style="font-size:10.5px; color:#38bdf8; margin-left:5px;">${item.category}</span>` : "";
-
       const card = document.createElement("div");
       card.className = "place-card";
-      if (selectedExplorerPlace && selectedExplorerPlace.lat === item.lat && selectedExplorerPlace.lng === item.lng) {
-        card.classList.add("selected");
-      }
-
+      if (selectedExplorerPlace && selectedExplorerPlace.lat === item.lat && selectedExplorerPlace.lng === item.lng) card.classList.add("selected");
       card.innerHTML = `
         <div style="overflow:hidden;">
-          <div style="font-size:13.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            ${idx + 1}. ${item.name}${catBadge}
-          </div>
-          <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            ${item.address}
-          </div>
+          <div style="font-size:13.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${idx + 1}. ${item.name}${catBadge}</div>
+          <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.address}</div>
         </div>
         <div style="font-size:12.5px; font-weight:800; color:#38bdf8; flex-shrink:0;">${dist}</div>
       `;
@@ -1876,13 +1113,8 @@
         selectPlaceInExplorer(item);
       };
       drawer.appendChild(card);
-
-      if (idx === 0 && autoSelectFirst && !selectedExplorerPlace) {
-        card.classList.add("selected");
-        selectPlaceInExplorer(item);
-      }
+      if (idx === 0 && autoSelectFirst && !selectedExplorerPlace) { card.classList.add("selected"); selectPlaceInExplorer(item); }
     });
-
     drawer.scrollTop = prevScroll;
   }
 
@@ -1895,8 +1127,7 @@
       explorerMap.panTo(pos);
     }
     const applyBtn = document.getElementById("btn-apply-explored-route");
-    applyBtn.disabled = false;
-    applyBtn.style.opacity = "1";
+    applyBtn.disabled = false; applyBtn.style.opacity = "1";
     applyBtn.textContent = `🚴 [${place.name}] 안내 시작`;
   }
 
@@ -1907,7 +1138,6 @@
     await buildRouteWithWaypoints(dest.name, [{ lat: dest.lat, lng: dest.lng }]);
   }
 
-  // 수정 1: 빠른 타임아웃 폴백 및 경로 재적용으로 주행 시작 시에도 경로선 항상 유지
   async function buildRouteWithWaypoints(name, waypoints) {
     if (!mainMap || !waypoints || waypoints.length === 0) return;
     const lastPt = waypoints[waypoints.length - 1];
@@ -1915,9 +1145,7 @@
     activeWaypoints = waypoints.map((p) => ({ lat: p.lat, lng: p.lng }));
 
     const allPts = [];
-    if (currentLat !== null && currentLng !== null) {
-      allPts.push({ lat: currentLat, lng: currentLng });
-    }
+    if (currentLat !== null && currentLng !== null) allPts.push({ lat: currentLat, lng: currentLng });
     waypoints.forEach((p) => allPts.push(p));
 
     let path = [];
@@ -1934,22 +1162,14 @@
             path = json.routes[0].geometry.coordinates.map((c) => new kakao.maps.LatLng(c[1], c[0]));
           }
         }
-      } catch (_) {
-      } finally {
-        clearTimeout(timeoutId);
-      }
+      } catch (_) {} finally { clearTimeout(timeoutId); }
     }
-
-    if (path.length === 0) {
-      path = allPts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
-    }
-
+    if (path.length === 0) path = allPts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
     renderRoutePolyline(name, path, lastPt.lat, lastPt.lng);
   }
 
   function redrawActiveRouteOverlay() {
     if (!mainMap || !activeDestination) return;
-    // GPS 수신 전 1점만 등록되었던 경우 현재 GPS 좌표를 시작점으로 연결
     if (routePathCoords.length < 2 && currentLat !== null && currentLng !== null && activeWaypoints.length > 0) {
       buildRouteWithWaypoints(activeDestination.name, activeWaypoints);
       return;
@@ -1957,17 +1177,11 @@
     if (routePathCoords.length > 0) {
       if (routePolyline) routePolyline.setMap(null);
       routePolyline = new kakao.maps.Polyline({
-        map: mainMap,
-        path: routePathCoords,
-        strokeWeight: 6,
-        strokeColor: "#f59e0b",
-        strokeOpacity: 0.92,
-        strokeStyle: "solid"
+        map: mainMap, path: routePathCoords,
+        strokeWeight: 6, strokeColor: "#ef4444", strokeOpacity: 0.95, strokeStyle: "solid"
       });
     }
-    if (destMarker) {
-      destMarker.setMap(mainMap);
-    }
+    if (destMarker) destMarker.setMap(mainMap);
   }
 
   function renderRoutePolyline(name, path, destLat, destLng) {
@@ -1976,35 +1190,25 @@
 
     routePathCoords = path;
     routePolyline = new kakao.maps.Polyline({
-      map: mainMap,
-      path: path,
-      strokeWeight: 6,
-      strokeColor: "#f59e0b",
-      strokeOpacity: 0.92,
-      strokeStyle: "solid"
+      map: mainMap, path: path,
+      strokeWeight: 6, strokeColor: "#ef4444", strokeOpacity: 0.95, strokeStyle: "solid"
     });
+    destMarker = new kakao.maps.Marker({ map: mainMap, position: new kakao.maps.LatLng(destLat, destLng) });
 
-    destMarker = new kakao.maps.Marker({
-      map: mainMap,
-      position: new kakao.maps.LatLng(destLat, destLng)
-    });
+    // 마지막 지정 확대 크기 유지 및 정북(0°) 방향 안내 적용
+    mainMap.setLevel(savedMapZoomLevel, { animate: false });
+    if (currentLat !== null && currentLng !== null) mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
+    else if (path.length > 0) mainMap.setCenter(path[0]);
+    centerLocked = true;
+    document.getElementById("btn-center-lock").classList.add("active");
 
-    const bounds = new kakao.maps.LatLngBounds();
-    path.forEach((pt) => bounds.extend(pt));
-    centerLocked = false;
-    document.getElementById("btn-center-lock").classList.remove("active");
-    mainMap.setBounds(bounds);
-
-    manualMapAngle = 0;
-    northLocked = true;
+    manualMapAngle = 0; pinchScale = 1; northLocked = true;
     updateNorthButtonUI();
     updateOrientationVisuals();
 
     document.getElementById("nav-dest-name").textContent = `🏁 ${name}`;
     document.getElementById("nav-hud-bar").style.display = "flex";
     updateNavHud();
-
-    scheduleAutoRecenter(3000);
   }
 
   function updateNavHud() {
@@ -2019,16 +1223,11 @@
     document.getElementById("nav-arrow-icon").textContent = arrows[Math.round(rel / 45) % 8];
     document.getElementById("nav-dest-info").textContent = `남은 거리 ${remKm.toFixed(2)} km · 예상 ${eta}분`;
 
-    if (remKm * 1000 <= 30) {
-      alert(`목적지 [${activeDestination.name}]에 도착했습니다!`);
-      clearRoute();
-    }
+    if (remKm * 1000 <= 30) { alert(`목적지 [${activeDestination.name}]에 도착했습니다!`); clearRoute(); }
   }
 
   function clearRoute() {
-    activeDestination = null;
-    activeWaypoints = [];
-    routePathCoords = [];
+    activeDestination = null; activeWaypoints = []; routePathCoords = [];
     if (routePolyline) { routePolyline.setMap(null); routePolyline = null; }
     if (destMarker) { destMarker.setMap(null); destMarker = null; }
     document.getElementById("nav-hud-bar").style.display = "none";
@@ -2044,8 +1243,7 @@
       if (pts.length === 0) return alert("GPX 좌표가 없습니다.");
       const path = [];
       pts.forEach((pt) => {
-        const lat = parseFloat(pt.getAttribute("lat"));
-        const lon = parseFloat(pt.getAttribute("lon"));
+        const lat = parseFloat(pt.getAttribute("lat")), lon = parseFloat(pt.getAttribute("lon"));
         if (!isNaN(lat) && !isNaN(lon)) path.push(new kakao.maps.LatLng(lat, lon));
       });
       const last = path[path.length - 1];
@@ -2057,36 +1255,26 @@
     reader.readAsText(file);
   }
 
-  // =========================================================================
-  // 7. GPS 추적 + 실시간 수신율(%) 컬러 배지 + 5초 자동 일시정지 (수정 3)
-  // =========================================================================
+  // GPS 수신율 및 주행 추적
   function calcGpsSignalPercent(accuracy) {
     if (accuracy === null || accuracy === undefined || isNaN(accuracy)) return 0;
     if (accuracy <= 5) return 100;
-    if (accuracy <= 25) return Math.round(100 - ((accuracy - 5) / 20) * 20); // 100% ~ 80%
-    if (accuracy <= 100) return Math.round(80 - ((accuracy - 25) / 75) * 60); // 79% ~ 20%
-    return Math.max(5, Math.round(20 - ((accuracy - 100) / 200) * 15)); // 19% ~ 5%
+    if (accuracy <= 25) return Math.round(100 - ((accuracy - 5) / 20) * 20);
+    if (accuracy <= 100) return Math.round(80 - ((accuracy - 25) / 75) * 60);
+    return Math.max(5, Math.round(20 - ((accuracy - 100) / 200) * 15));
   }
 
   function updateGpsSignalBadge(accuracy) {
     const pill = document.getElementById("gps-signal-pill");
     const txt = document.getElementById("gps-signal-txt");
     if (accuracy === null || accuracy === undefined || isNaN(accuracy)) {
-      pill.className = "gps-signal-pill";
-      txt.textContent = "GPS 0%";
-      return;
+      pill.className = "gps-signal-pill"; txt.textContent = "GPS 0%"; return;
     }
     const pct = calcGpsSignalPercent(accuracy);
-    if (pct >= 80) {
-      pill.className = "gps-signal-pill good";
-      txt.textContent = `GPS ${pct}%`;
-    } else {
-      pill.className = "gps-signal-pill weak";
-      txt.textContent = `GPS ${pct}%`;
-    }
+    if (pct >= 80) { pill.className = "gps-signal-pill good"; txt.textContent = `GPS ${pct}%`; }
+    else { pill.className = "gps-signal-pill weak"; txt.textContent = `GPS ${pct}%`; }
   }
 
-  // 15초 이상 GPS 갱신이 없으면 수신율 0% 표시 및 감시 재시작
   setInterval(() => {
     if (lastGpsUpdateTs > 0 && Date.now() - lastGpsUpdateTs > 15000) {
       updateGpsSignalBadge(null);
@@ -2101,11 +1289,8 @@
     updateGpsSignalBadge(accuracy);
 
     let kmh = 0;
-    if (speed !== null && !isNaN(speed)) {
-      kmh = speed * 3.6;
-    } else if (currentLat !== null && currentLng !== null) {
-      kmh = haversineKm(currentLat, currentLng, latitude, longitude) * 1000 * 3.6;
-    }
+    if (speed !== null && !isNaN(speed)) kmh = speed * 3.6;
+    else if (currentLat !== null && currentLng !== null) kmh = haversineKm(currentLat, currentLng, latitude, longitude) * 1000 * 3.6;
     currentSpeedKmh = kmh >= 1.5 ? kmh : 0;
     document.getElementById("val-speed").textContent = currentSpeedKmh.toFixed(1);
 
@@ -2115,203 +1300,120 @@
       updateOrientationVisuals();
     }
 
-    currentLat = latitude;
-    currentLng = longitude;
-    if (altitude !== null && !isNaN(altitude)) {
-      currentAlt = Math.round(altitude);
-      document.getElementById("val-alt").textContent = `${currentAlt}m`;
-    }
+    currentLat = latitude; currentLng = longitude;
+    if (altitude !== null && !isNaN(altitude)) { currentAlt = Math.round(altitude); document.getElementById("val-alt").textContent = `${currentAlt}m`; }
 
-    // GPS가 처음 잡혔을 때 대기 중이던 경로선이 있으면 출발지~목적지 자동 연결
     if (wasNullLocation && activeDestination && routePathCoords.length < 2 && activeWaypoints.length > 0) {
       buildRouteWithWaypoints(activeDestination.name, activeWaypoints);
     }
 
-    if (mainMap && centerLocked) {
-      mainMap.setCenter(new kakao.maps.LatLng(latitude, longitude));
-    }
-
+    if (mainMap && centerLocked) mainMap.setCenter(new kakao.maps.LatLng(latitude, longitude));
     if (activeDestination) updateNavHud();
 
     if (isWorkoutActive && !isManualPaused && !isAutoPaused) {
       if (currentSpeedKmh > maxSpeedKmh) maxSpeedKmh = currentSpeedKmh;
       if (currentSpeedKmh >= 2.5 && currentSpeedKmh < minSpeedKmh) minSpeedKmh = currentSpeedKmh;
-
       if (altitude !== null && !isNaN(altitude)) {
         if (currentAlt > maxAlt) maxAlt = currentAlt;
         if (currentAlt < minAlt) minAlt = currentAlt;
       }
-
       if (lastTrackLat !== null && lastTrackLng !== null) {
         const segKm = haversineKm(lastTrackLat, lastTrackLng, latitude, longitude);
         if (segKm >= 0.003 && segKm < 0.25) {
           totalDistanceKm += segKm;
           document.getElementById("val-dist").textContent = `${totalDistanceKm.toFixed(2)}km`;
-
-          trackPoints.push({
-            lat: latitude,
-            lng: longitude,
-            speed: Number(currentSpeedKmh.toFixed(1)),
-            hr: currentHr,
-            cad: currentCadence,
-            alt: currentAlt,
-            t: new Date().toISOString()
-          });
-
-          if (mainMap && trackPolyline) {
-            trackPolyline.setPath(trackPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng)));
-          }
-          lastTrackLat = latitude;
-          lastTrackLng = longitude;
+          trackPoints.push({ lat: latitude, lng: longitude, speed: Number(currentSpeedKmh.toFixed(1)), hr: currentHr, cad: currentCadence, alt: currentAlt, t: new Date().toISOString() });
+          if (mainMap && trackPolyline) trackPolyline.setPath(trackPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng)));
+          lastTrackLat = latitude; lastTrackLng = longitude;
         }
       } else {
-        lastTrackLat = latitude;
-        lastTrackLng = longitude;
-        trackPoints.push({
-          lat: latitude,
-          lng: longitude,
-          speed: Number(currentSpeedKmh.toFixed(1)),
-          hr: currentHr,
-          cad: currentCadence,
-          alt: currentAlt,
-          t: new Date().toISOString()
-        });
+        lastTrackLat = latitude; lastTrackLng = longitude;
+        trackPoints.push({ lat: latitude, lng: longitude, speed: Number(currentSpeedKmh.toFixed(1)), hr: currentHr, cad: currentCadence, alt: currentAlt, t: new Date().toISOString() });
       }
     }
   }
 
   function restartGpsWatcher() {
     if (!("geolocation" in navigator)) return;
-    if (gpsWatchId !== null) {
-      try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {}
-      gpsWatchId = null;
-    }
+    if (gpsWatchId !== null) { try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {} gpsWatchId = null; }
     gpsWatchId = navigator.geolocation.watchPosition(
       handleGpsPosition,
-      (err) => {
-        if (err && err.code === 1) {
-          // 위치 권한 거부됨
-          updateGpsSignalBadge(null);
-        }
-      },
+      (err) => { if (err && err.code === 1) updateGpsSignalBadge(null); },
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 }
     );
   }
 
   function startGPS() {
-    if (!("geolocation" in navigator)) {
-      updateGpsSignalBadge(null);
-      return;
-    }
-
-    // 1) GPS 수신기 즉시 깨우기용 단발 조회
-    navigator.geolocation.getCurrentPosition(
-      handleGpsPosition,
-      () => {},
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
-    );
-
-    // 2) 실시간 연속 추적 시작
+    if (!("geolocation" in navigator)) { updateGpsSignalBadge(null); return; }
+    navigator.geolocation.getCurrentPosition(handleGpsPosition, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
     restartGpsWatcher();
   }
 
   function toggleWorkout() {
     requestAppFullScreen();
     const btn = document.getElementById("btn-workout-toggle");
-
     if (!isWorkoutActive) {
-      isWorkoutActive = true;
-      isManualPaused = false;
-      isAutoPaused = false;
-      lowSpeedSeconds = 0;
-      lastTrackLat = currentLat;
-      lastTrackLng = currentLng;
+      isWorkoutActive = true; isManualPaused = false; isAutoPaused = false; lowSpeedSeconds = 0;
+      lastTrackLat = currentLat; lastTrackLng = currentLng;
       requestWakeLock();
 
       if (northResetTimer) clearTimeout(northResetTimer);
-      isTwoFingerRotating = false;
-      manualMapAngle = 0;
-      northLocked = true;
+      isTwoFingerGesture = false; manualMapAngle = 0; pinchScale = 1; northLocked = true;
       updateNorthButtonUI();
       updateOrientationVisuals();
       enableCenterLock();
 
-      // 수정 1: 주행 시작 직후 지도를 재정렬하고 지정된 경로선·목적지 마커를 확실히 표시
       setTimeout(() => {
         if (mainMap) {
           mainMap.relayout();
-          if (currentLat !== null && currentLng !== null) {
-            mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
-          }
+          mainMap.setLevel(savedMapZoomLevel, { animate: false });
+          if (currentLat !== null && currentLng !== null) mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
           redrawActiveRouteOverlay();
         }
-      }, 180);
+      }, 150);
 
-      btn.className = "action-btn btn-pause";
-      btn.textContent = "⏸ 일시정지";
-
+      btn.className = "action-btn btn-pause"; btn.textContent = "⏸ 일시정지";
       workoutTimer = setInterval(onWorkoutTick, 1000);
     } else if (!isManualPaused) {
       isManualPaused = true;
       document.getElementById("autopause-banner").style.display = "none";
-      btn.className = "action-btn btn-go";
-      btn.textContent = "▶ 계속 주행";
+      btn.className = "action-btn btn-go"; btn.textContent = "▶ 계속 주행";
     } else {
-      isManualPaused = false;
-      isAutoPaused = false;
-      lowSpeedSeconds = 0;
-      lastTrackLat = currentLat;
-      lastTrackLng = currentLng;
-      btn.className = "action-btn btn-pause";
-      btn.textContent = "⏸ 일시정지";
+      isManualPaused = false; isAutoPaused = false; lowSpeedSeconds = 0;
+      lastTrackLat = currentLat; lastTrackLng = currentLng;
+      btn.className = "action-btn btn-pause"; btn.textContent = "⏸ 일시정지";
     }
   }
 
   function onWorkoutTick() {
     if (!isWorkoutActive || isManualPaused) return;
-
     if (currentSpeedKmh < 2.0) {
       lowSpeedSeconds++;
-      if (lowSpeedSeconds >= 5 && !isAutoPaused) {
-        isAutoPaused = true;
-        document.getElementById("autopause-banner").style.display = "block";
-      }
+      if (lowSpeedSeconds >= 5 && !isAutoPaused) { isAutoPaused = true; document.getElementById("autopause-banner").style.display = "block"; }
     } else if (currentSpeedKmh >= 2.5) {
       lowSpeedSeconds = 0;
-      if (isAutoPaused) {
-        isAutoPaused = false;
-        lastTrackLat = currentLat;
-        lastTrackLng = currentLng;
-        document.getElementById("autopause-banner").style.display = "none";
-      }
+      if (isAutoPaused) { isAutoPaused = false; lastTrackLat = currentLat; lastTrackLng = currentLng; document.getElementById("autopause-banner").style.display = "none"; }
     }
-
     if (isAutoPaused) return;
 
     movingSeconds++;
-
     if (currentHr > 35) {
       if (currentHr > maxHr) maxHr = currentHr;
       if (currentHr < minHr) minHr = currentHr;
-      hrSum += currentHr;
-      hrCount++;
+      hrSum += currentHr; hrCount++;
     }
 
-    const w = bodyProfile.weight || 70;
-    const age = bodyProfile.age || 45;
+    const w = bodyProfile.weight || 70, age = bodyProfile.age || 45;
     let kcalPerSec = 0;
     if (currentHr > 50) {
-      if (bodyProfile.gender === "female") {
-        kcalPerSec = Math.max(0, ((-20.4022 + 0.4472 * currentHr - 0.1263 * w + 0.074 * age) / 4.184) / 60);
-      } else {
-        kcalPerSec = Math.max(0, ((-55.0969 + 0.6309 * currentHr + 0.1988 * w + 0.2017 * age) / 4.184) / 60);
-      }
+      kcalPerSec = bodyProfile.gender === "female"
+        ? Math.max(0, ((-20.4022 + 0.4472 * currentHr - 0.1263 * w + 0.074 * age) / 4.184) / 60)
+        : Math.max(0, ((-55.0969 + 0.6309 * currentHr + 0.1988 * w + 0.2017 * age) / 4.184) / 60);
     } else {
       const met = currentSpeedKmh < 16 ? 4.0 : currentSpeedKmh < 20 ? 6.8 : currentSpeedKmh < 25 ? 8.0 : 10.0;
       kcalPerSec = (met * 3.5 * w) / 200 / 60;
     }
     totalCalories += kcalPerSec;
-
     updateDashboardStatsUI();
     if (movingSeconds % 10 === 0) saveActiveSessionBackup();
   }
@@ -2330,8 +1432,7 @@
       maxSpeedKmh, minSpeedKmh: minSpeedKmh === Infinity ? 0 : minSpeedKmh,
       maxHr, minHr: minHr === Infinity ? 0 : minHr, hrSum, hrCount,
       maxAlt: maxAlt === -Infinity ? currentAlt : maxAlt,
-      minAlt: minAlt === Infinity ? currentAlt : minAlt,
-      trackPoints
+      minAlt: minAlt === Infinity ? currentAlt : minAlt, trackPoints
     }));
   }
 
@@ -2339,57 +1440,35 @@
     try {
       const raw = JSON.parse(localStorage.getItem(KEY_ACTIVE_SESSION));
       if (!raw || raw.movingSeconds <= 0) return;
-      movingSeconds = raw.movingSeconds || 0;
-      totalDistanceKm = raw.totalDistanceKm || 0;
-      totalCalories = raw.totalCalories || 0;
-      maxSpeedKmh = raw.maxSpeedKmh || 0;
-      minSpeedKmh = raw.minSpeedKmh > 0 ? raw.minSpeedKmh : Infinity;
-      maxHr = raw.maxHr || 0;
-      minHr = raw.minHr > 0 ? raw.minHr : Infinity;
-      hrSum = raw.hrSum || 0;
-      hrCount = raw.hrCount || 0;
-      maxAlt = raw.maxAlt || -Infinity;
-      minAlt = raw.minAlt || Infinity;
-      trackPoints = raw.trackPoints || [];
+      movingSeconds = raw.movingSeconds || 0; totalDistanceKm = raw.totalDistanceKm || 0; totalCalories = raw.totalCalories || 0;
+      maxSpeedKmh = raw.maxSpeedKmh || 0; minSpeedKmh = raw.minSpeedKmh > 0 ? raw.minSpeedKmh : Infinity;
+      maxHr = raw.maxHr || 0; minHr = raw.minHr > 0 ? raw.minHr : Infinity;
+      hrSum = raw.hrSum || 0; hrCount = raw.hrCount || 0;
+      maxAlt = raw.maxAlt || -Infinity; minAlt = raw.minAlt || Infinity; trackPoints = raw.trackPoints || [];
       updateDashboardStatsUI();
     } catch (_) {}
   }
 
   function finishAndSaveWorkout() {
-    if (movingSeconds === 0 && trackPoints.length === 0) {
-      alert("저장할 주행 기록이 없습니다. 먼저 '▶ 주행 시작'을 눌러 운동을 진행해 주세요.");
-      return;
-    }
+    if (movingSeconds === 0 && trackPoints.length === 0) { alert("저장할 주행 기록이 없습니다."); return; }
     if (!confirm("현재 주행을 종료하고 날짜별 기록에 저장할까요?")) return;
 
     clearInterval(workoutTimer);
-    isWorkoutActive = false;
-    isManualPaused = false;
-    isAutoPaused = false;
+    isWorkoutActive = false; isManualPaused = false; isAutoPaused = false;
     document.getElementById("autopause-banner").style.display = "none";
 
-    const now = new Date();
-    const kst = new Date(now.getTime() + 9 * 3600 * 1000);
+    const kst = new Date(Date.now() + 9 * 3600 * 1000);
     const dateStr = kst.toISOString().replace("T", " ").slice(0, 16);
-
     const avgSpeed = movingSeconds > 0 ? Number((totalDistanceKm / (movingSeconds / 3600)).toFixed(1)) : 0;
     const avgHr = hrCount > 0 ? Math.round(hrSum / hrCount) : 0;
 
     const record = {
-      id: Date.now(),
-      date: dateStr,
-      durationSec: movingSeconds,
-      distanceKm: Number(totalDistanceKm.toFixed(2)),
-      avgSpeed: avgSpeed,
-      maxSpeed: Number(maxSpeedKmh.toFixed(1)),
-      minSpeed: minSpeedKmh === Infinity ? 0 : Number(minSpeedKmh.toFixed(1)),
-      avgHr: avgHr,
-      maxHr: maxHr,
-      minHr: minHr === Infinity ? 0 : minHr,
-      maxAlt: maxAlt === -Infinity ? currentAlt : maxAlt,
-      minAlt: minAlt === Infinity ? currentAlt : minAlt,
-      calories: Math.round(totalCalories),
-      track: trackPoints
+      id: Date.now(), date: dateStr, durationSec: movingSeconds,
+      distanceKm: Number(totalDistanceKm.toFixed(2)), avgSpeed,
+      maxSpeed: Number(maxSpeedKmh.toFixed(1)), minSpeed: minSpeedKmh === Infinity ? 0 : Number(minSpeedKmh.toFixed(1)),
+      avgHr, maxHr, minHr: minHr === Infinity ? 0 : minHr,
+      maxAlt: maxAlt === -Infinity ? currentAlt : maxAlt, minAlt: minAlt === Infinity ? currentAlt : minAlt,
+      calories: Math.round(totalCalories), track: trackPoints
     };
 
     const allRecords = getSavedRecords();
@@ -2397,38 +1476,20 @@
     localStorage.setItem(KEY_RECORDS, JSON.stringify(allRecords));
     localStorage.removeItem(KEY_ACTIVE_SESSION);
 
-    movingSeconds = 0;
-    totalDistanceKm = 0;
-    totalCalories = 0;
-    maxSpeedKmh = 0;
-    minSpeedKmh = Infinity;
-    maxHr = 0;
-    minHr = Infinity;
-    hrSum = 0;
-    hrCount = 0;
-    maxAlt = -Infinity;
-    minAlt = Infinity;
-    lastTrackLat = null;
-    lastTrackLng = null;
-    trackPoints = [];
+    movingSeconds = 0; totalDistanceKm = 0; totalCalories = 0;
+    maxSpeedKmh = 0; minSpeedKmh = Infinity; maxHr = 0; minHr = Infinity; hrSum = 0; hrCount = 0;
+    maxAlt = -Infinity; minAlt = Infinity; lastTrackLat = null; lastTrackLng = null; trackPoints = [];
     if (trackPolyline) trackPolyline.setPath([]);
 
     updateDashboardStatsUI();
     const btn = document.getElementById("btn-workout-toggle");
-    btn.className = "action-btn btn-go";
-    btn.textContent = "▶ 주행 시작";
-
+    btn.className = "action-btn btn-go"; btn.textContent = "▶ 주행 시작";
     alert("주행 기록이 저장되었습니다!");
     openRecordsView(record.id);
   }
 
-  // =========================================================================
-  // 8. 기록 저장/조회 창 및 이동지도 전체화면 전환
-  // =========================================================================
-  function getSavedRecords() {
-    try { return JSON.parse(localStorage.getItem(KEY_RECORDS)) || []; }
-    catch (_) { return []; }
-  }
+  // 기록 조회 및 이동지도 전체화면
+  function getSavedRecords() { try { return JSON.parse(localStorage.getItem(KEY_RECORDS)) || []; } catch (_) { return []; } }
 
   function openRecordsView(targetRecordId = null) {
     document.getElementById("view-records").style.display = "flex";
@@ -2445,25 +1506,19 @@
     document.getElementById("records-view-title").textContent = "📊 날짜별 주행 기록";
     document.getElementById("btn-back-record-list").style.display = "none";
     document.getElementById("record-detail-container").style.display = "none";
-
     const listEl = document.getElementById("record-list-container");
     listEl.style.display = "flex";
     const records = getSavedRecords();
-
     if (records.length === 0) {
-      listEl.innerHTML = `<div style="text-align:center; color:#cbd5e1; padding:40px 10px;">저장된 주행 기록이 없습니다.<br>주행을 완료하고 '■ 종료·저장'을 누르면 이곳에 누적됩니다.</div>`;
+      listEl.innerHTML = `<div style="text-align:center; color:#cbd5e1; padding:40px 10px;">저장된 주행 기록이 없습니다.</div>`;
       return;
     }
-
     listEl.innerHTML = "";
     records.forEach((rec) => {
       const card = document.createElement("div");
       card.className = "record-item-card";
       card.innerHTML = `
-        <div class="record-item-top">
-          <span class="record-date">📅 ${rec.date}</span>
-          <span style="font-size:12px; color:#cbd5e1;">상세보기 〉</span>
-        </div>
+        <div class="record-item-top"><span class="record-date">📅 ${rec.date}</span><span style="font-size:12px; color:#cbd5e1;">상세보기 〉</span></div>
         <div class="record-summary-row">
           <div><div style="font-size:11px; color:#cbd5e1;">총거리</div><div style="font-size:13.5px; font-weight:800;">${rec.distanceKm} km</div></div>
           <div><div style="font-size:11px; color:#cbd5e1;">운동시간</div><div style="font-size:13.5px; font-weight:800;">${formatDuration(rec.durationSec)}</div></div>
@@ -2479,7 +1534,6 @@
   function showRecordDetail(id) {
     const rec = getSavedRecords().find((r) => r.id === id);
     if (!rec) return showRecordList();
-
     document.getElementById("records-view-title").textContent = "📈 주행 상세 분석";
     document.getElementById("btn-back-record-list").style.display = "inline-block";
     document.getElementById("record-list-container").style.display = "none";
@@ -2490,15 +1544,12 @@
       <div class="detail-box"><div class="lbl">총 운동시간</div><div class="val">${formatDuration(rec.durationSec)}</div></div>
       <div class="detail-box"><div class="lbl">총 거리</div><div class="val" style="color:#38bdf8;">${rec.distanceKm} km</div></div>
       <div class="detail-box"><div class="lbl">소모 칼로리</div><div class="val" style="color:#fbbf24;">${rec.calories} kcal</div></div>
-
       <div class="detail-box"><div class="lbl">평균 속도</div><div class="val">${rec.avgSpeed} km/h</div></div>
       <div class="detail-box"><div class="lbl">최고 속도</div><div class="val" style="color:#22c55e;">${rec.maxSpeed} km/h</div></div>
       <div class="detail-box"><div class="lbl">최저 속도</div><div class="val">${rec.minSpeed} km/h</div></div>
-
       <div class="detail-box"><div class="lbl">평균 심박수</div><div class="val">${rec.avgHr || "-"} BPM</div></div>
       <div class="detail-box"><div class="lbl">최고 심박수</div><div class="val" style="color:#ef4444;">${rec.maxHr || "-"} BPM</div></div>
       <div class="detail-box"><div class="lbl">최저 심박수</div><div class="val">${rec.minHr || "-"} BPM</div></div>
-
       <div class="detail-box"><div class="lbl">최고 고도</div><div class="val">${rec.maxAlt} m</div></div>
       <div class="detail-box"><div class="lbl">최저 고도</div><div class="val">${rec.minAlt} m</div></div>
       <div class="detail-box"><div class="lbl">기록 포인트</div><div class="val">${(rec.track || []).length} 개</div></div>
@@ -2507,8 +1558,7 @@
     document.getElementById("btn-export-detail-csv").onclick = () => exportSingleRecordCSV(rec);
     document.getElementById("btn-delete-detail").onclick = () => {
       if (!confirm("이 주행 기록을 삭제할까요?")) return;
-      const filtered = getSavedRecords().filter((r) => r.id !== rec.id);
-      localStorage.setItem(KEY_RECORDS, JSON.stringify(filtered));
+      localStorage.setItem(KEY_RECORDS, JSON.stringify(getSavedRecords().filter((r) => r.id !== rec.id)));
       showRecordList();
     };
 
@@ -2517,27 +1567,14 @@
       const mapEl = document.getElementById("replay-map");
       mapEl.innerHTML = "";
       const pts = rec.track || [];
-      const center = pts.length > 0
-        ? new kakao.maps.LatLng(pts[0].lat, pts[0].lng)
-        : new kakao.maps.LatLng(currentLat || 35.1901, currentLng || 126.8256);
-
+      const center = pts.length > 0 ? new kakao.maps.LatLng(pts[0].lat, pts[0].lng) : new kakao.maps.LatLng(currentLat || 35.1901, currentLng || 126.8256);
       replayMap = new kakao.maps.Map(mapEl, { center, level: 4 });
       replayMap.addOverlayMapTypeId(kakao.maps.MapTypeId.BICYCLE);
-
       if (pts.length > 0) {
         const path = pts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
         const bounds = new kakao.maps.LatLngBounds();
         path.forEach((ll) => bounds.extend(ll));
-
-        new kakao.maps.Polyline({
-          map: replayMap,
-          path,
-          strokeWeight: 5,
-          strokeColor: "#0ea5e9",
-          strokeOpacity: 0.95,
-          strokeStyle: "solid"
-        });
-
+        new kakao.maps.Polyline({ map: replayMap, path, strokeWeight: 5, strokeColor: "#ef4444", strokeOpacity: 0.95, strokeStyle: "solid" });
         new kakao.maps.Marker({ map: replayMap, position: path[0] });
         if (path.length > 1) new kakao.maps.Marker({ map: replayMap, position: path[path.length - 1] });
         replayMap.relayout();
@@ -2561,52 +1598,29 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `BikeLog_${rec.date.replace(/[: ]/g, "-")}.csv`;
-    a.click();
+    a.href = url; a.download = `BikeLog_${rec.date.replace(/[: ]/g, "-")}.csv`; a.click();
     URL.revokeObjectURL(url);
   }
 
-  // =========================================================================
-  // 9. 블루투스 센서 재실행 시 자동 연결 엔진
-  // =========================================================================
-  let hrDevice = null;
-  let cadDevice = null;
-  let hrConnected = false;
-  let cadConnected = false;
-  let isHrConnecting = false;
-  let isCadConnecting = false;
+  // 블루투스 센서 자동 연결
+  let hrDevice = null, cadDevice = null, hrConnected = false, cadConnected = false, isHrConnecting = false, isCadConnecting = false;
 
   async function initAutoBluetoothConnect() {
     updateSavedSensorText();
     if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
-
     try {
       const devices = await navigator.bluetooth.getDevices();
       const savedHr = JSON.parse(localStorage.getItem(KEY_BLE_HR) || "null");
       const savedCad = JSON.parse(localStorage.getItem(KEY_BLE_CAD) || "null");
-
       if (savedHr) {
-        const foundHr = devices.find((d) => d.id === savedHr.id) ||
-                        devices.find((d) => savedHr.name && d.name === savedHr.name);
-        if (foundHr) {
-          hrDevice = foundHr;
-          watchDeviceAdvertisement(foundHr, "hr");
-          connectHrDevice(foundHr);
-        }
+        const foundHr = devices.find((d) => d.id === savedHr.id) || devices.find((d) => savedHr.name && d.name === savedHr.name);
+        if (foundHr) { hrDevice = foundHr; watchDeviceAdvertisement(foundHr, "hr"); connectHrDevice(foundHr); }
       }
-
       if (savedCad) {
-        const foundCad = devices.find((d) => d.id === savedCad.id) ||
-                         devices.find((d) => savedCad.name && d.name === savedCad.name);
-        if (foundCad) {
-          cadDevice = foundCad;
-          watchDeviceAdvertisement(foundCad, "cad");
-          connectCadDevice(foundCad);
-        }
+        const foundCad = devices.find((d) => d.id === savedCad.id) || devices.find((d) => savedCad.name && d.name === savedCad.name);
+        if (foundCad) { cadDevice = foundCad; watchDeviceAdvertisement(foundCad, "cad"); connectCadDevice(foundCad); }
       }
     } catch (_) {}
-
     setInterval(triggerBleAutoConnectCycle, 4000);
   }
 
@@ -2646,29 +1660,19 @@
   async function pairNewSensor(type) {
     try {
       if (type === "hr") {
-        const dev = await navigator.bluetooth.requestDevice({
-          filters: [{ services: ["heart_rate"] }],
-          optionalServices: ["battery_service"]
-        });
+        const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }], optionalServices: ["battery_service"] });
         hrDevice = dev;
         localStorage.setItem(KEY_BLE_HR, JSON.stringify({ id: dev.id, name: dev.name || "TICKR FIT" }));
-        updateSavedSensorText();
-        watchDeviceAdvertisement(dev, "hr");
+        updateSavedSensorText(); watchDeviceAdvertisement(dev, "hr");
         await connectHrDevice(dev);
       } else {
         const dev = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
-          optionalServices: [
-            "cycling_speed_and_cadence",
-            "battery_service",
-            "0000fff0-0000-1000-8000-00805f9b34fb",
-            "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
-          ]
+          optionalServices: ["cycling_speed_and_cadence", "battery_service", "0000fff0-0000-1000-8000-00805f9b34fb", "6e400001-b5a3-f393-e0a9-e50e24dcca9e"]
         });
         cadDevice = dev;
         localStorage.setItem(KEY_BLE_CAD, JSON.stringify({ id: dev.id, name: dev.name || "M2Me VRFit" }));
-        updateSavedSensorText();
-        watchDeviceAdvertisement(dev, "cad");
+        updateSavedSensorText(); watchDeviceAdvertisement(dev, "cad");
         await connectCadDevice(dev);
       }
     } catch (err) {
@@ -2680,27 +1684,21 @@
     if (!device || isHrConnecting || hrConnected) return;
     isHrConnecting = true;
     setBlePillState("hr", "connecting", "티커핏 연결중");
-
     try {
       device.ongattserverdisconnected = () => {
-        hrConnected = false;
-        isHrConnecting = false;
+        hrConnected = false; isHrConnecting = false;
         setBlePillState("hr", "connecting", "티커핏 재연결");
         setTimeout(() => connectHrDevice(device), 2000);
       };
-
       const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
       const service = await server.getPrimaryService("heart_rate");
       const char = await service.getCharacteristic("heart_rate_measurement");
       await char.startNotifications();
-
       char.oncharacteristicvaluechanged = (e) => {
-        const val = e.target.value;
-        const flags = val.getUint8(0);
+        const val = e.target.value, flags = val.getUint8(0);
         currentHr = (flags & 0x01) ? val.getUint16(1, true) : val.getUint8(1);
         updateHeartRateZoneUI(currentHr);
       };
-
       let label = "티커핏 ON";
       try {
         const batSvc = await server.getPrimaryService("battery_service");
@@ -2708,37 +1706,28 @@
         const batVal = await batCh.readValue();
         label = `티커핏 ${batVal.getUint8(0)}%`;
       } catch (_) {}
-
       hrConnected = true;
       setBlePillState("hr", "connected", label);
     } catch (_) {
       hrConnected = false;
       setBlePillState("hr", "off", "티커핏");
-    } finally {
-      isHrConnecting = false;
-    }
+    } finally { isHrConnecting = false; }
   }
 
-  let prevCrankRev = null;
-  let prevCrankTime = null;
+  let prevCrankRev = null, prevCrankTime = null;
 
   async function connectCadDevice(device) {
     if (!device || isCadConnecting || cadConnected) return;
     isCadConnecting = true;
     setBlePillState("cad", "connecting", "M2Me 연결중");
-
     try {
       device.ongattserverdisconnected = () => {
-        cadConnected = false;
-        isCadConnecting = false;
+        cadConnected = false; isCadConnecting = false;
         setBlePillState("cad", "connecting", "M2Me 재연결");
         setTimeout(() => connectCadDevice(device), 2000);
       };
-
       const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
-      prevCrankRev = null;
-      prevCrankTime = null;
-
+      prevCrankRev = null; prevCrankTime = null;
       try {
         const service = await server.getPrimaryService("cycling_speed_and_cadence");
         const char = await service.getCharacteristic("csc_measurement");
@@ -2753,15 +1742,13 @@
             if (ch.properties.notify) {
               await ch.startNotifications();
               ch.oncharacteristicvaluechanged = parseCustomM2Me;
-              bound = true;
-              break;
+              bound = true; break;
             }
           }
           if (bound) break;
         }
         if (!bound) throw new Error("Notify 특성 없음");
       }
-
       let label = "M2Me ON";
       try {
         const batSvc = await server.getPrimaryService("battery_service");
@@ -2769,39 +1756,29 @@
         const batVal = await batCh.readValue();
         label = `M2Me ${batVal.getUint8(0)}%`;
       } catch (_) {}
-
       cadConnected = true;
       setBlePillState("cad", "connected", label);
     } catch (_) {
       cadConnected = false;
       setBlePillState("cad", "off", "M2Me");
-    } finally {
-      isCadConnecting = false;
-    }
+    } finally { isCadConnecting = false; }
   }
 
   function parseStandardCsc(e) {
-    const val = e.target.value;
-    const flags = val.getUint8(0);
+    const val = e.target.value, flags = val.getUint8(0);
     let offset = 1;
     if (flags & 0x01) offset += 6;
     if ((flags & 0x02) && val.byteLength >= offset + 4) {
-      const crankRev = val.getUint16(offset, true);
-      const crankTime = val.getUint16(offset + 2, true);
+      const crankRev = val.getUint16(offset, true), crankTime = val.getUint16(offset + 2, true);
       if (prevCrankRev !== null) {
         const dRev = (crankRev - prevCrankRev + 65536) % 65536;
         const dTime = ((crankTime - prevCrankTime + 65536) % 65536) / 1024;
         if (dTime > 0 && dRev > 0) {
           const rpm = Math.round((dRev / dTime) * 60);
-          if (rpm <= 250) {
-            currentCadence = rpm;
-            lastCadenceTs = Date.now();
-            document.getElementById("val-cad").textContent = currentCadence;
-          }
+          if (rpm <= 250) { currentCadence = rpm; lastCadenceTs = Date.now(); document.getElementById("val-cad").textContent = currentCadence; }
         }
       }
-      prevCrankRev = crankRev;
-      prevCrankTime = crankTime;
+      prevCrankRev = crankRev; prevCrankTime = crankTime;
     }
   }
 
@@ -2809,61 +1786,31 @@
     const val = e.target.value;
     if (val.byteLength === 0) return;
     const rpm = val.getUint8(0);
-    if (rpm <= 250) {
-      currentCadence = rpm;
-      lastCadenceTs = Date.now();
-      document.getElementById("val-cad").textContent = currentCadence;
-    }
+    if (rpm <= 250) { currentCadence = rpm; lastCadenceTs = Date.now(); document.getElementById("val-cad").textContent = currentCadence; }
   }
 
   setInterval(() => {
-    if (currentCadence > 0 && Date.now() - lastCadenceTs > 3000) {
-      currentCadence = 0;
-      document.getElementById("val-cad").textContent = "0";
-    }
+    if (currentCadence > 0 && Date.now() - lastCadenceTs > 3000) { currentCadence = 0; document.getElementById("val-cad").textContent = "0"; }
   }, 1000);
 
   function setBlePillState(type, state, label) {
-    const pill = document.getElementById(`pill-${type}`);
-    const dot = document.getElementById(`dot-${type}`);
-    const txt = document.getElementById(`txt-${type}`);
-    pill.className = "ble-pill";
-    dot.className = "dot";
-    if (state === "connected") {
-      pill.classList.add("connected");
-      dot.classList.add("on");
-    } else if (state === "connecting") {
-      pill.classList.add("connecting");
-      dot.classList.add("wait");
-    }
+    const pill = document.getElementById(`pill-${type}`), dot = document.getElementById(`dot-${type}`), txt = document.getElementById(`txt-${type}`);
+    pill.className = "ble-pill"; dot.className = "dot";
+    if (state === "connected") { pill.classList.add("connected"); dot.classList.add("on"); }
+    else if (state === "connecting") { pill.classList.add("connecting"); dot.classList.add("wait"); }
     txt.textContent = label;
   }
 
   function updateSavedSensorText() {
     const hr = JSON.parse(localStorage.getItem(KEY_BLE_HR) || "null");
     const cad = JSON.parse(localStorage.getItem(KEY_BLE_CAD) || "null");
-    document.getElementById("saved-sensor-info").innerHTML =
-      `• 심박계: <b>${hr ? hr.name : "미등록"}</b><br>• 케이던스: <b>${cad ? cad.name : "미등록"}</b>`;
+    document.getElementById("saved-sensor-info").innerHTML = `• 심박계: <b>${hr ? hr.name : "미등록"}</b><br>• 케이던스: <b>${cad ? cad.name : "미등록"}</b>`;
   }
 
-  // =========================================================================
-  // 10. 메뉴 뷰 & 유틸리티 함수
-  // =========================================================================
-  function openMenuView() {
-    syncProfileToForm();
-    updateSavedSensorText();
-    document.getElementById("view-menu").style.display = "flex";
-  }
+  function openMenuView() { syncProfileToForm(); updateSavedSensorText(); document.getElementById("view-menu").style.display = "flex"; }
+  function closeMenuView() { document.getElementById("view-menu").style.display = "none"; }
 
-  function closeMenuView() {
-    document.getElementById("view-menu").style.display = "none";
-  }
-
-  async function requestWakeLock() {
-    try {
-      if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
-    } catch (_) {}
-  }
+  async function requestWakeLock() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {} }
 
   function formatDuration(sec) {
     const h = String(Math.floor(sec / 3600)).padStart(2, "0");
@@ -2873,23 +1820,14 @@
   }
 
   function haversineKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = ((lat2 - lat1) * Math.PI) / 180;
-    const dLon = ((lon2 - lon1) * Math.PI) / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const R = 6371, dLat = ((lat2 - lat1) * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
     return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
   function calculateBearing(lat1, lon1, lat2, lon2) {
-    const r1 = (lat1 * Math.PI) / 180;
-    const r2 = (lat2 * Math.PI) / 180;
-    const dLon = ((lon2 - lon1) * Math.PI) / 180;
-    const y = Math.sin(dLon) * Math.cos(r2);
-    const x = Math.cos(r1) * Math.sin(r2) - Math.sin(r1) * Math.cos(r2) * Math.cos(dLon);
+    const r1 = (lat1 * Math.PI) / 180, r2 = (lat2 * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const y = Math.sin(dLon) * Math.cos(r2), x = Math.cos(r1) * Math.sin(r2) - Math.sin(r1) * Math.cos(r2) * Math.cos(dLon);
     return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
   }
 </script>
