@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -219,7 +218,7 @@ animation: offRoutePulse 0.9s infinite alternate;
 }
 @keyframes offRoutePulse {
 from { transform: translate(-50%, -50%) scale(0.98); border-color: #fca5a5; }
-to   { transform: translate(-50%, -50%) scale(1.02); border-color: #ffffff; }
+to   { transform: translate(-50%, -50%) scale(1.02); border-color: #ffffff; }
 }
 .offroute-title { font-size: clamp(18px, 5vw, 22px); font-weight: 900; letter-spacing: -0.3px; }
 .offroute-desc { font-size: clamp(13.5px, 3.8vw, 16px); font-weight: 800; color: #fee2e2; line-height: 1.4; }
@@ -1016,7 +1015,7 @@ background: #0b1120; color: var(--text-sub); font-size: 13px; gap: 10px; z-index
 </div>
 </div>
 </div>
-  <script>
+<script>
 const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
 const KEY_API = "bikenavi_kakao_key_v4";
 const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -2044,7 +2043,7 @@ saveActiveRouteToStorage();
 await buildRouteWithWaypoints(dest.name, [{ lat: dest.lat, lng: dest.lng }], false, false);
 }
 }
-  function translateOsrmManeuver(step, destName) {
+function translateOsrmManeuver(step, destName) {
 const m = step.maneuver || {};
 const type = m.type || "turn";
 const mod = m.modifier || "";
@@ -2439,8 +2438,8 @@ t2Dist.textContent = "";
 // =========================================================================
 function getGradientColorInfo(gradePct) {
 if (gradePct < -2.0) return { color: "#38bdf8", fill: "rgba(56, 189, 248, 0.45)", label: "내리막" };
-if (gradePct < 3.0)  return { color: "#22c55e", fill: "rgba(34, 197, 94, 0.45)", label: "평지" };
-if (gradePct < 6.0)  return { color: "#eab308", fill: "rgba(234, 179, 8, 0.48)", label: "완만" };
+if (gradePct < 3.0)  return { color: "#22c55e", fill: "rgba(34, 197, 94, 0.45)", label: "평지" };
+if (gradePct < 6.0)  return { color: "#eab308", fill: "rgba(234, 179, 8, 0.48)", label: "완만" };
 if (gradePct < 10.0) return { color: "#f97316", fill: "rgba(249, 115, 22, 0.52)", label: "급경사" };
 return { color: "#ef4444", fill: "rgba(239, 68, 68, 0.55)", label: "초급경사" };
 }
@@ -3370,7 +3369,7 @@ return ${h}:${m}:${s};
 }
 ​function haversineKm(lat1, lon1, lat2, lon2) {
 const R = 6371, dLat = ((lat2 - lat1) * Math.PI) / 180, dLon = ((lon2 - lon1) * Math.PI) / 180;
-const a = Math.sin(dLat / 2)  2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2)  2;
+const a = Math.sin(dLat / 2)  2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2)  2;
 return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 ​function calculateBearing(lat1, lon1, lat2, lon2) {
