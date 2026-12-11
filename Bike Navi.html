@@ -208,9 +208,9 @@
 
     }
 
-    .ble-pill.connected { border-color: #4ade80; background: rgba(20, 83, 45, 0.58); }
+    .ble-pill.connected { border-color: #4ade80; background: rgba(20, 83, 45, 0.72); color: #dcfce7; }
 
-    .ble-pill.connecting { border-color: #facc15; }
+    .ble-pill.connecting { border-color: #facc15; background: rgba(161, 98, 7, 0.58); color: #fef08a; }
 
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
 
@@ -896,6 +896,20 @@
 
     }
 
+    .sensor-bat-pill {
+
+      margin-top: 2px; padding: 1px 6px; border-radius: 8px;
+
+      font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 800;
+
+      background: rgba(20, 83, 45, 0.58); border: 1px solid rgba(74, 222, 128, 0.65);
+
+      color: #86efac; white-space: nowrap; line-height: 1.2;
+
+      display: none;
+
+    }
+
 
 
     /* 아랫줄 4열: 평균속도 / 현재온도 / 현재고도 / 칼로리 */
@@ -968,7 +982,7 @@
 
       border-radius: 12px;
 
-      padding: 5px 8px 6px 8px;
+      padding: 6px 8px 6px 8px;
 
       backdrop-filter: blur(4px);
 
@@ -976,7 +990,7 @@
 
       flex-direction: column;
 
-      gap: 3px;
+      gap: 4px;
 
       pointer-events: auto;
 
@@ -994,15 +1008,17 @@
 
       justify-content: space-between;
 
-      gap: 4px;
+      gap: 6px;
 
-      flex-wrap: nowrap;
+      row-gap: 3px;
+
+      flex-wrap: wrap;
 
     }
 
     .elev-grade-readout {
 
-      font-size: clamp(11px, 3vw, 12.5px);
+      font-size: clamp(15px, 4.2vw, 18.5px);
 
       font-weight: 900;
 
@@ -1014,7 +1030,11 @@
 
       align-items: center;
 
-      gap: 4px;
+      gap: 5px;
+
+      letter-spacing: -0.3px;
+
+      line-height: 1.15;
 
     }
 
@@ -1024,9 +1044,9 @@
 
       align-items: center;
 
-      gap: 5px;
+      gap: 6px;
 
-      font-size: clamp(9px, 2.4vw, 10.5px);
+      font-size: clamp(10.5px, 2.8vw, 12px);
 
       font-weight: 800;
 
@@ -1036,9 +1056,9 @@
 
     }
 
-    .leg-item { display: inline-flex; align-items: center; gap: 2px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 3px; }
 
-    .leg-dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
 
 
@@ -1182,9 +1202,107 @@
 
       padding: 10px 12px; background: #0f172a; border-bottom: 1px solid var(--border-solid);
 
-      display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 7px; flex-shrink: 0;
 
     }
+
+    /* 카카오맵 자전거 길찾기 동일 구조: 출발 · 경유지 추가 · 도착 슬롯 */
+
+    .explorer-stops-box {
+
+      display: flex; flex-direction: column; gap: 5px;
+
+      background: #131c31; border: 1px solid var(--border-solid);
+
+      border-radius: 10px; padding: 7px 8px;
+
+    }
+
+    .explorer-stop-row {
+
+      display: flex; align-items: center; gap: 6px;
+
+      background: #1e293b; border: 1.2px solid transparent;
+
+      border-radius: 8px; padding: 5px 8px; cursor: pointer;
+
+    }
+
+    .explorer-stop-row.origin-row {
+
+      background: rgba(15, 23, 42, 0.72); cursor: default;
+
+    }
+
+    .explorer-stop-row.active-slot {
+
+      border-color: #38bdf8; background: #0f2942;
+
+    }
+
+    .stop-tag {
+
+      font-size: 10.5px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+
+      white-space: nowrap; flex-shrink: 0;
+
+    }
+
+    .stop-tag.origin { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+
+    .stop-tag.via { background: rgba(245, 158, 11, 0.24); color: #fbbf24; }
+
+    .stop-tag.dest { background: rgba(239, 68, 68, 0.24); color: #f87171; }
+
+    .stop-name {
+
+      flex: 1; font-size: 12.5px; font-weight: 800; color: #f8fafc;
+
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+    }
+
+    .stop-name.placeholder { color: #94a3b8; font-weight: 700; }
+
+    .stop-action-btn {
+
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.55);
+
+      color: #7dd3fc; border-radius: 7px; padding: 3px 7px;
+
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+
+    }
+
+    .stop-del-btn {
+
+      background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.55);
+
+      color: #fca5a5; border-radius: 7px; padding: 2px 7px;
+
+      font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+
+    }
+
+    .explorer-waypoints-list {
+
+      display: flex; flex-direction: column; gap: 5px;
+
+      max-height: 92px; overflow-y: auto;
+
+    }
+
+    .place-add-via-btn {
+
+      background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.65);
+
+      color: #fde68a; border-radius: 7px; padding: 4px 7px;
+
+      font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+
+    }
+
+
 
     .search-input-row { display: flex; gap: 6px; }
 
@@ -1814,6 +1932,8 @@
 
         <span id="hr-zone-badge" class="hr-zone-pill">센서 대기</span>
 
+        <span id="val-hr-bat" class="sensor-bat-pill"></span>
+
       </div>
 
 
@@ -1825,6 +1945,8 @@
         <span id="val-cad" class="t-value cadence">--</span>
 
         <span class="t-unit">RPM</span>
+
+        <span id="val-cad-bat" class="sensor-bat-pill"></span>
 
       </div>
 
@@ -1972,9 +2094,37 @@
 
   <div class="explorer-search-box">
 
+    <!-- 카카오맵 자전거 길찾기 구조: 출발 / 경유지 추가 / 도착 -->
+
+    <div id="explorer-stops-box" class="explorer-stops-box">
+
+      <div class="explorer-stop-row origin-row">
+
+        <span class="stop-tag origin">출발</span>
+
+        <span id="explorer-origin-name" class="stop-name">현위치 (GPS)</span>
+
+        <button type="button" class="stop-action-btn" onclick="addExplorerWaypointSlot()">+ 경유지</button>
+
+      </div>
+
+      <div id="explorer-waypoints-list" class="explorer-waypoints-list"></div>
+
+      <div id="explorer-dest-slot" class="explorer-stop-row active-slot" onclick="setExplorerActiveTarget('dest')">
+
+        <span class="stop-tag dest">도착</span>
+
+        <span id="explorer-dest-name" class="stop-name placeholder">도착지를 검색하거나 지도를 터치하세요</span>
+
+      </div>
+
+    </div>
+
+
+
     <div class="search-input-row">
 
-      <input id="explorer-keyword" class="std-input" type="text" placeholder="장소, 주소, 역, 공원, 산, 카페 등 전체 검색..." onkeydown="if(event.key==='Enter') searchInExplorer(false)" />
+      <input id="explorer-keyword" class="std-input" type="text" placeholder="도착지·경유지 장소, 주소, 역, 공원, 카페 검색..." onkeydown="if(event.key==='Enter') searchInExplorer(false)" />
 
       <button class="glass-pill active" style="border-radius:10px; background:#0284c7;" onclick="searchInExplorer(false)">검색</button>
 
@@ -2885,7 +3035,11 @@
 
   let explorerMarker = null, explorerStartMarker = null, selectedExplorerPlace = null;
 
+  let explorerWaypoints = [], explorerWaypointMarkers = [], explorerActiveSlot = { type: "dest", index: -1 };
+
   let explorerCandidateRoutes = [], selectedExplorerRouteIdx = 0, explorerRoutePolylines = [];
+
+  let explorerPreviewReqSeq = 0;
 
   let pendingSavedRouteToRestore = null;
 
@@ -4369,7 +4523,7 @@
 
   // =========================================================================
 
-  // 경로 지정 · 카카오맵 자전거 세부 경로(추천/최단/일반) 좌측 패널 선택
+  // 경로 지정 · 카카오맵 자전거 길찾기(경유지 추가 + 추천/최단/일반 좌측 선택)
 
   // =========================================================================
 
@@ -4431,9 +4585,257 @@
 
 
 
+  function renderExplorerStopsUI() {
+
+    const listEl = document.getElementById("explorer-waypoints-list");
+
+    const destSlot = document.getElementById("explorer-dest-slot");
+
+    const destNameEl = document.getElementById("explorer-dest-name");
+
+    const originNameEl = document.getElementById("explorer-origin-name");
+
+    const inputEl = document.getElementById("explorer-keyword");
+
+
+
+    if (originNameEl) {
+
+      originNameEl.textContent = (currentLat !== null && currentLng !== null) ? "현위치 (GPS 수신)" : "현위치 (GPS)";
+
+    }
+
+
+
+    if (listEl) {
+
+      listEl.innerHTML = "";
+
+      explorerWaypoints.forEach((wp, idx) => {
+
+        const isActive = (explorerActiveSlot.type === "via" && explorerActiveSlot.index === idx);
+
+        const row = document.createElement("div");
+
+        row.className = `explorer-stop-row${isActive ? " active-slot" : ""}`;
+
+        row.onclick = () => setExplorerActiveTarget("via", idx);
+
+        row.innerHTML = `
+
+          <span class="stop-tag via">경유${idx + 1}</span>
+
+          <span class="stop-name${wp ? "" : " placeholder"}">${wp ? wp.name : "경유지를 검색하거나 지도를 터치하세요"}</span>
+
+          <button type="button" class="stop-del-btn" onclick="removeExplorerWaypoint(${idx}, event)">✕</button>
+
+        `;
+
+        listEl.appendChild(row);
+
+      });
+
+    }
+
+
+
+    if (destSlot) {
+
+      if (explorerActiveSlot.type === "dest") destSlot.classList.add("active-slot");
+
+      else destSlot.classList.remove("active-slot");
+
+    }
+
+
+
+    if (destNameEl) {
+
+      if (selectedExplorerPlace) {
+
+        destNameEl.textContent = selectedExplorerPlace.name;
+
+        destNameEl.classList.remove("placeholder");
+
+      } else {
+
+        destNameEl.textContent = "도착지를 검색하거나 지도를 터치하세요";
+
+        destNameEl.classList.add("placeholder");
+
+      }
+
+    }
+
+
+
+    if (inputEl) {
+
+      if (explorerActiveSlot.type === "via" && explorerActiveSlot.index >= 0) {
+
+        inputEl.placeholder = `경유지 ${explorerActiveSlot.index + 1} 장소, 주소, 카페 등 검색...`;
+
+      } else {
+
+        inputEl.placeholder = "도착지·경유지 장소, 주소, 역, 공원, 카페 검색...";
+
+      }
+
+    }
+
+  }
+
+
+
+  function setExplorerActiveTarget(type, index = -1) {
+
+    explorerActiveSlot = { type, index };
+
+    renderExplorerStopsUI();
+
+    const inputEl = document.getElementById("explorer-keyword");
+
+    if (inputEl) inputEl.focus();
+
+  }
+
+
+
+  function addExplorerWaypointSlot() {
+
+    if (explorerWaypoints.length >= 5) {
+
+      alert("경유지는 최대 5개까지 추가할 수 있습니다.");
+
+      return;
+
+    }
+
+    explorerWaypoints.push(null);
+
+    explorerActiveSlot = { type: "via", index: explorerWaypoints.length - 1 };
+
+    renderExplorerStopsUI();
+
+    const inputEl = document.getElementById("explorer-keyword");
+
+    if (inputEl) {
+
+      inputEl.value = "";
+
+      inputEl.focus();
+
+    }
+
+  }
+
+
+
+  function removeExplorerWaypoint(index, ev) {
+
+    if (ev) ev.stopPropagation();
+
+    if (index < 0 || index >= explorerWaypoints.length) return;
+
+    explorerWaypoints.splice(index, 1);
+
+    if (explorerActiveSlot.type === "via") {
+
+      if (explorerActiveSlot.index === index || explorerActiveSlot.index >= explorerWaypoints.length) {
+
+        explorerActiveSlot = { type: "dest", index: -1 };
+
+      } else if (explorerActiveSlot.index > index) {
+
+        explorerActiveSlot.index--;
+
+      }
+
+    }
+
+    renderExplorerStopsUI();
+
+    refreshExplorerRoutePreview();
+
+  }
+
+
+
+  function addPlaceDirectlyAsWaypoint(place, ev) {
+
+    if (ev) ev.stopPropagation();
+
+    const emptyIdx = explorerWaypoints.findIndex((w) => !w);
+
+    if (emptyIdx >= 0) {
+
+      explorerWaypoints[emptyIdx] = place;
+
+    } else {
+
+      if (explorerWaypoints.length >= 5) {
+
+        alert("경유지는 최대 5개까지 추가할 수 있습니다.");
+
+        return;
+
+      }
+
+      explorerWaypoints.push(place);
+
+    }
+
+    if (!selectedExplorerPlace) {
+
+      explorerActiveSlot = { type: "dest", index: -1 };
+
+    }
+
+    renderExplorerStopsUI();
+
+    refreshExplorerRoutePreview();
+
+  }
+
+
+
+  function assignPlaceToActiveSlot(place) {
+
+    if (explorerActiveSlot.type === "via" && explorerActiveSlot.index >= 0 && explorerActiveSlot.index < explorerWaypoints.length) {
+
+      explorerWaypoints[explorerActiveSlot.index] = place;
+
+      const nextEmpty = explorerWaypoints.findIndex((w) => !w);
+
+      if (nextEmpty >= 0) {
+
+        explorerActiveSlot = { type: "via", index: nextEmpty };
+
+      } else {
+
+        explorerActiveSlot = { type: "dest", index: -1 };
+
+      }
+
+      renderExplorerStopsUI();
+
+      refreshExplorerRoutePreview();
+
+    } else {
+
+      selectPlaceInExplorer(place);
+
+    }
+
+  }
+
+
+
   function openExplorerView() {
 
     document.getElementById("view-map-explorer").style.display = "flex";
+
+    renderExplorerStopsUI();
 
     setTimeout(() => {
 
@@ -4449,7 +4851,7 @@
 
           const lat = mouseEvent.latLng.getLat(), lng = mouseEvent.latLng.getLng();
 
-          selectPlaceInExplorer({ name: `지도 지정 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`, lat, lng });
+          assignPlaceToActiveSlot({ name: `지도 지정 위치 (${lat.toFixed(4)}, ${lng.toFixed(4)})`, lat, lng });
 
         });
 
@@ -4615,7 +5017,9 @@
 
     const prevScroll = drawer.scrollTop;
 
-    drawer.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:#38bdf8; padding:2px 2px 4px 2px;">전체 검색결과 총 ${results.length}건</div>`;
+    const slotGuide = explorerActiveSlot.type === "via" ? `경유지 ${explorerActiveSlot.index + 1} 선택` : "도착지 선택";
+
+    drawer.innerHTML = `<div style="font-size:11.5px; font-weight:800; color:#38bdf8; padding:2px 2px 4px 2px;">전체 검색결과 총 ${results.length}건 · ${slotGuide}</div>`;
 
 
 
@@ -4633,7 +5037,7 @@
 
       card.innerHTML = `
 
-        <div style="overflow:hidden;">
+        <div style="overflow:hidden; flex:1;">
 
           <div style="font-size:13.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${idx + 1}. ${item.name}${catBadge}</div>
 
@@ -4641,9 +5045,29 @@
 
         </div>
 
-        <div style="font-size:12.5px; font-weight:800; color:#38bdf8; flex-shrink:0;">${dist}</div>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+
+          <button type="button" class="place-add-via-btn">+ 경유</button>
+
+          <div style="font-size:12.5px; font-weight:800; color:#38bdf8;">${dist}</div>
+
+        </div>
 
       `;
+
+      const viaBtn = card.querySelector(".place-add-via-btn");
+
+      if (viaBtn) {
+
+        viaBtn.onclick = (ev) => {
+
+          if (onManualSelect) onManualSelect();
+
+          addPlaceDirectlyAsWaypoint(item, ev);
+
+        };
+
+      }
 
       card.onclick = () => {
 
@@ -4653,13 +5077,19 @@
 
         card.classList.add("selected");
 
-        selectPlaceInExplorer(item);
+        assignPlaceToActiveSlot(item);
 
       };
 
       drawer.appendChild(card);
 
-      if (idx === 0 && autoSelectFirst && !selectedExplorerPlace) { card.classList.add("selected"); selectPlaceInExplorer(item); }
+      if (idx === 0 && autoSelectFirst && explorerActiveSlot.type === "dest" && !selectedExplorerPlace) {
+
+        card.classList.add("selected");
+
+        selectPlaceInExplorer(item);
+
+      }
 
     });
 
@@ -4675,6 +5105,10 @@
 
     explorerRoutePolylines = [];
 
+    explorerWaypointMarkers.forEach((m) => m.setMap(null));
+
+    explorerWaypointMarkers = [];
+
     if (explorerStartMarker) { explorerStartMarker.setMap(null); explorerStartMarker = null; }
 
   }
@@ -4684,6 +5118,82 @@
   async function selectPlaceInExplorer(place) {
 
     selectedExplorerPlace = place;
+
+    renderExplorerStopsUI();
+
+    await refreshExplorerRoutePreview();
+
+  }
+
+
+
+  async function refreshExplorerRoutePreview() {
+
+    const validVia = explorerWaypoints.filter(Boolean);
+
+    const applyBtn = document.getElementById("btn-apply-explored-route");
+
+    const panel = document.getElementById("explorer-route-panel");
+
+    const statusEl = document.getElementById("explorer-route-status");
+
+    const tabsEl = document.getElementById("explorer-route-tabs");
+
+
+
+    if (explorerMap) {
+
+      explorerWaypointMarkers.forEach((m) => m.setMap(null));
+
+      explorerWaypointMarkers = [];
+
+      validVia.forEach((vp) => {
+
+        explorerWaypointMarkers.push(new kakao.maps.Marker({
+
+          map: explorerMap,
+
+          position: new kakao.maps.LatLng(vp.lat, vp.lng)
+
+        }));
+
+      });
+
+    }
+
+
+
+    if (!selectedExplorerPlace) {
+
+      if (explorerMap && validVia.length > 0) {
+
+        const lastVia = validVia[validVia.length - 1];
+
+        explorerMap.panTo(new kakao.maps.LatLng(lastVia.lat, lastVia.lng));
+
+      }
+
+      explorerCandidateRoutes = [];
+
+      if (panel) panel.style.display = "none";
+
+      if (applyBtn) {
+
+        applyBtn.disabled = true;
+
+        applyBtn.style.opacity = "0.45";
+
+        applyBtn.textContent = "🚴 이 목적지로 안내 시작";
+
+      }
+
+      return;
+
+    }
+
+
+
+    const place = selectedExplorerPlace;
 
     const pos = new kakao.maps.LatLng(place.lat, place.lng);
 
@@ -4697,19 +5207,13 @@
 
 
 
-    const applyBtn = document.getElementById("btn-apply-explored-route");
+    const viaSuffix = validVia.length > 0 ? ` (경유 ${validVia.length}곳)` : "";
 
     applyBtn.disabled = false; applyBtn.style.opacity = "1";
 
-    applyBtn.textContent = `🚴 [${place.name}] 안내 시작`;
+    applyBtn.textContent = `🚴 [${place.name}${viaSuffix}] 안내 시작`;
 
 
-
-    const panel = document.getElementById("explorer-route-panel");
-
-    const statusEl = document.getElementById("explorer-route-status");
-
-    const tabsEl = document.getElementById("explorer-route-tabs");
 
     panel.style.display = "flex";
 
@@ -4749,7 +5253,15 @@
 
 
 
-    const candidates = await fetchKakaoStyleBikeRoutes(place.name, [originPt, { lat: place.lat, lng: place.lng }]);
+    const allPts = [originPt, ...validVia.map((v) => ({ lat: v.lat, lng: v.lng })), { lat: place.lat, lng: place.lng }];
+
+    const reqSeq = ++explorerPreviewReqSeq;
+
+
+
+    const candidates = await fetchKakaoStyleBikeRoutes(`${place.name}${viaSuffix}`, allPts);
+
+    if (reqSeq !== explorerPreviewReqSeq) return;
 
     if (!selectedExplorerPlace || selectedExplorerPlace.lat !== place.lat || selectedExplorerPlace.lng !== place.lng) return;
 
@@ -4759,15 +5271,15 @@
 
     selectedExplorerRouteIdx = 0;
 
-    statusEl.textContent = "모드 클릭 시 경로 표시";
+    statusEl.textContent = validVia.length > 0 ? `경유 ${validVia.length}곳 반영` : "모드 클릭 시 경로 표시";
 
-    renderExplorerRouteSelector(place, originPt);
+    renderExplorerRouteSelector(place, originPt, validVia);
 
   }
 
 
 
-  function renderExplorerRouteSelector(place, originPt) {
+  function renderExplorerRouteSelector(place, originPt, validVia = explorerWaypoints.filter(Boolean)) {
 
     const tabsEl = document.getElementById("explorer-route-tabs");
 
@@ -4778,6 +5290,8 @@
 
 
     const routeColors = ["#0ea5e9", "#22c55e", "#f59e0b"];
+
+    const viaSuffix = validVia.length > 0 ? ` (경유 ${validVia.length})` : "";
 
 
 
@@ -4809,7 +5323,7 @@
 
         selectedExplorerRouteIdx = idx;
 
-        renderExplorerRouteSelector(place, originPt);
+        renderExplorerRouteSelector(place, originPt, validVia);
 
       };
 
@@ -4823,7 +5337,7 @@
 
     if (chosen) {
 
-      applyBtn.textContent = `🚴 [${chosen.tag}] ${place.name} 안내`;
+      applyBtn.textContent = `🚴 [${chosen.tag}] ${place.name}${viaSuffix} 안내`;
 
     }
 
@@ -4846,6 +5360,24 @@
 
 
       const bounds = new kakao.maps.LatLngBounds();
+
+      bounds.extend(new kakao.maps.LatLng(originPt.lat, originPt.lng));
+
+      bounds.extend(new kakao.maps.LatLng(place.lat, place.lng));
+
+
+
+      validVia.forEach((vp) => {
+
+        const vpLatLng = new kakao.maps.LatLng(vp.lat, vp.lng);
+
+        explorerWaypointMarkers.push(new kakao.maps.Marker({ map: explorerMap, position: vpLatLng }));
+
+        bounds.extend(vpLatLng);
+
+      });
+
+
 
       explorerCandidateRoutes.forEach((cand, idx) => {
 
@@ -4913,6 +5445,12 @@
 
     const dest = selectedExplorerPlace;
 
+    const validVia = explorerWaypoints.filter(Boolean);
+
+    const allWaypoints = [...validVia.map((v) => ({ lat: v.lat, lng: v.lng })), { lat: dest.lat, lng: dest.lng }];
+
+    const routeTitle = validVia.length > 0 ? `${dest.name} (경유 ${validVia.length}곳)` : dest.name;
+
     const chosen = explorerCandidateRoutes[selectedExplorerRouteIdx];
 
     closeExplorerView();
@@ -4925,9 +5463,9 @@
 
       dismissOffRouteAlert();
 
-      activeDestination = { name: dest.name, lat: dest.lat, lng: dest.lng };
+      activeDestination = { name: routeTitle, lat: dest.lat, lng: dest.lng };
 
-      activeWaypoints = [{ lat: dest.lat, lng: dest.lng }];
+      activeWaypoints = allWaypoints;
 
       candidateRoutes = explorerCandidateRoutes.slice();
 
@@ -4947,7 +5485,7 @@
 
 
 
-      renderRoutePolyline(dest.name, chosen.path, dest.lat, dest.lng);
+      renderRoutePolyline(routeTitle, chosen.path, dest.lat, dest.lng);
 
       fetchAndRenderRouteElevation(chosen.path);
 
@@ -4957,7 +5495,7 @@
 
     } else {
 
-      await buildRouteWithWaypoints(dest.name, [{ lat: dest.lat, lng: dest.lng }], false, false);
+      await buildRouteWithWaypoints(routeTitle, allWaypoints, false, false);
 
     }
 
@@ -6846,15 +7384,21 @@
 
 
 
-    // 지도 검색창 미리보기 경로도 함께 초기화
+    // 지도 검색창 미리보기 경로 및 경유지 슬롯도 함께 초기화
 
     selectedExplorerPlace = null;
+
+    explorerWaypoints = [];
+
+    explorerActiveSlot = { type: "dest", index: -1 };
 
     explorerCandidateRoutes = [];
 
     selectedExplorerRouteIdx = 0;
 
     if (typeof clearExplorerPreviewRoutes === "function") clearExplorerPreviewRoutes();
+
+    if (typeof renderExplorerStopsUI === "function") renderExplorerStopsUI();
 
     if (explorerMarker) { explorerMarker.setMap(null); explorerMarker = null; }
 
@@ -8088,9 +8632,21 @@
 
 
 
-    if (hrDevice && hrDevice.gatt && !hrDevice.gatt.connected) hrConnected = false;
+    if (hrDevice && hrDevice.gatt && !hrDevice.gatt.connected) {
 
-    if (cadDevice && cadDevice.gatt && !cadDevice.gatt.connected) cadConnected = false;
+      hrConnected = false;
+
+      updateSensorBatteryUI("hr", null);
+
+    }
+
+    if (cadDevice && cadDevice.gatt && !cadDevice.gatt.connected) {
+
+      cadConnected = false;
+
+      updateSensorBatteryUI("cad", null);
+
+    }
 
 
 
@@ -8270,13 +8826,39 @@
 
 
 
+  // 헬스데이터 카드 내부에 심박계/케이던스 배터리 정보 표시
+
+  function updateSensorBatteryUI(type, pct) {
+
+    const el = document.getElementById(`val-${type}-bat`);
+
+    if (!el) return;
+
+    if (pct === null || pct === undefined || isNaN(pct)) {
+
+      el.textContent = "";
+
+      el.style.display = "none";
+
+      return;
+
+    }
+
+    el.textContent = `🔋 ${pct}%`;
+
+    el.style.display = "inline-block";
+
+  }
+
+
+
   async function connectHrDevice(device) {
 
     if (!device || isHrConnecting || hrConnected) return hrConnected;
 
     isHrConnecting = true;
 
-    setBlePillState("hr", "connecting", "티커핏 연결중");
+    setBlePillState("hr", "connecting", "티커핏");
 
     try {
 
@@ -8284,7 +8866,9 @@
 
         hrConnected = false; isHrConnecting = false;
 
-        setBlePillState("hr", "connecting", "티커핏 재연결");
+        updateSensorBatteryUI("hr", null);
+
+        setBlePillState("hr", "connecting", "티커핏");
 
         setTimeout(() => { if (hrDevice === device && !hrConnected) connectHrDevice(device); }, 2200);
 
@@ -8308,7 +8892,7 @@
 
       };
 
-      let label = "티커핏 ON";
+      let batPct = null;
 
       try {
 
@@ -8318,13 +8902,15 @@
 
         const batVal = await batCh.readValue();
 
-        label = `티커핏 ${batVal.getUint8(0)}%`;
+        batPct = batVal.getUint8(0);
 
       } catch (_) {}
 
       hrConnected = true;
 
-      setBlePillState("hr", "connected", label);
+      setBlePillState("hr", "connected", "티커핏");
+
+      updateSensorBatteryUI("hr", batPct);
 
       return true;
 
@@ -8333,6 +8919,8 @@
       hrConnected = false;
 
       setBlePillState("hr", "off", "티커핏");
+
+      updateSensorBatteryUI("hr", null);
 
       return false;
 
@@ -8422,7 +9010,7 @@
 
     clearCadPollTimer();
 
-    setBlePillState("cad", "connecting", "M2Me 연결중");
+    setBlePillState("cad", "connecting", "M2Me");
 
     try {
 
@@ -8432,7 +9020,9 @@
 
         clearCadPollTimer();
 
-        setBlePillState("cad", "connecting", "M2Me 재연결");
+        updateSensorBatteryUI("cad", null);
+
+        setBlePillState("cad", "connecting", "M2Me");
 
         setTimeout(() => { if (cadDevice === device && !cadConnected) connectCadDevice(device); }, 2500);
 
@@ -8708,7 +9298,7 @@
 
 
 
-      let label = "M2Me ON";
+      let batPct = null;
 
       try {
 
@@ -8718,7 +9308,7 @@
 
         const batVal = await batCh.readValue();
 
-        label = `M2Me ${batVal.getUint8(0)}%`;
+        batPct = batVal.getUint8(0);
 
       } catch (_) {}
 
@@ -8726,7 +9316,9 @@
 
       cadConnected = true;
 
-      setBlePillState("cad", "connected", label);
+      setBlePillState("cad", "connected", "M2Me");
+
+      updateSensorBatteryUI("cad", batPct);
 
       return true;
 
@@ -8737,6 +9329,8 @@
       clearCadPollTimer();
 
       setBlePillState("cad", "off", "M2Me");
+
+      updateSensorBatteryUI("cad", null);
 
       return false;
 
