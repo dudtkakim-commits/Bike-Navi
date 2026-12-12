@@ -3189,6 +3189,14 @@
 
 
 
+  // 자율주행모드 (경로 미지정 주행 시 5km 단위 구간 경사도·진행바 표시)
+
+  const FREE_RIDE_SEGMENT_KM = 5;
+
+  let freeRideElevHistory = []; // [{ distKm, elevM, gradePct, colorInfo }]
+
+
+
   let isMainPickMode = false, mainPickedPoints = [], mainPickMarkers = [];
 
 
@@ -3217,9 +3225,9 @@
 
 
 
-  // 경로 이탈 감지 상태 (10m 이상 이탈 시 감지)
+  // 경로 이탈 감지 상태 (주행 시작 후 20m 이상 이탈 시 감지)
 
-  const OFF_ROUTE_THRESHOLD_M = 10;
+  const OFF_ROUTE_THRESHOLD_M = 20;
 
   let offRouteStrikeCount = 0;
 
@@ -3917,7 +3925,7 @@
 
     if (activeDestination) updateNavHud();
 
-    else updateElevationCursorProgress(0);
+    else updateElevationCursorProgress(isWorkoutActive ? totalDistanceKm : 0);
 
   }
 
@@ -7344,7 +7352,7 @@
 
   // =========================================================================
 
-  // 맨밑 경사도 포함 전체 거리 내비게이션 바 (맨좌측 0% 시작 + 이동 시 아이콘 연동)
+  // 맨밑 경사도 포함 전체 거리 내비게이션 바 (경로안내 + 자율주행 5km 구간 반복)
 
   // =========================================================================
 
@@ -7379,6 +7387,208 @@
     el.style.color = info.color;
 
     el.textContent = `${sign}${gradePct.toFixed(1)}% (${info.label})`;
+
+  }
+
+
+
+  // 자율주행모드 실시간 고도·경사도 포인트 기록 (5km 단위 구간 그래프용)
+
+  function recordFreeRideElevPoint(force = false) {
+
+    const elevVal = currentAlt || 0;
+
+    const gradeVal = currentLiveGradePct || 0;
+
+    const colorInfo = getGradientColorInfo(gradeVal);
+
+    if (!force && freeRideElevHistory.length > 0) {
+
+      const last = freeRideElevHistory[freeRideElevHistory.length - 1];
+
+      if (totalDistanceKm - last.distKm < 0.015) return;
+
+    }
+
+    freeRideElevHistory.push({
+
+      distKm: totalDistanceKm,
+
+      elevM: elevVal,
+
+      gradePct: gradeVal,
+
+      colorInfo
+
+    });
+
+  }
+
+
+
+  // 자율주행모드 5km 구간 경사도 SVG 그래프 렌더링 (진행 구간 경사색 + 남은 5km 구간 표시)
+
+  function drawFreeRideElevationSvgChart(segStartKm, inSegKm) {
+
+    const svg = document.getElementById("elev-svg");
+
+    if (!svg) return;
+
+
+
+    const W = 300, H = 40;
+
+    const segLen = FREE_RIDE_SEGMENT_KM;
+
+    const segEndKm = segStartKm + segLen;
+
+    const curRatio = Math.max(0, Math.min(1, inSegKm / segLen));
+
+    const curX = curRatio * W;
+
+
+
+    // 1km 단위 보조선 (5km 구간 내 1, 2, 3, 4km)
+
+    let html = "";
+
+    for (let k = 1; k < segLen; k++) {
+
+      const gx = ((k / segLen) * W).toFixed(1);
+
+      html += `<line x1="${gx}" y1="2" x2="${gx}" y2="${H}" stroke="rgba(148,163,184,0.22)" stroke-width="1" />`;
+
+    }
+
+
+
+    // 현재 5km 구간에 속한 포인트 추출
+
+    const segPts = [];
+
+    let prevBeforeSeg = null;
+
+    for (let i = 0; i < freeRideElevHistory.length; i++) {
+
+      const pt = freeRideElevHistory[i];
+
+      if (pt.distKm < segStartKm) {
+
+        prevBeforeSeg = pt;
+
+      } else if (pt.distKm <= segEndKm) {
+
+        segPts.push(pt);
+
+      }
+
+    }
+
+
+
+    if (segPts.length === 0) {
+
+      const baseElev = prevBeforeSeg ? prevBeforeSeg.elevM : (currentAlt || 0);
+
+      const baseGrade = prevBeforeSeg ? prevBeforeSeg.gradePct : (currentLiveGradePct || 0);
+
+      segPts.push({ distKm: segStartKm, elevM: baseElev, gradePct: baseGrade, colorInfo: getGradientColorInfo(baseGrade) });
+
+    } else if (segPts[0].distKm > segStartKm) {
+
+      const startElev = prevBeforeSeg ? prevBeforeSeg.elevM : segPts[0].elevM;
+
+      const startGrade = prevBeforeSeg ? prevBeforeSeg.gradePct : segPts[0].gradePct;
+
+      segPts.unshift({ distKm: segStartKm, elevM: startElev, gradePct: startGrade, colorInfo: getGradientColorInfo(startGrade) });
+
+    }
+
+
+
+    const curDistKm = segStartKm + inSegKm;
+
+    const lastSegPt = segPts[segPts.length - 1];
+
+    if (curDistKm > lastSegPt.distKm + 0.001) {
+
+      segPts.push({
+
+        distKm: curDistKm,
+
+        elevM: currentAlt || lastSegPt.elevM,
+
+        gradePct: currentLiveGradePct || 0,
+
+        colorInfo: getGradientColorInfo(currentLiveGradePct || 0)
+
+      });
+
+    }
+
+
+
+    const elevs = segPts.map((p) => p.elevM);
+
+    const minE = Math.min(...elevs);
+
+    const maxE = Math.max(...elevs);
+
+    const spanE = Math.max(12, maxE - minE);
+
+    const getX = (dKm) => Math.max(0, Math.min(W, ((dKm - segStartKm) / segLen) * W));
+
+    const getY = (eM) => (maxE === minE) ? 24 : (H - 4 - ((eM - minE) / spanE) * (H - 10));
+
+
+
+    // 지나온 구간 경사도 컬러 채우기
+
+    for (let i = 0; i < segPts.length - 1; i++) {
+
+      const p1 = segPts[i];
+
+      const p2 = segPts[i + 1];
+
+      const x1 = getX(p1.distKm).toFixed(1);
+
+      const y1 = getY(p1.elevM).toFixed(1);
+
+      const x2 = getX(p2.distKm).toFixed(1);
+
+      const y2 = getY(p2.elevM).toFixed(1);
+
+      const c = p2.colorInfo || getGradientColorInfo(p2.gradePct || 0);
+
+      html += `<polygon points="${x1},${H} ${x1},${y1} ${x2},${y2} ${x2},${H}" fill="${c.fill}" />`;
+
+      html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.color}" stroke-width="2.2" />`;
+
+    }
+
+
+
+    // 남은 5km 구간 배경 표시
+
+    if (curX < W) {
+
+      const remX = curX.toFixed(1);
+
+      const remW = Math.max(0, W - curX).toFixed(1);
+
+      const remY = (segPts.length > 0 ? getY(segPts[segPts.length - 1].elevM) : 24).toFixed(1);
+
+      const remH = Math.max(0, H - parseFloat(remY)).toFixed(1);
+
+      html += `<rect x="${remX}" y="${remY}" width="${remW}" height="${remH}" fill="rgba(148,163,184,0.18)" />`;
+
+      html += `<line x1="${remX}" y1="${remY}" x2="${W}" y2="${remY}" stroke="rgba(148,163,184,0.58)" stroke-width="1.6" stroke-dasharray="4,3" />`;
+
+    }
+
+
+
+    svg.innerHTML = html;
 
   }
 
@@ -7660,15 +7870,67 @@
 
     const startLabel = document.getElementById("elev-axis-start");
 
+    const endLabel = document.getElementById("elev-axis-end");
+
 
 
     if (!activeDestination || routeTotalDistKm <= 0) {
+
+      // 경로 미지정 + 주행 시작 -> 자율주행모드 (5km 단위 구간 반복, 남은 구간 5.0km 표시, 실시간 경사도 & 커서 이동)
+
+      if (!activeDestination && isWorkoutActive) {
+
+        const distVal = Math.max(0, typeof traveledKm === "number" ? traveledKm : totalDistanceKm);
+
+        const segIdx = Math.floor(distVal / FREE_RIDE_SEGMENT_KM);
+
+        const segStartKm = segIdx * FREE_RIDE_SEGMENT_KM;
+
+        const segEndKm = segStartKm + FREE_RIDE_SEGMENT_KM;
+
+        const inSegKm = Math.max(0, distVal - segStartKm);
+
+        const remSegKm = Math.max(0, FREE_RIDE_SEGMENT_KM - inSegKm);
+
+        const pct = Math.max(0, Math.min(100, (inSegKm / FREE_RIDE_SEGMENT_KM) * 100));
+
+
+
+        if (cursor) cursor.style.left = `${pct.toFixed(1)}%`;
+
+        if (startLabel) {
+
+          startLabel.textContent = segIdx === 0
+
+            ? `자율주행 ${distVal.toFixed(1)}km`
+
+            : `${segStartKm}km 구분 · ${distVal.toFixed(1)}km`;
+
+        }
+
+        if (midLabel) midLabel.textContent = `남은 구간 ${remSegKm.toFixed(1)}km (${Math.round(pct)}%)`;
+
+        if (endLabel) endLabel.textContent = `구간 ${segEndKm.toFixed(1)}km`;
+
+
+
+        drawFreeRideElevationSvgChart(segStartKm, inSegKm);
+
+        updateCurrentGradeBadge(currentLiveGradePct);
+
+        return;
+
+      }
+
+
 
       if (cursor) cursor.style.left = "0%";
 
       if (startLabel) startLabel.textContent = `출발 ${totalDistanceKm.toFixed(1)}km`;
 
       if (midLabel) midLabel.textContent = "경로 미설정";
+
+      if (endLabel) endLabel.textContent = "전체 -- km";
 
       return;
 
@@ -7990,7 +8252,7 @@
 
 
 
-  // 경로 이탈 거리 계산 (10m 이상 이탈 감지 및 5초 후 자동 재설정)
+  // 경로 이탈 거리 계산 (주행 시작 후 20m 이상 이탈 감지 및 5초 후 자동 재설정)
 
   function getMinDistanceToRouteMeters(lat, lng, coords) {
 
@@ -8028,7 +8290,17 @@
 
   function checkOffRouteStatus(lat, lng) {
 
-    if (!activeDestination || routePathCoords.length < 2 || isReroutingNow) return;
+    // 주행 시작 버튼을 누른 상태(일시정지 제외)에서만 경로 이탈 감지 작동
+
+    if (!isWorkoutActive || isManualPaused || !activeDestination || routePathCoords.length < 2 || isReroutingNow) {
+
+      if (isOffRouteAlertActive) dismissOffRouteAlert();
+
+      offRouteStrikeCount = 0;
+
+      return;
+
+    }
 
     if (Date.now() - lastRerouteCompletedTs < 8000) return;
 
@@ -8053,6 +8325,8 @@
 
 
   function triggerOffRouteWarningAndReroute() {
+
+    if (!isWorkoutActive || isManualPaused) return;
 
     isOffRouteAlertActive = true;
 
@@ -8090,7 +8364,7 @@
 
         popup.style.display = "none";
 
-        if (activeDestination && activeWaypoints.length > 0) {
+        if (isWorkoutActive && !isManualPaused && activeDestination && activeWaypoints.length > 0) {
 
           buildRouteWithWaypoints(activeDestination.name, activeWaypoints, true, false);
 
@@ -8286,7 +8560,7 @@
 
     updateUpcomingTurnsUI();
 
-    updateElevationCursorProgress(0);
+    updateElevationCursorProgress(isWorkoutActive ? totalDistanceKm : 0);
 
     updateRiderMarkerScreenPos();
 
@@ -8588,7 +8862,7 @@
 
       updateNavHud();
 
-      checkOffRouteStatus(latitude, longitude);
+      if (isWorkoutActive && !isManualPaused) checkOffRouteStatus(latitude, longitude);
 
     }
 
@@ -8624,6 +8898,14 @@
 
           lastTrackLat = latitude; lastTrackLng = longitude;
 
+          if (!activeDestination) {
+
+            recordFreeRideElevPoint(false);
+
+            updateElevationCursorProgress(totalDistanceKm);
+
+          }
+
         }
 
       } else {
@@ -8631,6 +8913,14 @@
         lastTrackLat = latitude; lastTrackLng = longitude;
 
         trackPoints.push({ lat: latitude, lng: longitude, speed: Number(currentSpeedKmh.toFixed(1)), hr: currentHr, cad: currentCadence, alt: currentAlt, t: new Date().toISOString() });
+
+        if (!activeDestination) {
+
+          recordFreeRideElevPoint(true);
+
+          updateElevationCursorProgress(totalDistanceKm);
+
+        }
 
       }
 
@@ -8690,6 +8980,10 @@
 
       lastWorkoutTickTs = Date.now();
 
+      offRouteStrikeCount = 0;
+
+      dismissOffRouteAlert();
+
       requestWakeLock();
 
       startBackgroundKeepAlive();
@@ -8714,9 +9008,29 @@
 
 
 
-      // 경로 선택 후 주행 시작 시 내비게이션 바 처음 위치를 맨 좌측 끝(0%)부터 시작
+      if (!activeDestination) {
 
-      updateElevationCursorProgress(0);
+        // 경로 미지정 시 자율주행모드 시작 (5km 구간 반복, 실시간 경사도 & 커서 연동)
+
+        if (freeRideElevHistory.length === 0) {
+
+          recordFreeRideElevPoint(true);
+
+        }
+
+        prevGradeAlt = currentAlt;
+
+        prevGradeDistKm = totalDistanceKm;
+
+        updateElevationCursorProgress(totalDistanceKm);
+
+      } else {
+
+        // 경로 선택 후 주행 시작 시 내비게이션 바 처음 위치를 맨 좌측 끝(0%)부터 시작
+
+        updateElevationCursorProgress(0);
+
+      }
 
 
 
@@ -8746,6 +9060,8 @@
 
       isManualPaused = true;
 
+      dismissOffRouteAlert();
+
       document.getElementById("autopause-banner").style.display = "none";
 
       btn.className = "action-btn btn-go"; btn.textContent = "▶ 계속 주행";
@@ -8754,11 +9070,15 @@
 
       isManualPaused = false; isAutoPaused = false; lowSpeedSeconds = 0;
 
+      offRouteStrikeCount = 0;
+
       lastTrackLat = currentLat; lastTrackLng = currentLng;
 
       lastWorkoutTickTs = Date.now();
 
       startBackgroundKeepAlive();
+
+      if (!activeDestination) updateElevationCursorProgress(totalDistanceKm);
 
       btn.className = "action-btn btn-pause"; btn.textContent = "⏸ 일시정지";
 
@@ -9001,6 +9321,8 @@
     maxAlt = -Infinity; minAlt = Infinity; lastTrackLat = null; lastTrackLng = null; trackPoints = [];
 
     prevGradeAlt = null; prevGradeDistKm = null;
+
+    freeRideElevHistory = [];
 
     if (trackPolyline) trackPolyline.setPath([]);
 
