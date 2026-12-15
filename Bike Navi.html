@@ -1789,26 +1789,31 @@
   }
   setInterval(updateClockDisplays, 1000);
 
-  // 카카오맵 자전거 경로 안내 스타일 고대비 벡터(SVG) 방향 화살표 생성기
+  // 좌회전/왼쪽방향 · 우회전/우측방향 구분이 명확한 벡터(SVG) 방향 화살표 생성기
   function getKakaoTurnSvg(icon, size = 28) {
     const s = Number(size) || 28;
     const base = `width="${s}" height="${s}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"`;
     const strokeAttrs = `stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"`;
+    const guideStem = `stroke="#ffffff" stroke-opacity="0.32" stroke-width="2.6" stroke-linecap="round"`;
 
     if (icon === "🏁") {
       return `<svg ${base}><path d="M8 28V6" ${strokeAttrs}/><path d="M8 7H24L21 12.5L24 18H8" fill="#fef08a" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
     }
     if (icon === "⬅️") {
-      return `<svg ${base}><path d="M21 27V15C21 12.8 19.2 11 17 11H8" ${strokeAttrs}/><path d="M13 6L7 11L13 16" ${strokeAttrs}/></svg>`;
+      // 90도 직각 좌회전
+      return `<svg ${base}><path d="M21 12V6" ${guideStem}/><path d="M21 27V15C21 12.8 19.2 11 17 11H7" ${strokeAttrs}/><path d="M12.5 6L6.5 11L12.5 16" ${strokeAttrs}/></svg>`;
     }
     if (icon === "➡️") {
-      return `<svg ${base}><path d="M11 27V15C11 12.8 12.8 11 15 11H24" ${strokeAttrs}/><path d="M19 6L25 11L19 16" ${strokeAttrs}/></svg>`;
+      // 90도 직각 우회전
+      return `<svg ${base}><path d="M11 12V6" ${guideStem}/><path d="M11 27V15C11 12.8 12.8 11 15 11H25" ${strokeAttrs}/><path d="M19.5 6L25.5 11L19.5 16" ${strokeAttrs}/></svg>`;
     }
     if (icon === "↖️") {
-      return `<svg ${base}><path d="M20 27V17L9 7" ${strokeAttrs}/><path d="M16 7H9V14" ${strokeAttrs}/></svg>`;
+      // 45도 전방 왼쪽방향 (완만한 좌측 분기)
+      return `<svg ${base}><path d="M19 16V6" ${guideStem}/><path d="M19 27V17.5L9 7.5" ${strokeAttrs}/><path d="M16.5 7.5H9V15" ${strokeAttrs}/></svg>`;
     }
     if (icon === "↗️") {
-      return `<svg ${base}><path d="M12 27V17L23 7" ${strokeAttrs}/><path d="M16 7H23V14" ${strokeAttrs}/></svg>`;
+      // 45도 전방 우측방향 (완만한 우측 분기)
+      return `<svg ${base}><path d="M13 16V6" ${guideStem}/><path d="M13 27V17.5L23 7.5" ${strokeAttrs}/><path d="M15.5 7.5H23V15" ${strokeAttrs}/></svg>`;
     }
     if (icon === "↙️") {
       return `<svg ${base}><path d="M22 27V14L8 21" ${strokeAttrs}/><path d="M10 14L7 21.5L15 22.5" ${strokeAttrs}/></svg>`;
@@ -1977,7 +1982,7 @@
   let lastRiderAnchorPx = -1;
   let mapTileRelayoutTimer = null;
 
-  // 3. 메인지도 경로 이동 시 GPU 텍스처 초과(4096px) 및 회전 타일 깨짐 방지용 안전 뷰포트 크기 보정
+  // 메인지도 경로 이동 시 GPU 텍스처 초과(4096px) 및 회전 타일 깨짐 방지용 안전 뷰포트 크기 보정
   function applySafeRotatorGeometry() {
     const rotator = document.getElementById("map-rotator");
     if (!rotator) return;
@@ -3705,6 +3710,25 @@
       await buildRouteWithWaypoints(routeTitle, allWaypoints, wasMidRideChange, false);
     }
   }
+  // 실제 진행 각도 변화량 기준 좌회전/왼쪽방향 · 우회전/우측방향 명확 판별
+  function classifyTurnFromSignedAngle(turnAngle) {
+    if (turnAngle <= -135 || turnAngle >= 135) return { icon: "↩️", label: "유턴" };
+    if (turnAngle <= -62) return { icon: "⬅️", label: "좌회전" };
+    if (turnAngle < -28) return { icon: "↖️", label: "왼쪽방향" };
+    if (turnAngle >= 62) return { icon: "➡️", label: "우회전" };
+    if (turnAngle > 28) return { icon: "↗️", label: "우측방향" };
+    return { icon: "⬆️", label: "직진" };
+  }
+
+  function refineTurnByBearingDelta(defaultTurn, bearingBefore, bearingAfter) {
+    if (typeof bearingBefore !== "number" || typeof bearingAfter !== "number" || isNaN(bearingBefore) || isNaN(bearingAfter)) {
+      return defaultTurn;
+    }
+    const delta = ((bearingAfter - bearingBefore + 540) % 360) - 180;
+    if (Math.abs(delta) < 25) return defaultTurn;
+    return classifyTurnFromSignedAngle(delta);
+  }
+
   function translateOsrmManeuver(step, destName) {
     const m = step.maneuver || {};
     const type = m.type || "turn";
@@ -3720,49 +3744,97 @@
       return { icon: "🚶", label: roadName ? `횡단보도 · ${roadName}` : "횡단보도 이동" };
     }
     if (mod === "uturn") return { icon: "↩️", label: roadName ? `유턴 · ${roadName}` : "유턴" };
-    if (mod === "sharp left") return { icon: "↙️", label: roadName ? `급좌회전 · ${roadName}` : "급좌회전" };
-    if (mod === "left") return { icon: "⬅️", label: roadName ? `좌회전 · ${roadName}` : "좌회전" };
-    if (mod === "slight left") return { icon: "↖️", label: roadName ? `좌측 · ${roadName}` : "좌측 방향" };
-    if (mod === "sharp right") return { icon: "↘️", label: roadName ? `급우회전 · ${roadName}` : "급우회전" };
-    if (mod === "right") return { icon: "➡️", label: roadName ? `우회전 · ${roadName}` : "우회전" };
-    if (mod === "slight right") return { icon: "↗️", label: roadName ? `우측 · ${roadName}` : "우측 방향" };
+
+    let baseTurn = null;
+    if (mod === "sharp left" || mod === "left") baseTurn = { icon: "⬅️", label: "좌회전" };
+    else if (mod === "slight left") baseTurn = { icon: "↖️", label: "왼쪽방향" };
+    else if (mod === "sharp right" || mod === "right") baseTurn = { icon: "➡️", label: "우회전" };
+    else if (mod === "slight right") baseTurn = { icon: "↗️", label: "우측방향" };
+
+    if (baseTurn) {
+      const refined = refineTurnByBearingDelta(baseTurn, m.bearing_before, m.bearing_after);
+      return {
+        icon: refined.icon,
+        label: roadName ? `${refined.label} · ${roadName}` : refined.label
+      };
+    }
     return { icon: "⬆️", label: roadName ? `직진 · ${roadName}` : "직진" };
   }
 
-  // 폴리라인 좌표에서 급격한 방향 전환 교차로를 자동 추출 (GPX 또는 BRouter/오프라인용)
+  // 충분한 전·후방 구간(최소 12m) 방위각 차이로 교차로 실제 회전 각도 계산 (미세 노드 오판 방지)
+  function computeTurnAngleAtVertex(pts, idx, minSpanM = 12) {
+    if (!pts || idx <= 0 || idx >= pts.length - 1) return 0;
+    const curLat = pts[idx].getLat(), curLng = pts[idx].getLng();
+
+    let backIdx = idx - 1;
+    let backDistM = haversineKm(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng) * 1000;
+    while (backIdx > 0 && backDistM < minSpanM) {
+      backIdx--;
+      backDistM = haversineKm(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng) * 1000;
+    }
+
+    let fwdIdx = idx + 1;
+    let fwdDistM = haversineKm(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng()) * 1000;
+    while (fwdIdx < pts.length - 1 && fwdDistM < minSpanM) {
+      fwdIdx++;
+      fwdDistM = haversineKm(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng()) * 1000;
+    }
+
+    if (backDistM < 2 || fwdDistM < 2) return 0;
+    const b1 = calculateBearing(pts[backIdx].getLat(), pts[backIdx].getLng(), curLat, curLng);
+    const b2 = calculateBearing(curLat, curLng, pts[fwdIdx].getLat(), pts[fwdIdx].getLng());
+    return ((b2 - b1 + 540) % 360) - 180;
+  }
+
+  // 원본 중심선 좌표에서 실제 회전 방향(좌회전/왼쪽방향 · 우회전/우측방향) 정밀 추출
   function extractTurnsFromGeometry(pathCoords, destName) {
     const steps = [];
     if (!pathCoords || pathCoords.length < 2) return steps;
 
+    // 3m 미만 미세 중복 점 정리 후 실제 도로 형상 기준 회전 판별
+    const cleanPts = [pathCoords[0]];
+    for (let k = 1; k < pathCoords.length - 1; k++) {
+      const prev = cleanPts[cleanPts.length - 1];
+      const cur = pathCoords[k];
+      if (haversineKm(prev.getLat(), prev.getLng(), cur.getLat(), cur.getLng()) * 1000 >= 3.0) {
+        cleanPts.push(cur);
+      }
+    }
+    cleanPts.push(pathCoords[pathCoords.length - 1]);
+
     let accDistM = 0;
-    for (let i = 1; i < pathCoords.length - 1; i++) {
-      const p0 = pathCoords[i - 1], p1 = pathCoords[i], p2 = pathCoords[i + 1];
+    for (let i = 1; i < cleanPts.length - 1; i++) {
+      const p0 = cleanPts[i - 1], p1 = cleanPts[i];
       accDistM += haversineKm(p0.getLat(), p0.getLng(), p1.getLat(), p1.getLng()) * 1000;
-      const b1 = calculateBearing(p0.getLat(), p0.getLng(), p1.getLat(), p1.getLng());
-      const b2 = calculateBearing(p1.getLat(), p1.getLng(), p2.getLat(), p2.getLng());
-      const turnAngle = ((b2 - b1 + 540) % 360) - 180;
+      const turnAngle = computeTurnAngleAtVertex(cleanPts, i, 12);
 
-      if (Math.abs(turnAngle) >= 35) {
-        let icon = "⬆️", label = "직진";
-        if (turnAngle <= -135 || turnAngle >= 135) { icon = "↩️"; label = "유턴 구간"; }
-        else if (turnAngle < -75) { icon = "⬅️"; label = "좌회전"; }
-        else if (turnAngle < -35) { icon = "↖️"; label = "좌측 방향"; }
-        else if (turnAngle > 75) { icon = "➡️"; label = "우회전"; }
-        else if (turnAngle > 35) { icon = "↗️"; label = "우측 방향"; }
-
+      if (Math.abs(turnAngle) > 28) {
+        const turnInfo = classifyTurnFromSignedAngle(turnAngle);
         if (steps.length > 0) {
-          const prev = steps[steps.length - 1];
-          if (haversineKm(prev.lat, prev.lng, p1.getLat(), p1.getLng()) * 1000 < 40) continue;
+          const prevStep = steps[steps.length - 1];
+          if (haversineKm(prevStep.lat, prevStep.lng, p1.getLat(), p1.getLng()) * 1000 < 28) continue;
         }
-        steps.push({ lat: p1.getLat(), lng: p1.getLng(), icon, label, stepDistM: Math.round(accDistM), pathIdx: i });
+        steps.push({
+          lat: p1.getLat(),
+          lng: p1.getLng(),
+          icon: turnInfo.icon,
+          label: turnInfo.label,
+          stepDistM: Math.round(accDistM)
+        });
         accDistM = 0;
       }
     }
 
-    const prevLast = pathCoords[pathCoords.length - 2];
-    const last = pathCoords[pathCoords.length - 1];
+    const prevLast = cleanPts[cleanPts.length - 2];
+    const last = cleanPts[cleanPts.length - 1];
     accDistM += haversineKm(prevLast.getLat(), prevLast.getLng(), last.getLat(), last.getLng()) * 1000;
-    steps.push({ lat: last.getLat(), lng: last.getLng(), icon: "🏁", label: destName || "목적지 도착", stepDistM: Math.round(accDistM), pathIdx: pathCoords.length - 1 });
+    steps.push({
+      lat: last.getLat(),
+      lng: last.getLng(),
+      icon: "🏁",
+      label: destName || "목적지 도착",
+      stepDistM: Math.round(accDistM)
+    });
     return steps;
   }
 
@@ -3840,14 +3912,36 @@
     return { offsetM: 2.75, kind: "road" };
   }
 
+  // 교차로 코너에서 우회전 시 좌측으로 꺾였다 우회전되는 현상 없이 기하학적으로 정확한 우측 차선 교차점으로 연결
   function applyLaneOffsetToDetailedPoints(detailedPoints, fallbackPath) {
     if (!detailedPoints || detailedPoints.length < 2) return fallbackPath;
 
+    // 1) 미세 중복 점(< 3.0m) 정리로 교차로 직전 역방향/좌측 꺾임 제거
+    const cleaned = [detailedPoints[0]];
+    for (let k = 1; k < detailedPoints.length - 1; k++) {
+      const prev = cleaned[cleaned.length - 1];
+      const cur = detailedPoints[k];
+      if (haversineKm(prev.lat, prev.lng, cur.lat, cur.lng) * 1000 >= 3.0) {
+        cleaned.push(cur);
+      }
+    }
+    cleaned.push(detailedPoints[detailedPoints.length - 1]);
+    if (cleaned.length < 2) return fallbackPath;
+
+    // 2) 차선 폭 급변 시 급격한 횡이동 방지를 위해 부드러운 오프셋 보간
+    const smoothOffsets = cleaned.map((p) => p.offsetM);
+    for (let k = 1; k < smoothOffsets.length; k++) {
+      const diff = smoothOffsets[k] - smoothOffsets[k - 1];
+      if (Math.abs(diff) > 0.9) {
+        smoothOffsets[k] = smoothOffsets[k - 1] + Math.sign(diff) * 0.9;
+      }
+    }
+
     const refined = [];
-    const n = detailedPoints.length;
+    const n = cleaned.length;
 
     for (let i = 0; i < n; i++) {
-      const cur = detailedPoints[i];
+      const cur = cleaned[i];
       const cosLat = Math.cos((cur.lat * Math.PI) / 180);
       const mPerDegLat = 111320;
       const mPerDegLng = 111320 * Math.max(0.2, cosLat);
@@ -3857,44 +3951,71 @@
         continue;
       }
 
-      const prev = detailedPoints[i - 1];
-      const next = detailedPoints[i + 1];
-      const b1 = (calculateBearing(prev.lat, prev.lng, cur.lat, cur.lng) * Math.PI) / 180;
-      const b2 = (calculateBearing(cur.lat, cur.lng, next.lat, next.lng) * Math.PI) / 180;
+      const prev = cleaned[i - 1];
+      const next = cleaned[i + 1];
+      const b1Deg = calculateBearing(prev.lat, prev.lng, cur.lat, cur.lng);
+      const b2Deg = calculateBearing(cur.lat, cur.lng, next.lat, next.lng);
+      const b1 = (b1Deg * Math.PI) / 180;
+      const b2 = (b2Deg * Math.PI) / 180;
 
+      // 우측 통행 법선 벡터 (East, North) 및 진행 단위벡터
       const n1x = Math.cos(b1), n1y = -Math.sin(b1);
       const n2x = Math.cos(b2), n2y = -Math.sin(b2);
+      const d1x = Math.sin(b1), d1y = Math.cos(b1);
+      const d2x = Math.sin(b2), d2y = Math.cos(b2);
 
-      const turnDeg = Math.abs((((b2 - b1) * 180) / Math.PI + 540) % 360 - 180);
-      const offsetM = cur.offsetM;
+      const off1 = smoothOffsets[i - 1];
+      const off2 = smoothOffsets[i];
+      const signedTurn = ((b2Deg - b1Deg + 540) % 360) - 180; // +: 우회전(안쪽), -: 좌회전(바깥쪽)
+      const absTurn = Math.abs(signedTurn);
 
-      if (turnDeg >= 50 && turnDeg <= 155) {
-        const prevOff = prev.offsetM || offsetM;
-        const nextOff = next.offsetM || offsetM;
-        const pInLat = cur.lat + (n1y * prevOff) / mPerDegLat;
-        const pInLng = cur.lng + (n1x * prevOff) / mPerDegLng;
-        const pOutLat = cur.lat + (n2y * nextOff) / mPerDegLat;
-        const pOutLng = cur.lng + (n2x * nextOff) / mPerDegLng;
-        refined.push(new kakao.maps.LatLng(pInLat, pInLng));
-        refined.push(new kakao.maps.LatLng(pOutLat, pOutLng));
-      } else {
-        let bx = n1x + n2x;
-        let by = n1y + n2y;
-        const bLen = Math.hypot(bx, by);
-        if (bLen > 0.05) {
-          bx /= bLen;
-          by /= bLen;
-          const dot = Math.max(0.65, bx * n1x + by * n1y);
-          const miterDist = Math.min(offsetM * 1.25, offsetM / dot);
-          const latAdj = cur.lat + (by * miterDist) / mPerDegLat;
-          const lngAdj = cur.lng + (bx * miterDist) / mPerDegLng;
-          refined.push(new kakao.maps.LatLng(latAdj, lngAdj));
-        } else {
-          const latAdj = cur.lat + (n1y * offsetM) / mPerDegLat;
-          const lngAdj = cur.lng + (n1x * offsetM) / mPerDegLng;
-          refined.push(new kakao.maps.LatLng(latAdj, lngAdj));
+      if (absTurn < 12) {
+        refined.push(new kakao.maps.LatLng(
+          cur.lat + (n2y * off2) / mPerDegLat,
+          cur.lng + (n2x * off2) / mPerDegLng
+        ));
+        continue;
+      }
+
+      // 진입 우측 차선 직선과 진출 우측 차선 직선의 정확한 교차점 산출
+      const p1x = n1x * off1, p1y = n1y * off1;
+      const p2x = n2x * off2, p2y = n2y * off2;
+      const denom = d1x * d2y - d1y * d2x;
+
+      if (Math.abs(denom) > 0.14) {
+        const t = ((p2x - p1x) * d2y - (p2y - p1y) * d2x) / denom;
+        const ix = p1x + t * d1x;
+        const iy = p1y + t * d1y;
+        const iDist = Math.hypot(ix, iy);
+        const maxOff = Math.max(off1, off2);
+
+        if (signedTurn > 0) {
+          // 우회전(안쪽 코너): 두 우측 차선이 만나는 안쪽 교차점으로 곧바로 연결해 좌측 꺾임 원천 차단
+          const clampRatio = iDist > maxOff * 1.65 ? (maxOff * 1.65) / iDist : 1;
+          refined.push(new kakao.maps.LatLng(
+            cur.lat + (iy * clampRatio) / mPerDegLat,
+            cur.lng + (ix * clampRatio) / mPerDegLng
+          ));
+          continue;
+        } else if (iDist <= maxOff * 1.45) {
+          // 완만~직각 좌회전(바깥쪽 코너): 단일 교차점으로 깔끔하게 연결
+          refined.push(new kakao.maps.LatLng(
+            cur.lat + iy / mPerDegLat,
+            cur.lng + ix / mPerDegLng
+          ));
+          continue;
         }
       }
+
+      // 급좌회전(바깥쪽 코너) 외곽 베벨 연결
+      refined.push(new kakao.maps.LatLng(
+        cur.lat + p1y / mPerDegLat,
+        cur.lng + p1x / mPerDegLng
+      ));
+      refined.push(new kakao.maps.LatLng(
+        cur.lat + p2y / mPerDegLat,
+        cur.lng + p2x / mPerDegLng
+      ));
     }
 
     if (refined.length < 2) return fallbackPath;
@@ -3959,12 +4080,14 @@
           detailedPoints.push({ lat: c[1], lng: c[0], offsetM: defOff, kind: defKind });
         });
       } else {
-        return { path: fallbackPath, bikeRoadPct: 0 };
+        return { path: fallbackPath, rawCenterPath: fallbackPath, bikeRoadPct: 0 };
       }
     }
 
+    const rawCenterPath = detailedPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
     return {
       path: applyLaneOffsetToDetailedPoints(detailedPoints, fallbackPath),
+      rawCenterPath,
       bikeRoadPct: calcBikeRoadPercentFromPoints(detailedPoints)
     };
   }
@@ -4070,8 +4193,12 @@
       }
     }
 
+    // 회전 안내는 원본 중심선 기준 추출(좌측 꺾임 오판 방지) + 지도 표시는 우측 차선 보정 경로 적용
+    const rawCenterPath = detailedPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
     const path = applyLaneOffsetToDetailedPoints(detailedPoints, fallbackPath);
-    const steps = extractTurnsFromGeometry(path, name);
+    const steps = extractTurnsFromGeometry(rawCenterPath.length >= 2 ? rawCenterPath : path, name);
+    attachTurnStepDistances(path, steps);
+
     const pathLenKm = calcPathLengthKm(path);
     const rawLenM = parseFloat(props["track-length"]);
     const distKm = (!isNaN(rawLenM) && rawLenM > 0)
@@ -4154,12 +4281,20 @@
       return { icon: "🚶", label: roadName ? `횡단보도 · ${roadName}` : "횡단보도 이동" };
     }
     if (t === 12 || t === 13) return { icon: "↩️", label: roadName ? `유턴 · ${roadName}` : "유턴" };
-    if (t === 14) return { icon: "↙️", label: roadName ? `급좌회전 · ${roadName}` : "급좌회전" };
-    if (t === 15 || t === 19 || t === 21) return { icon: "⬅️", label: roadName ? `좌회전 · ${roadName}` : "좌회전" };
-    if (t === 16 || t === 24) return { icon: "↖️", label: roadName ? `좌측 · ${roadName}` : "좌측 방향" };
-    if (t === 11) return { icon: "↘️", label: roadName ? `급우회전 · ${roadName}` : "급우회전" };
-    if (t === 10 || t === 18 || t === 20) return { icon: "➡️", label: roadName ? `우회전 · ${roadName}` : "우회전" };
-    if (t === 9 || t === 23) return { icon: "↗️", label: roadName ? `우측 · ${roadName}` : "우측 방향" };
+
+    let baseTurn = null;
+    if (t === 14 || t === 15 || t === 19 || t === 21) baseTurn = { icon: "⬅️", label: "좌회전" };
+    else if (t === 16 || t === 24) baseTurn = { icon: "↖️", label: "왼쪽방향" };
+    else if (t === 11 || t === 10 || t === 18 || t === 20) baseTurn = { icon: "➡️", label: "우회전" };
+    else if (t === 9 || t === 23) baseTurn = { icon: "↗️", label: "우측방향" };
+
+    if (baseTurn) {
+      const refined = refineTurnByBearingDelta(baseTurn, maneuver.begin_heading, maneuver.end_heading);
+      return {
+        icon: refined.icon,
+        label: roadName ? `${refined.label} · ${roadName}` : refined.label
+      };
+    }
     return { icon: "⬆️", label: roadName ? `직진 · ${roadName}` : "직진" };
   }
 
@@ -4274,8 +4409,11 @@
       }
     });
 
+    const rawCenterPath = detailedPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
     const path = applyLaneOffsetToDetailedPoints(detailedPoints, fallbackPath);
-    const steps = parsedSteps.length > 0 ? parsedSteps : extractTurnsFromGeometry(path, name);
+    const steps = parsedSteps.length > 0 ? parsedSteps : extractTurnsFromGeometry(rawCenterPath.length >= 2 ? rawCenterPath : path, name);
+    attachTurnStepDistances(path, steps);
+
     const pathLenKm = calcPathLengthKm(path);
     const distKm = (trip.summary && typeof trip.summary.length === "number")
       ? Number(Math.max(trip.summary.length, pathLenKm).toFixed(2))
@@ -4297,6 +4435,7 @@
   function parseRouteCandidate(routeObj, name, tag, subDesc, fallbackPath, profileHint = "bicycle") {
     const laneRes = buildLaneAccuratePathFromRouteObj(routeObj, fallbackPath, profileHint);
     const path = laneRes.path;
+    const rawCenterPath = laneRes.rawCenterPath || path;
     const bikeRoadPct = laneRes.bikeRoadPct;
 
     let parsedSteps = [];
@@ -4320,7 +4459,8 @@
         });
       });
     }
-    if (parsedSteps.length === 0) parsedSteps = extractTurnsFromGeometry(path, name);
+    if (parsedSteps.length === 0) parsedSteps = extractTurnsFromGeometry(rawCenterPath, name);
+    attachTurnStepDistances(path, parsedSteps);
 
     const pathLenKm = calcPathLengthKm(path);
     const distKm = (routeObj && typeof routeObj.distance === "number")
@@ -4695,7 +4835,7 @@
     if (destMarker) destMarker.setMap(mainMap);
   }
 
-  // 교차로 단계별로 경로선 누적 거리(routeDistKm)를 부여하여 지나친 교차로 자동 스킵 및 누적 남은거리 산출
+  // 교차로 단계별로 경로선 누적 거리(routeDistKm)와 스텝 간 실제 경로 거리(stepDistM)를 정밀 매핑
   function attachTurnStepDistances(pathCoords, steps) {
     if (!Array.isArray(steps) || steps.length === 0) return;
     if (!pathCoords || pathCoords.length < 2) {
@@ -4712,20 +4852,28 @@
     }
 
     let searchStart = 0;
+    let prevDistKm = 0;
     steps.forEach((st, idx) => {
       if (idx === steps.length - 1 && st.icon === "🏁") {
         st.routeDistKm = cumDists[cumDists.length - 1];
+        st.stepDistM = Math.max(0, Math.round((st.routeDistKm - prevDistKm) * 1000));
         return;
       }
       let bestIdx = searchStart;
       let minD = Infinity;
-      const fromIdx = Math.max(0, searchStart - 2);
-      for (let j = fromIdx; j < pathCoords.length; j++) {
+      for (let j = searchStart; j < pathCoords.length; j++) {
         const d = haversineKm(st.lat, st.lng, pathCoords[j].getLat(), pathCoords[j].getLng());
-        if (d < minD) { minD = d; bestIdx = j; }
+        if (d < minD) {
+          minD = d;
+          bestIdx = j;
+        } else if (minD < 0.025 && d > minD + 0.06) {
+          break;
+        }
       }
       searchStart = Math.max(searchStart, bestIdx);
       st.routeDistKm = cumDists[bestIdx];
+      st.stepDistM = Math.max(0, Math.round((st.routeDistKm - prevDistKm) * 1000));
+      prevDistKm = st.routeDistKm;
     });
   }
 
@@ -4927,10 +5075,10 @@
 
       if (useAlongRoute && typeof st.routeDistKm === "number") {
         const alongM = (st.routeDistKm - traveledKm) * 1000;
-        if (alongM < -12 && !isLast) continue;
+        if (alongM < -8 && !isLast) continue;
         dM = Math.max(0, alongM);
       } else {
-        if (dM < 15 && !isLast) continue;
+        if (dM < 12 && !isLast) continue;
         if (upcoming.length === 1) {
           dM = upcoming[0].distM + haversineKm(upcoming[0].lat, upcoming[0].lng, st.lat, st.lng) * 1000;
         }
@@ -5100,10 +5248,10 @@
     if (!routePathCoords || routePathCoords.length < 2 || routeTotalDistKm <= 0) return 0;
     if (lat === null || lng === null) return 0;
 
-    if (isWorkoutActive && totalDistanceKm < 0.015) return 0;
+    if (isWorkoutActive && totalDistanceKm < 0.01) return 0;
 
     const startDistM = haversineKm(lat, lng, routePathCoords[0].getLat(), routePathCoords[0].getLng()) * 1000;
-    if (!isWorkoutActive && startDistM <= 40) return 0;
+    if (!isWorkoutActive && startDistM <= 25) return 0;
 
     const cosLat = Math.cos((lat * Math.PI) / 180);
     const mPerDegLat = 111320, mPerDegLng = 111320 * Math.max(0.2, cosLat);
