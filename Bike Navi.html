@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -4123,8 +4124,17 @@
       preference,
       extra_info: ["waytype"]
     };
+    const optsObj = {};
     if (avoidStairs) {
-      bodyObj.options = { avoid_features: ["steps"] };
+      optsObj.avoid_features = ["steps", "ferries"];
+    }
+    if (profile === "cycling-regular" && preference === "recommended") {
+      optsObj.profile_params = {
+        weightings: { green: 1.0, quiet: 1.0 }
+      };
+    }
+    if (Object.keys(optsObj).length > 0) {
+      bodyObj.options = optsObj;
     }
     const url = `https://api.heigit.org/openrouteservice/v2/directions/${encodeURIComponent(profile)}/geojson`;
 
@@ -4164,15 +4174,15 @@
     const props = feature.properties || {};
     const summary = props.summary || {};
 
-    // 한국 자전거길(전용도로 6 + 하천길 Path 4 + 도심 자전거보행자겸용 Footway 5) 모두 자전거길로 인식
+    // 한국 자전거길(전용도로 6 + 하천길 Path 4 + 제방길 5 + 도심 자전거보행자겸용 Footway 7) 모두 자전거길로 인식
     const pointLaneMap = new Array(coords.length).fill(null);
     const waytypeVals = props.extras && props.extras.waytype && Array.isArray(props.extras.waytype.values)
       ? props.extras.waytype.values
       : [];
     waytypeVals.forEach(([fromIdx, toIdx, wtCode]) => {
       let laneInfo = { offsetM: profileHint === "driving" ? 1.8 : 1.2, kind: "road" };
-      if (wtCode === 6 || wtCode === 4 || wtCode === 5) laneInfo = { offsetM: 0, kind: "bikepath" };
-      else if (wtCode === 7 || wtCode === 8) laneInfo = { offsetM: 0, kind: "crosswalk" };
+      if (wtCode === 6 || wtCode === 4 || wtCode === 5 || wtCode === 7) laneInfo = { offsetM: 0, kind: "bikepath" };
+      else if (wtCode === 8) laneInfo = { offsetM: 0, kind: "crosswalk" };
       else if (wtCode === 1 || wtCode === 2) laneInfo = { offsetM: 2.0, kind: "road" };
       const s = Math.max(0, fromIdx || 0);
       const e = Math.min(coords.length - 1, toIdx || s);
@@ -4263,7 +4273,7 @@
   }
 
   // =========================================================================
-  // 2) BRouter 한국 자전거도로 최우선 커스텀 프로파일 + 안전 프로파일
+  // 2) BRouter 한국 자전거도로 최우선 커스텀 프로파일 (자전거길 비용 1.0 vs 차도 9~25배)
   // =========================================================================
   const KOREA_BIKE_PRIORITY_BRF = [
     "---context:global",
@@ -4272,7 +4282,7 @@
     "assign processUnusedTags = false",
     "",
     "---context:way",
-    "assign turncost = 12",
+    "assign turncost = 5",
     "assign initialcost = 0",
     "assign costfactor",
     "  switch and highway= not route=ferry 10000",
@@ -4280,20 +4290,20 @@
     "  switch highway=steps 10000",
     "  switch or bicycle=no bicycle=private 10000",
     "  switch or highway=cycleway or bicycle=designated or route_bicycle_ncn=yes or route_bicycle_rcn=yes route_bicycle_lcn=yes 1.0",
-    "  switch not or cycleway= cycleway=no|none 1.1",
-    "  switch and highway=path|footway|pedestrian|track bicycle=yes|permissive|official 1.15",
-    "  switch highway=path|footway|pedestrian 1.8",
-    "  switch highway=living_street|service 2.6",
-    "  switch highway=residential|unclassified 3.2",
-    "  switch highway=tertiary|tertiary_link 4.5",
-    "  switch highway=secondary|secondary_link 6.0",
-    "  switch highway=primary|primary_link 8.5",
-    "  4.0",
+    "  switch or cycleway=track|lane|shared_lane|opposite or cycleway:right=track|lane|shared_lane or cycleway:left=track|lane|shared_lane cycleway:both=track|lane|shared_lane 1.03",
+    "  switch and highway=path|footway|pedestrian|track or bicycle=yes|permissive|official segregated=yes 1.05",
+    "  switch highway=path|footway|pedestrian|track 1.25",
+    "  switch highway=living_street|service 6.5",
+    "  switch highway=residential|unclassified 9.5",
+    "  switch highway=tertiary|tertiary_link 14.0",
+    "  switch highway=secondary|secondary_link 18.5",
+    "  switch highway=primary|primary_link 25.0",
+    "  12.0",
     "",
     "---context:node",
     "assign initialcost",
-    "  switch barrier=bollard|cycle_barrier|gate 5",
-    "  switch highway=traffic_signals 15",
+    "  switch barrier=bollard|cycle_barrier|gate 2",
+    "  switch highway=traffic_signals 5",
     "  0"
   ].join("\n");
 
@@ -4324,8 +4334,8 @@
 
   function classifyBrouterWayTags(wayTagsStr, profileHint = "bicycle") {
     const t = String(wayTagsStr || "").toLowerCase();
-    // 한국 하천 자전거길(highway=path/footway + bicycle=designated/yes) 및 전용도로 모두 자전거도로로 판정
-    if (/highway=cycleway|bicycle=(designated|yes|permissive|official)|cycleway=(track|lane|shared_lane|opposite)|route_bicycle|segregated=yes/.test(t)) {
+    // 한국 하천 자전거길(highway=path/footway + bicycle=designated/yes) 및 도로 측면 자전거도로(cycleway:left/right/both) 모두 판정
+    if (/highway=cycleway|bicycle=(designated|yes|permissive|official)|cycleway(:(left|right|both))?=(track|lane|shared_lane|opposite)|route_bicycle|segregated=yes/.test(t)) {
       return { offsetM: 0, kind: "bikepath" };
     }
     if (/highway=steps|footway=crossing|crossing=/.test(t)) {
@@ -4781,7 +4791,8 @@
     const customProfileId = await ensureKoreaBikeProfileId();
 
     const [
-      bKoreaCustom,
+      bKoreaCustom0,
+      bKoreaCustom1,
       bSafety0,
       bTrekking0,
       bFastbike0,
@@ -4790,6 +4801,7 @@
       orsRoad
     ] = await Promise.all([
       customProfileId ? fetchBrouterGeoJson(allPts, customProfileId, 0, 5000) : Promise.resolve(null),
+      customProfileId ? fetchBrouterGeoJson(allPts, customProfileId, 1, 5000) : Promise.resolve(null),
       fetchBrouterGeoJson(allPts, "safety", 0, 4800, "&profile:stick_to_cycleroutes=1"),
       fetchBrouterGeoJson(allPts, "trekking", 0, 4800, "&profile:stick_to_cycleroutes=1&profile:avoid_unsafe=1"),
       fetchBrouterGeoJson(allPts, "fastbike-lowtraffic", 0, 4800),
@@ -4799,7 +4811,8 @@
     ]);
 
     const bikePool = [];
-    if (bKoreaCustom) bikePool.push(parseBrouterCandidate(bKoreaCustom, name, "추천", recDesc, fallbackPath, "bicycle", "자전거전용"));
+    if (bKoreaCustom0) bikePool.push(parseBrouterCandidate(bKoreaCustom0, name, "추천", recDesc, fallbackPath, "bicycle", "자전거전용"));
+    if (bKoreaCustom1) bikePool.push(parseBrouterCandidate(bKoreaCustom1, name, "추천", recDesc, fallbackPath, "bicycle", "자전거전용"));
     if (bSafety0) bikePool.push(parseBrouterCandidate(bSafety0, name, "추천", recDesc, fallbackPath, "bicycle", "안전경로"));
     if (bTrekking0) bikePool.push(parseBrouterCandidate(bTrekking0, name, "추천", recDesc, fallbackPath, "bicycle", "트레킹"));
     if (orsRegular) bikePool.push(parseOrsCandidate(orsRegular, name, "추천", recDesc, fallbackPath, "bicycle"));
@@ -7479,3 +7492,4 @@
 </script>
 </body>
 </html>
+```
