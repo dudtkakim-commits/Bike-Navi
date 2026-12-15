@@ -3902,7 +3902,7 @@
   }
 
   // =========================================================================
-  // 1순위: BRouter 자전거 전용 라우팅 (추천 = 자전거길 최우선 safety 승격)
+  // 1순위: BRouter 자전거 전용 라우팅 (추천 = 자전거도로 점유율 최고 우선 보장)
   // =========================================================================
   function classifyBrouterWayTags(wayTagsStr, profileHint = "bicycle") {
     const t = String(wayTagsStr || "").toLowerCase();
@@ -4306,7 +4306,7 @@
   }
 
   // 카카오맵 자전거 길찾기 4종(추천 / 최단 / 큰길우선 / 편안한길)
-  // 1. 추천을 '자전거길 최우선(safety)'으로 승격하여 일반도로 우회를 최소화하고 자전거도로 점유율이 가장 높은 경로를 기본 안내
+  // '추천'이 항상 가장 높은 자전거도로 점유율(bikeRoadPct)을 갖도록 최우선 승격 보장
   async function fetchKakaoStyleBikeRoutes(name, allPts, options = null) {
     const opts = options || (typeof explorerBikeOptions === "object" ? explorerBikeOptions : { preferBikeRoad: true, avoidStairs: true, preferFlat: false });
     const fallbackPath = allPts.map((p) => new kakao.maps.LatLng(p.lat, p.lng));
@@ -4315,7 +4315,7 @@
       : "균형 추천 경로";
     const shortDesc = opts.avoidStairs ? "계단제외·최단거리" : "횡단보도·최단거리";
     const bigRoadDesc = "큰길·일반도로 차선끝";
-    const flatDesc = opts.preferFlat ? "하천길·평지 위주" : "자전거·거리 균형";
+    const flatDesc = opts.preferFlat ? "평지·회전 최소화" : "자전거·거리 균형";
 
     if (allPts.length < 2) {
       return [
@@ -4326,32 +4326,78 @@
       ];
     }
 
-    // 1순위: BRouter 자전거 전용 엔진 (추천 = safety 자전거길 최우선 승격)
-    const brouterRecProf = opts.preferBikeRoad ? "safety" : "trekking-nosteps";
+    // 1순위: BRouter 자전거 전용 엔진 (safety + river 후보 중 자전거도로 점유율 최고 경로를 '추천'에 자동 배정)
     const brouterShortProf = opts.avoidStairs ? "trekking-ignore-cr" : "shortest";
     const brouterBigProf = "fastbike";
-    const brouterFlatProf = opts.preferFlat ? "river" : "trekking-nosteps";
 
-    const [bRec, bShort, bBig, bFlat] = await Promise.all([
-      fetchBrouterGeoJson(allPts, brouterRecProf, 0, 4800),
+    const [bSafety0, bSafety1, bRiver, bShort, bBig, bTrek] = await Promise.all([
+      fetchBrouterGeoJson(allPts, "safety", 0, 4800),
+      fetchBrouterGeoJson(allPts, "safety", 1, 4800),
+      fetchBrouterGeoJson(allPts, "river", 0, 4800),
       fetchBrouterGeoJson(allPts, brouterShortProf, 0, 4800),
       fetchBrouterGeoJson(allPts, brouterBigProf, 0, 4800),
-      fetchBrouterGeoJson(allPts, brouterFlatProf, 0, 4800)
+      fetchBrouterGeoJson(allPts, "trekking-nosteps", 0, 4800)
     ]);
 
-    const firstValidBrouter = bRec || bFlat || bShort || bBig;
+    const firstValidBrouter = bSafety0 || bRiver || bTrek || bShort || bBig;
     if (firstValidBrouter) {
-      const bResults = [
-        parseBrouterCandidate(bRec || firstValidBrouter, name, "추천", recDesc, fallbackPath, "bicycle"),
-        parseBrouterCandidate(bShort || firstValidBrouter, name, "최단", shortDesc, fallbackPath, "bicycle"),
-        parseBrouterCandidate(bBig || firstValidBrouter, name, "큰길우선", bigRoadDesc, fallbackPath, "driving"),
-        parseBrouterCandidate(bFlat || firstValidBrouter, name, "편안한길", flatDesc, fallbackPath, "bicycle")
-      ];
+      const bikeFirstPool = [];
+      if (bSafety0) bikeFirstPool.push(parseBrouterCandidate(bSafety0, name, "추천", recDesc, fallbackPath, "bicycle"));
+      if (bSafety1) bikeFirstPool.push(parseBrouterCandidate(bSafety1, name, "추천", recDesc, fallbackPath, "bicycle"));
+      if (bRiver) bikeFirstPool.push(parseBrouterCandidate(bRiver, name, "추천", recDesc, fallbackPath, "bicycle"));
+      if (bTrek) bikeFirstPool.push(parseBrouterCandidate(bTrek, name, "추천", recDesc, fallbackPath, "bicycle"));
+
+      // 자전거도로 점유율(bikeRoadPct)이 가장 높은 후보를 '추천'으로 승격
+      let bestRecCand = bikeFirstPool[0] || parseBrouterCandidate(firstValidBrouter, name, "추천", recDesc, fallbackPath, "bicycle");
+      if (opts.preferBikeRoad) {
+        for (const cand of bikeFirstPool) {
+          if (cand.bikeRoadPct > bestRecCand.bikeRoadPct ||
+             (cand.bikeRoadPct === bestRecCand.bikeRoadPct && cand.distKm < bestRecCand.distKm)) {
+            bestRecCand = cand;
+          }
+        }
+      } else if (bTrek) {
+        bestRecCand = parseBrouterCandidate(bTrek, name, "추천", recDesc, fallbackPath, "bicycle");
+      }
+      bestRecCand.tag = "추천";
+      bestRecCand.subDesc = recDesc;
+
+      const shortCand = parseBrouterCandidate(bShort || firstValidBrouter, name, "최단", shortDesc, fallbackPath, "bicycle");
+      const bigCand = parseBrouterCandidate(bBig || firstValidBrouter, name, "큰길우선", bigRoadDesc, fallbackPath, "driving");
+
+      // 편안한길: 균형형(trekking-nosteps) 또는 차선 대안 경로 배정 (점유율이 추천을 넘지 않도록 보장)
+      const flatSource = bTrek || bSafety1 || bSafety0 || firstValidBrouter;
+      const flatCand = parseBrouterCandidate(flatSource, name, "편안한길", flatDesc, fallbackPath, "bicycle");
+
+      if (opts.preferBikeRoad && flatCand.bikeRoadPct > bestRecCand.bikeRoadPct) {
+        const swappedPath = bestRecCand.path;
+        const swappedSteps = bestRecCand.steps;
+        const swappedDist = bestRecCand.distKm;
+        const swappedDur = bestRecCand.durationMin;
+        const swappedPct = bestRecCand.bikeRoadPct;
+        const swappedElev = bestRecCand.elevGainM;
+
+        bestRecCand.path = flatCand.path;
+        bestRecCand.steps = flatCand.steps;
+        bestRecCand.distKm = flatCand.distKm;
+        bestRecCand.durationMin = flatCand.durationMin;
+        bestRecCand.bikeRoadPct = flatCand.bikeRoadPct;
+        bestRecCand.elevGainM = flatCand.elevGainM;
+
+        flatCand.path = swappedPath;
+        flatCand.steps = swappedSteps;
+        flatCand.distKm = swappedDist;
+        flatCand.durationMin = swappedDur;
+        flatCand.bikeRoadPct = swappedPct;
+        flatCand.elevGainM = swappedElev;
+      }
+
+      const bResults = [bestRecCand, shortCand, bigCand, flatCand];
       bResults.forEach((c) => enrichTurnStepsWithKakaoRoadNames(c.steps));
       return bResults;
     }
 
-    // 2순위: Valhalla GET 무차단 자전거 전용 엔진 (추천 = 차도회피 0.0 / 자전거길 최우선)
+    // 2순위: Valhalla GET 무차단 자전거 전용 엔진 (추천 = 자전거길 최우선)
     const [vRec, vShort, vNorm, vFlat] = await Promise.all([
       fetchValhallaBikeTrip(allPts, {
         bicycle_type: "City",
@@ -4379,7 +4425,7 @@
       fetchValhallaBikeTrip(allPts, {
         bicycle_type: "Hybrid",
         cycling_speed: 17,
-        use_roads: 0.12,
+        use_roads: 0.22,
         use_hills: 0.0,
         avoid_bad_surfaces: 0.9,
         maneuver_penalty: 18
@@ -4388,17 +4434,23 @@
 
     const firstValidValhalla = vRec || vFlat || vShort || vNorm;
     if (firstValidValhalla) {
-      const results = [
-        parseValhallaCandidate(vRec || firstValidValhalla, name, "추천", recDesc, fallbackPath, "bicycle"),
-        parseValhallaCandidate(vShort || firstValidValhalla, name, "최단", shortDesc, fallbackPath, "bicycle"),
-        parseValhallaCandidate(vNorm || firstValidValhalla, name, "큰길우선", bigRoadDesc, fallbackPath, "driving"),
-        parseValhallaCandidate(vFlat || firstValidValhalla, name, "편안한길", flatDesc, fallbackPath, "bicycle")
-      ];
+      const recVal = parseValhallaCandidate(vRec || firstValidValhalla, name, "추천", recDesc, fallbackPath, "bicycle");
+      const shortVal = parseValhallaCandidate(vShort || firstValidValhalla, name, "최단", shortDesc, fallbackPath, "bicycle");
+      const normVal = parseValhallaCandidate(vNorm || firstValidValhalla, name, "큰길우선", bigRoadDesc, fallbackPath, "driving");
+      const flatVal = parseValhallaCandidate(vFlat || firstValidValhalla, name, "편안한길", flatDesc, fallbackPath, "bicycle");
+
+      if (opts.preferBikeRoad && flatVal.bikeRoadPct > recVal.bikeRoadPct) {
+        const tmp = { ...recVal };
+        Object.assign(recVal, flatVal, { tag: "추천", subDesc: recDesc });
+        Object.assign(flatVal, tmp, { tag: "편안한길", subDesc: flatDesc });
+      }
+
+      const results = [recVal, shortVal, normVal, flatVal];
       results.forEach((c) => enrichTurnStepsWithKakaoRoadNames(c.steps));
       return results;
     }
 
-    // 3순위 폴백: OSM 자전거/보행/도로 전용 OSRM 서버 조회 (추천 = 자전거도로 점유율 최고 후보 선택)
+    // 3순위 폴백: OSM 자전거/보행/도로 전용 OSRM 서버 조회
     const coordsStr = allPts.map((p) => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(";");
     const [bikeRoutes, footRoutes, roadRoutes] = await Promise.all([
       fetchOsrmProfileRoutes("bicycle", coordsStr, true),
@@ -4466,11 +4518,18 @@
       }
     }
 
+    const flatCand = parseRouteCandidate(flatItem.r, name, "편안한길", flatDesc, fallbackPath, flatItem.profile);
+    if (opts.preferBikeRoad && flatCand.bikeRoadPct > recCand.bikeRoadPct) {
+      const tmp = { ...recCand };
+      Object.assign(recCand, flatCand, { tag: "추천", subDesc: recDesc });
+      Object.assign(flatCand, tmp, { tag: "편안한길", subDesc: flatDesc });
+    }
+
     const fallbackResults = [
       recCand,
       parseRouteCandidate(shortItem.r, name, "최단", shortDesc, fallbackPath, shortItem.profile),
       parseRouteCandidate(normItem.r, name, "큰길우선", bigRoadDesc, fallbackPath, normItem.profile),
-      parseRouteCandidate(flatItem.r, name, "편안한길", flatDesc, fallbackPath, flatItem.profile)
+      flatCand
     ];
     fallbackResults.forEach((c) => enrichTurnStepsWithKakaoRoadNames(c.steps));
     return fallbackResults;
@@ -4645,7 +4704,7 @@
     updateNavHud();
   }
 
-  // 2 & 3. 사전안내창(큰 흰색 누적 거리 · 노란색 거리 삭제) & 300m/100m/50m/잠시후 음성안내·팝업창
+  // 사전안내창(큰 흰색 누적 거리 · 노란색 거리 삭제) & 300m/100m/50m/잠시후 음성안내·팝업창
   function formatShortDist(meters) {
     if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)}m`;
     return `${(meters / 1000).toFixed(2)}km`;
