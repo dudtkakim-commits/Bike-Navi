@@ -1,4 +1,4 @@
-<!-- Bike Navi ver.4 -->
+<!-- Bike Navi ver.5 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro - 통합 자전거 내비게이션 (ver.4)</title>
+  <title>My Bike Navi Pro - 통합 자전거 내비게이션 (ver.5)</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -80,7 +80,7 @@
     }
     .top-left-group, .sensor-pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 
-    /* 우측 상단 버전 확인 배지 (ver.4) */
+    /* 우측 상단 버전 확인 배지 (ver.5) */
     .top-version-row {
       display: flex;
       justify-content: flex-end;
@@ -1232,7 +1232,7 @@
 
     <!-- HTML 화면 우측 상단 버전 표시 -->
     <div class="top-version-row">
-      <span id="app-version-badge" class="app-ver-badge">Bike Navi ver.4</span>
+      <span id="app-version-badge" class="app-ver-badge">Bike Navi ver.5</span>
     </div>
 
     <div class="status-banners">
@@ -1615,7 +1615,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 (ver.4)</h2>
+    <h2>☰ 설정 및 신체정보 관리 (ver.5)</h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -1669,7 +1669,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "Bike Navi ver.4";
+  const APP_VERSION = "Bike Navi ver.5";
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -4216,9 +4216,10 @@
   }
 
   // =========================================================================
-  // 1순위 (ver.4 · 대책 A):
-  // 1) 도심 아파트 인도(highway=footway) 페널티(24.0)로 도심 직각 우회 원천 차단
-  // 2) 하천 수로(waterway=river|stream|canal) + 전용 자전거길(cycleway/route=bicycle) 초고속 연속 앵커(진입->중간1->중간2->진출) 탐색
+  // 1순위 (ver.5):
+  // 1) 다리 밑(교량 하부) 연결통로(tunnel/covered/layer=-1) 최우선 통과 (1.01)
+  // 2) 일반도로 페널티 현실화(16~44)로 40~60m 다리 연결을 위해 수 km 우회하는 현상 제거
+  // 3) 하천 수로(waterway) 75m 이내 실제 수변 자전거길·산책로 최단 합류 앵커 탐색
   // =========================================================================
   const KOREA_NATIONAL_RIVER_BRF = [
     "---context:global",
@@ -4232,23 +4233,25 @@
     "  switch and highway= not route=ferry 10000",
     "  switch highway=motorway|motorway_link|trunk|trunk_link 10000",
     "  switch or bicycle=no bicycle=private 10000",
-    "  switch and highway=steps or ramp:bicycle=yes ramp=yes 8.0",
-    "  switch highway=steps 38.0",
+    "  switch and highway=steps or ramp:bicycle=yes ramp=yes 6.0",
+    "  switch highway=steps 28.0",
     "  switch or route_bicycle_ncn=yes route_bicycle_rcn=yes 1.0",
     "  switch or highway=cycleway or bicycle=designated cycleway=track|opposite_track 1.01",
     "  switch or cycleway:right=track cycleway:left=track 1.01",
+    "  switch and highway=path|track|footway|pedestrian|service or tunnel=yes|building_passage|culvert or covered=yes layer=-1 1.01",
     "  switch and highway=path|track|bridleway bicycle=yes|permissive|official 1.02",
     "  switch highway=path|track|bridleway 1.03",
+    "  switch and highway=footway|pedestrian bicycle=yes|permissive|official 1.03",
     "  switch or footway=crossing crossing=traffic_signals|uncontrolled|marked 1.05",
     "  switch and highway=service motor_vehicle=no|private 1.06",
-    "  switch highway=footway|pedestrian 24.0",
-    "  switch or cycleway=lane|shared_lane or cycleway:right=lane|shared_lane cycleway:left=lane|shared_lane 45.0",
-    "  switch highway=living_street|service 65.0",
-    "  switch highway=residential|unclassified 95.0",
-    "  switch highway=tertiary|tertiary_link 130.0",
-    "  switch highway=secondary|secondary_link 155.0",
-    "  switch highway=primary|primary_link 180.0",
-    "  110.0",
+    "  switch highway=footway|pedestrian 22.0",
+    "  switch or cycleway=lane|shared_lane or cycleway:right=lane|shared_lane cycleway:left=lane|shared_lane 12.0",
+    "  switch highway=living_street|service 16.0",
+    "  switch highway=residential|unclassified 22.0",
+    "  switch highway=tertiary|tertiary_link 28.0",
+    "  switch highway=secondary|secondary_link 36.0",
+    "  switch highway=primary|primary_link 44.0",
+    "  26.0",
     "",
     "---context:node",
     "assign initialcost",
@@ -4318,43 +4321,38 @@
     return { natId: cachedNationalRiverProfileId, urbId: cachedUrbanSafeProfileId };
   }
 
-  // (ver.4 · 대책 A) 무거운 도심 footway 조회를 제거하고 waterway(하천 수로) + cycleway/bicycle 노선만 초고속 조회하여
-  // 진입점 -> 1/3 지점 -> 2/3 지점 -> 진출점 연속 경유 앵커를 자동 생성
+  function pointToSegmentMeters(pLat, pLng, aLat, aLng, bLat, bLng) {
+    const cosLat = Math.cos((pLat * Math.PI) / 180);
+    const mLat = 111320;
+    const mLng = 111320 * Math.max(0.2, cosLat);
+    const ax = (aLng - pLng) * mLng, ay = (aLat - pLat) * mLat;
+    const bx = (bLng - pLng) * mLng, by = (bLat - pLat) * mLat;
+    const dx = bx - ax, dy = by - ay;
+    const lenSq = dx * dx + dy * dy;
+    const t = lenSq > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq)) : 0;
+    return Math.hypot(ax + t * dx, ay + t * dy);
+  }
+
+  // (ver.5) 출발지·목적지 인근에서 하천 수로(waterway) 75m 이내의 실제 수변 자전거·산책로 최단 합류점 탐색
+  // - bicycle 태그가 빠진 한국 하천변 path/footway도 waterway 근접성으로 정확히 포착 -> 합류 지연 해소
+  // - 직선상 중간 앵커 강제 삽입 제거 -> 반대편 제방 오인 스냅으로 인한 원거리 우회 방지
   async function findRiverBikeAnchors(originPt, destPt, preferNational = true, timeoutMs = 4200) {
     if (!originPt || !destPt) return null;
     const directDistKm = haversineKm(originPt.lat, originPt.lng, destPt.lat, destPt.lng);
-    if (directDistKm < 0.7) return null;
+    if (directDistKm < 0.6) return null;
 
     const endpoints = [
       "https://overpass-api.de/api/interpreter",
       "https://overpass.kumi.systems/api/interpreter"
     ];
 
-    const p33 = {
-      lat: originPt.lat + (destPt.lat - originPt.lat) * 0.33,
-      lng: originPt.lng + (destPt.lng - originPt.lng) * 0.33
-    };
-    const p66 = {
-      lat: originPt.lat + (destPt.lat - originPt.lat) * 0.66,
-      lng: originPt.lng + (destPt.lng - originPt.lng) * 0.66
-    };
-    const midRadiusM = Math.min(4000, Math.max(1800, Math.round(directDistKm * 280)));
-
     const q = `[out:json][timeout:4];(` +
-      `way(around:1800,${originPt.lat.toFixed(5)},${originPt.lng.toFixed(5)})["waterway"~"^(river|stream|canal)$"];` +
-      `way(around:1800,${originPt.lat.toFixed(5)},${originPt.lng.toFixed(5)})["highway"="cycleway"];` +
-      `way(around:1800,${originPt.lat.toFixed(5)},${originPt.lng.toFixed(5)})["highway"~"^(path|track)$"]["bicycle"~"^(designated|yes|permissive|official)$"];` +
-      `rel(around:2000,${originPt.lat.toFixed(5)},${originPt.lng.toFixed(5)})["route"="bicycle"];way(r);` +
-      `way(around:${midRadiusM},${p33.lat.toFixed(5)},${p33.lng.toFixed(5)})["waterway"~"^(river|stream|canal)$"];` +
-      `way(around:${midRadiusM},${p33.lat.toFixed(5)},${p33.lng.toFixed(5)})["highway"="cycleway"];` +
-      `rel(around:${midRadiusM},${p33.lat.toFixed(5)},${p33.lng.toFixed(5)})["route"="bicycle"];way(r);` +
-      `way(around:${midRadiusM},${p66.lat.toFixed(5)},${p66.lng.toFixed(5)})["waterway"~"^(river|stream|canal)$"];` +
-      `way(around:${midRadiusM},${p66.lat.toFixed(5)},${p66.lng.toFixed(5)})["highway"="cycleway"];` +
-      `rel(around:${midRadiusM},${p66.lat.toFixed(5)},${p66.lng.toFixed(5)})["route"="bicycle"];way(r);` +
-      `way(around:1800,${destPt.lat.toFixed(5)},${destPt.lng.toFixed(5)})["waterway"~"^(river|stream|canal)$"];` +
-      `way(around:1800,${destPt.lat.toFixed(5)},${destPt.lng.toFixed(5)})["highway"="cycleway"];` +
-      `way(around:1800,${destPt.lat.toFixed(5)},${destPt.lng.toFixed(5)})["highway"~"^(path|track)$"]["bicycle"~"^(designated|yes|permissive|official)$"];` +
-      `rel(around:2000,${destPt.lat.toFixed(5)},${destPt.lng.toFixed(5)})["route"="bicycle"];way(r);` +
+      `way(around:1600,${originPt.lat.toFixed(5)},${originPt.lng.toFixed(5)})["waterway"~"^(river|stream|canal)$"];` +
+      `way(around:1600,${originPt.lat.toFixed(5)},${originPt.lng.toFixed(5)})["highway"~"^(cycleway|path|track|footway)$"];` +
+      `rel(around:1800,${originPt.lat.toFixed(5)},${originPt.lng.toFixed(5)})["route"="bicycle"];way(r);` +
+      `way(around:1600,${destPt.lat.toFixed(5)},${destPt.lng.toFixed(5)})["waterway"~"^(river|stream|canal)$"];` +
+      `way(around:1600,${destPt.lat.toFixed(5)},${destPt.lng.toFixed(5)})["highway"~"^(cycleway|path|track|footway)$"];` +
+      `rel(around:1800,${destPt.lat.toFixed(5)},${destPt.lng.toFixed(5)})["route"="bicycle"];way(r);` +
       `);out body geom qt;`;
 
     let elements = null;
@@ -4379,112 +4377,125 @@
     if (!elements || elements.length === 0) return null;
 
     const nationalWayIds = new Set();
-    const cycleNodes = [];
-    const waterNodes = [];
+    const riverSegments = [];
+    const pathWays = [];
 
     for (const el of elements) {
       if (el.type === "relation" && Array.isArray(el.members)) {
         el.members.forEach((m) => {
           if (m.type === "way" && m.ref) nationalWayIds.add(m.ref);
         });
+      } else if (el.type === "way" && Array.isArray(el.geometry) && el.geometry.length >= 2) {
+        const tags = el.tags || {};
+        if (tags.waterway && /^(river|stream|canal)$/.test(tags.waterway)) {
+          for (let i = 1; i < el.geometry.length; i++) {
+            const g0 = el.geometry[i - 1], g1 = el.geometry[i];
+            if (typeof g0.lat === "number" && typeof g1.lat === "number") {
+              riverSegments.push({ aLat: g0.lat, aLng: g0.lon, bLat: g1.lat, bLng: g1.lon });
+            }
+          }
+        } else if (tags.highway && /^(cycleway|path|track|footway)$/.test(tags.highway)) {
+          if (tags.bicycle === "no" || tags.bicycle === "private") continue;
+          pathWays.push(el);
+        }
       }
     }
 
-    for (const el of elements) {
-      if (el.type !== "way" || !Array.isArray(el.geometry) || el.geometry.length === 0) continue;
-      const tags = el.tags || {};
-      const isWater = !!(tags.waterway && /^(river|stream|canal)$/.test(tags.waterway));
-      const isNat = nationalWayIds.has(el.id) || tags.network === "ncn" || tags.network === "rcn" || /종주|인증센터/.test(tags.name || "");
-      const isCycle = !isWater && (isNat || tags.highway === "cycleway" || tags.bicycle === "designated" || tags.highway === "path" || tags.highway === "track");
+    function isNearWaterway(lat, lng, maxMeters = 75) {
+      for (let i = 0; i < riverSegments.length; i++) {
+        const s = riverSegments[i];
+        if (Math.abs(s.aLat - lat) > 0.002 && Math.abs(s.bLat - lat) > 0.002) continue;
+        if (Math.abs(s.aLng - lng) > 0.0025 && Math.abs(s.bLng - lng) > 0.0025) continue;
+        if (pointToSegmentMeters(lat, lng, s.aLat, s.aLng, s.bLat, s.bLng) <= maxMeters) {
+          return true;
+        }
+      }
+      return false;
+    }
 
-      for (let i = 0; i < el.geometry.length; i++) {
-        const g = el.geometry[i];
+    const waterfrontNodes = [];
+    for (const way of pathWays) {
+      const tags = way.tags || {};
+      const isNat = nationalWayIds.has(way.id) || tags.network === "ncn" || tags.network === "rcn" || /종주|인증센터/.test(tags.name || "");
+      const hasRiverName = /천|강|수변|제방|둔치/.test(tags.name || "");
+      const isExplicitCycle = (tags.highway === "cycleway" || tags.bicycle === "designated");
+
+      for (let i = 0; i < way.geometry.length; i++) {
+        const g = way.geometry[i];
         if (typeof g.lat !== "number" || typeof g.lon !== "number") continue;
-        if (isCycle) {
-          cycleNodes.push({ lat: g.lat, lng: g.lon, isNat, isCycle: true });
-        } else if (isWater) {
-          waterNodes.push({ lat: g.lat, lng: g.lon, isNat: false, isCycle: false });
-        }
+        const nearRiver = hasRiverName || isNearWaterway(g.lat, g.lon, 75);
+        // 실제 하천 수로(75m 이내) 수변길 또는 국토종주 노선만 앵커 후보로 인정
+        if (!isNat && !nearRiver) continue;
+
+        waterfrontNodes.push({
+          lat: g.lat,
+          lng: g.lon,
+          isNat,
+          isExplicitCycle
+        });
       }
     }
 
-    if (cycleNodes.length === 0 && waterNodes.length === 0) return null;
+    if (waterfrontNodes.length === 0) return null;
 
-    function snapToCycleNode(lat, lng, maxSnapKm = 0.095) {
-      let best = null;
-      let bestD = maxSnapKm;
-      for (let i = 0; i < cycleNodes.length; i++) {
-        const cn = cycleNodes[i];
-        const d = haversineKm(lat, lng, cn.lat, cn.lng);
-        if (d < bestD) {
-          bestD = d;
-          best = cn;
-        }
-      }
-      return best ? { lat: best.lat, lng: best.lng } : { lat, lng };
-    }
-
-    const allPool = cycleNodes.length > 0 ? [...cycleNodes, ...waterNodes] : waterNodes;
-
-    function pickBestSpineNode(refPt, towardPt, maxRadiusKm, isEndpoint) {
+    function pickBestBanksNear(targetPt, towardPt) {
       let minExistingDistKm = Infinity;
-      let bestCandidate = null;
-      let bestScore = Infinity;
+      const scored = [];
 
-      for (let i = 0; i < allPool.length; i++) {
-        const nd = allPool[i];
-        const dKm = haversineKm(refPt.lat, refPt.lng, nd.lat, nd.lng);
+      for (let i = 0; i < waterfrontNodes.length; i++) {
+        const nd = waterfrontNodes[i];
+        const dKm = haversineKm(targetPt.lat, targetPt.lng, nd.lat, nd.lng);
         if (dKm < minExistingDistKm) minExistingDistKm = dKm;
-        if (dKm > maxRadiusKm) continue;
+        if (dKm > 1.5) continue;
 
-        const towardDistKm = towardPt ? haversineKm(nd.lat, nd.lng, towardPt.lat, towardPt.lng) : 0;
-        const reversePenalty = towardPt ? Math.max(0, towardDistKm - directDistKm) * 1.5 : 0;
-        const typeWeight = (preferNational && nd.isNat) ? 0.80 : (nd.isCycle ? 0.88 : 1.0);
+        const towardDistKm = haversineKm(nd.lat, nd.lng, towardPt.lat, towardPt.lng);
+        // 목적지 반대 방향으로 돌아가는 지점은 강하게 감점해 최단 합류점 선택
+        const reversePenalty = Math.max(0, towardDistKm - directDistKm) * 1.8;
+        const typeWeight = (preferNational && nd.isNat) ? 0.85 : (nd.isExplicitCycle ? 0.90 : 0.95);
         const score = (dKm + reversePenalty) * typeWeight;
+        scored.push({ lat: nd.lat, lng: nd.lng, distKm: dKm, score });
+      }
 
-        if (score < bestScore) {
-          bestScore = score;
-          bestCandidate = nd;
+      if (minExistingDistKm <= 0.045 || scored.length === 0) {
+        return { primary: null, alt: null };
+      }
+
+      scored.sort((a, b) => a.score - b.score);
+      const primary = { lat: scored[0].lat, lng: scored[0].lng };
+
+      let alt = null;
+      for (let k = 1; k < scored.length; k++) {
+        const sepM = haversineKm(primary.lat, primary.lng, scored[k].lat, scored[k].lng) * 1000;
+        if (sepM >= 70 && scored[k].distKm <= scored[0].distKm + 0.35) {
+          alt = { lat: scored[k].lat, lng: scored[k].lng };
+          break;
         }
       }
-
-      if (isEndpoint && minExistingDistKm <= 0.05) return null;
-      if (!bestCandidate) return null;
-      return snapToCycleNode(bestCandidate.lat, bestCandidate.lng, 0.095);
+      return { primary, alt };
     }
 
-    const entryAnchor = pickBestSpineNode(originPt, destPt, 1.7, true);
-    const exitAnchor = pickBestSpineNode(destPt, originPt, 1.7, true);
-    const midAnchor1 = directDistKm >= 2.5 ? pickBestSpineNode(p33, destPt, midRadiusM / 1000, false) : null;
-    const midAnchor2 = directDistKm >= 4.5 ? pickBestSpineNode(p66, destPt, midRadiusM / 1000, false) : null;
+    const entryBanks = pickBestBanksNear(originPt, destPt);
+    const exitBanks = pickBestBanksNear(destPt, originPt);
+    if (!entryBanks.primary && !exitBanks.primary) return null;
 
-    const multiPts = [originPt];
-    [entryAnchor, midAnchor1, midAnchor2, exitAnchor].forEach((pt) => {
-      if (!pt) return;
-      const prev = multiPts[multiPts.length - 1];
-      if (haversineKm(prev.lat, prev.lng, pt.lat, pt.lng) < 0.22) return;
-      if (haversineKm(pt.lat, pt.lng, destPt.lat, destPt.lng) < 0.15) return;
-      multiPts.push(pt);
-    });
-    multiPts.push(destPt);
-
-    const entryExitPts = [originPt];
-    if (entryAnchor && haversineKm(originPt.lat, originPt.lng, entryAnchor.lat, entryAnchor.lng) >= 0.08) {
-      entryExitPts.push(entryAnchor);
-    }
-    if (exitAnchor) {
-      const last = entryExitPts[entryExitPts.length - 1];
-      if (haversineKm(last.lat, last.lng, exitAnchor.lat, exitAnchor.lng) >= 0.22) {
-        entryExitPts.push(exitAnchor);
+    function buildPair(entryPt, exitPt) {
+      const pts = [originPt];
+      if (entryPt) pts.push(entryPt);
+      if (exitPt) {
+        const last = pts[pts.length - 1];
+        if (haversineKm(last.lat, last.lng, exitPt.lat, exitPt.lng) >= 0.2) {
+          pts.push(exitPt);
+        }
       }
+      pts.push(destPt);
+      return pts.length >= 3 ? pts : null;
     }
-    entryExitPts.push(destPt);
 
-    if (multiPts.length < 3 && entryExitPts.length < 3) return null;
-    return {
-      multiPts: multiPts.length >= 3 ? multiPts : null,
-      entryExitPts: entryExitPts.length >= 3 ? entryExitPts : null
-    };
+    const primaryPts = buildPair(entryBanks.primary, exitBanks.primary);
+    const altPts = entryBanks.alt ? buildPair(entryBanks.alt, exitBanks.primary) : null;
+    if (!primaryPts && !altPts) return null;
+
+    return { primaryPts, altPts };
   }
 
   function classifyBrouterWayTags(wayTagsStr, profileHint = "bicycle") {
@@ -4501,9 +4512,12 @@
       }
     }
     if (/highway=(footway|pedestrian)/.test(t)) {
+      if (/bicycle=(yes|permissive|official|designated)|tunnel=|covered=yes|layer=-1/.test(t)) {
+        return { offsetM: 0, kind: "bikepath" };
+      }
       return { offsetM: 0.5, kind: "crosswalk" };
     }
-    if (/highway=service/.test(t) && /motor_vehicle=(no|private)/.test(t)) {
+    if (/highway=service/.test(t) && /motor_vehicle=(no|private)|tunnel=|covered=yes|layer=-1/.test(t)) {
       return { offsetM: 0, kind: "bikepath" };
     }
     if (/cycleway(:(left|right|both))?=(lane|shared_lane)/.test(t)) {
@@ -4920,7 +4934,7 @@
   }
 
   // =========================================================================
-  // 통합 자전거 경로 탐색 엔진 (ver.4 · 대책 A: 연속 하천 수로 앵커 + 도심 인도 페널티 + 비국토종주 모드 A/B)
+  // 통합 자전거 경로 탐색 엔진 (ver.5: 다리 밑 통과 최우선 + 최단 하천 합류 + 불필요한 우회 방지)
   // =========================================================================
   async function fetchKakaoStyleBikeRoutes(name, allPts, options = null) {
     const opts = options || (typeof explorerBikeOptions === "object" ? explorerBikeOptions : { preferBikeRoad: true, avoidStairs: true, preferFlat: false });
@@ -4950,8 +4964,8 @@
         : Promise.resolve(null)
     ]);
 
-    const multiAnchoredPts = anchorBundle ? anchorBundle.multiPts : null;
-    const entryExitPts = anchorBundle ? anchorBundle.entryExitPts : null;
+    const primaryAnchoredPts = anchorBundle ? anchorBundle.primaryPts : null;
+    const altAnchoredPts = anchorBundle ? anchorBundle.altPts : null;
 
     const natProf = profiles.natId || "safety";
     const urbProf = profiles.urbId || "trekking-nosteps";
@@ -4959,9 +4973,9 @@
     const brouterBigProf = "fastbike-lowtraffic";
 
     const [
-      bNatMulti0,
-      bNatMulti1,
-      bNatEntryExit0,
+      bNatPrimary0,
+      bNatPrimary1,
+      bNatAlt0,
       bNatDirect0,
       bNatDirect1,
       bSafety0,
@@ -4970,9 +4984,9 @@
       bShort0,
       bBig0
     ] = await Promise.all([
-      multiAnchoredPts ? fetchBrouterGeoJson(multiAnchoredPts, natProf, 0, 4800) : Promise.resolve(null),
-      multiAnchoredPts ? fetchBrouterGeoJson(multiAnchoredPts, natProf, 1, 4800) : Promise.resolve(null),
-      entryExitPts ? fetchBrouterGeoJson(entryExitPts, natProf, 0, 4800) : Promise.resolve(null),
+      primaryAnchoredPts ? fetchBrouterGeoJson(primaryAnchoredPts, natProf, 0, 4800) : Promise.resolve(null),
+      primaryAnchoredPts ? fetchBrouterGeoJson(primaryAnchoredPts, natProf, 1, 4800) : Promise.resolve(null),
+      altAnchoredPts ? fetchBrouterGeoJson(altAnchoredPts, natProf, 0, 4800) : Promise.resolve(null),
       fetchBrouterGeoJson(allPts, natProf, 0, 4800),
       fetchBrouterGeoJson(allPts, natProf, 1, 4800),
       fetchBrouterGeoJson(allPts, "safety", 0, 4800),
@@ -4982,12 +4996,12 @@
       fetchBrouterGeoJson(allPts, brouterBigProf, 0, 4800)
     ]);
 
-    const firstValidBrouter = bNatMulti0 || bNatEntryExit0 || bNatDirect0 || bUrbanSafe0 || bSafety0 || bShort0 || bBig0;
+    const firstValidBrouter = bNatPrimary0 || bNatAlt0 || bNatDirect0 || bUrbanSafe0 || bSafety0 || bShort0 || bBig0;
     if (firstValidBrouter) {
       const riverPool = [];
-      if (bNatMulti0) riverPool.push({ cand: parseBrouterCandidate(bNatMulti0, name, "추천", "하천·국토종주 연속 연결", fallbackPath, "bicycle", "🏅 국토종주·하천길"), isAnchored: true });
-      if (bNatMulti1) riverPool.push({ cand: parseBrouterCandidate(bNatMulti1, name, "추천", "하천·국토종주 연속 연결", fallbackPath, "bicycle", "🏅 국토종주·하천길"), isAnchored: true });
-      if (bNatEntryExit0) riverPool.push({ cand: parseBrouterCandidate(bNatEntryExit0, name, "추천", "하천 진입·진출 연결", fallbackPath, "bicycle", "🏅 국토종주·하천길"), isAnchored: true });
+      if (bNatPrimary0) riverPool.push({ cand: parseBrouterCandidate(bNatPrimary0, name, "추천", "하천·국토종주 최단연결", fallbackPath, "bicycle", "🏅 국토종주·하천길"), isAnchored: true });
+      if (bNatPrimary1) riverPool.push({ cand: parseBrouterCandidate(bNatPrimary1, name, "추천", "하천·국토종주 대안", fallbackPath, "bicycle", "🏅 국토종주·하천길"), isAnchored: true });
+      if (bNatAlt0) riverPool.push({ cand: parseBrouterCandidate(bNatAlt0, name, "추천", "하천 반대편 둔치 연결", fallbackPath, "bicycle", "🏅 국토종주·하천길"), isAnchored: true });
       if (bNatDirect0) riverPool.push({ cand: parseBrouterCandidate(bNatDirect0, name, "추천", "국토종주·하천길 우선", fallbackPath, "bicycle", "🚴 하천·자전거길 우선"), isAnchored: false });
       if (bNatDirect1) riverPool.push({ cand: parseBrouterCandidate(bNatDirect1, name, "추천", "국토종주·하천길 대안", fallbackPath, "bicycle", "🚴 하천·자전거길 우선"), isAnchored: false });
       if (bSafety0) riverPool.push({ cand: parseBrouterCandidate(bSafety0, name, "추천", "안전 자전거길 우선", fallbackPath, "bicycle", "🚴 안전 자전거길"), isAnchored: false });
@@ -5005,7 +5019,8 @@
       if (urbanCand0) refDists.push(urbanCand0.distKm);
       riverPool.forEach((r) => refDists.push(r.cand.distKm));
       const minDirectDistKm = Math.max(0.1, Math.min(...refDists));
-      const maxAllowedRiverDistKm = minDirectDistKm * 1.7;
+      // 불필요한 원거리 우회 방지 상한선 (최단 대비 1.45배 초과 후보 배제)
+      const maxAllowedRiverDistKm = minDirectDistKm * 1.45;
 
       const withinDetourPool = riverPool.filter((r) => r.cand.distKm <= maxAllowedRiverDistKm);
 
@@ -5020,9 +5035,7 @@
           let bestItem = targetPool[0];
           for (const item of targetPool) {
             const pctDiff = item.cand.bikeRoadPct - bestItem.cand.bikeRoadPct;
-            if (pctDiff > 2 || (Math.abs(pctDiff) <= 2 && item.isAnchored && !bestItem.isAnchored)) {
-              bestItem = item;
-            } else if (Math.abs(pctDiff) <= 2 && item.isAnchored === bestItem.isAnchored && item.cand.distKm < bestItem.cand.distKm) {
+            if (pctDiff > 2 || (Math.abs(pctDiff) <= 2 && item.cand.distKm < bestItem.cand.distKm - 0.08)) {
               bestItem = item;
             }
           }
@@ -5039,7 +5052,7 @@
         let bestRiverItem = null;
         for (const item of withinDetourPool) {
           if (!bestRiverItem || item.cand.bikeRoadPct > bestRiverItem.cand.bikeRoadPct ||
-             (item.cand.bikeRoadPct === bestRiverItem.cand.bikeRoadPct && item.isAnchored && !bestRiverItem.isAnchored)) {
+             (item.cand.bikeRoadPct === bestRiverItem.cand.bikeRoadPct && item.cand.distKm < bestRiverItem.cand.distKm)) {
             bestRiverItem = item;
           }
         }
