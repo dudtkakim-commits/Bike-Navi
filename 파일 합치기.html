@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Bike Navi 파일 합치기 도구</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #162033;
+      --card-sub: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      padding: 16px 14px 44px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1.5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .header p {
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    /* 실행 환경 경고 배너 */
+    .env-notice {
+      display: none;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      color: #fef3c7;
+      line-height: 1.5;
+    }
+
+    /* 인라인 상태 알림 배너 */
+    .toast-box {
+      display: none;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1.5px solid var(--blue);
+      background: rgba(2, 132, 199, 0.24);
+      color: #e0f2fe;
+      line-height: 1.45;
+    }
+    .toast-box.ok {
+      border-color: var(--green);
+      background: rgba(22, 163, 74, 0.24);
+      color: #dcfce7;
+    }
+    .toast-box.warn {
+      border-color: var(--amber);
+      background: rgba(217, 119, 6, 0.24);
+      color: #fef3c7;
+    }
+    .toast-box.err {
+      border-color: var(--red);
+      background: rgba(220, 38, 38, 0.24);
+      color: #fee2e2;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 3개 한 번에 선택 버튼 */
+    .multi-pick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 13px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1.5px dashed var(--blue);
+      color: #7dd3fc;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 개별 선택 슬롯 */
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-sub);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .slot-item.loaded {
+      border-color: var(--green);
+      background: rgba(20, 83, 45, 0.28);
+    }
+    .slot-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .slot-badge {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .slot-item.loaded .slot-badge {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--green);
+      color: #86efac;
+    }
+    .slot-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .slot-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .slot-action {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+      background: rgba(2, 132, 199, 0.25);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .slot-item.loaded .slot-action {
+      color: #86efac;
+      background: rgba(22, 163, 74, 0.25);
+      border-color: rgba(74, 222, 128, 0.55);
+    }
+
+    /* 액션 버튼 */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 10px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-reset {
+      background: #334155;
+      border: 1px solid #475569;
+    }
+    .btn-merge {
+      background: #16a34a;
+      border: 1.5px solid #86efac;
+    }
+    .btn-merge:disabled, .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 검증 결과 박스 */
+    .result-box {
+      display: none;
+      background: var(--card-sub);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .result-box.ok { border-color: var(--green); }
+    .result-box.fail { border-color: var(--red); }
+    .result-head {
+      font-size: 14.5px;
+      font-weight: 900;
+    }
+    .result-box.ok .result-head { color: #4ade80; }
+    .result-box.fail .result-head { color: #f87171; }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .stat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    /* 저장 액션 영역 */
+    .save-actions {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .btn-dl-primary {
+      width: 100%;
+      background: #0284c7;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 11px;
+      padding: 13px 12px;
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 900;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-dl-share {
+      width: 100%;
+      background: #7c3aed;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 11px;
+      padding: 12px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-dl-share.unsupported {
+      background: #334155;
+      border-color: #475569;
+      color: #94a3b8;
+    }
+    .save-sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-dl-sub {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 11px 8px;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* GitHub 바로 업로드 섹션 */
+    .gh-card {
+      background: linear-gradient(180deg, #162033, #111a2e);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gh-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .field input {
+      width: 100%;
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 10px 10px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--blue);
+    }
+    .btn-gh-push {
+      width: 100%;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 13px 12px;
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .gh-status {
+      display: none;
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+    .gh-status a {
+      color: #38bdf8;
+      font-weight: 800;
+    }
+    .mini-note {
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>🚴 Bike Navi 파일 합치기 도구</h1>
+      <p>3개의 .txt 파일을 깨짐 없이 합쳐 <b>다운로드</b> 또는 <b>GitHub 바로 업로드</b>합니다.</p>
+    </div>
+
+    <!-- 실행 환경 감지 배너 -->
+    <div id="env-notice" class="env-notice"></div>
+
+    <!-- 인라인 알림 박스 -->
+    <div id="toast-box" class="toast-box"></div>
+
+    <!-- 1단계: 파일 선택 및 합치기 -->
+    <div class="card">
+      <div class="card-title">
+        <span>1단계. 3개 파일 선택</span>
+        <span id="loaded-count" style="font-size:12px; color:#38bdf8;">0 / 3 선택됨</span>
+      </div>
+
+      <label class="multi-pick-btn">
+        📂 3개 파일 한 번에 선택하기 (자동 순서 정렬)
+        <input id="input-multi" type="file" accept=".txt,.html,text/plain" multiple style="display:none" />
+      </label>
+
+      <div class="slot-list">
+        <label id="slot-0" class="slot-item">
+          <div class="slot-left">
+            <span class="slot-badge">1/3</span>
+            <div class="slot-info">
+              <div id="name-0" class="slot-name">bike_navi_part1.txt 선택</div>
+              <div id="meta-0" class="slot-meta">HTML · CSS 파일</div>
+            </div>
+          </div>
+          <span id="act-0" class="slot-action">선택</span>
+          <input id="input-0" type="file" accept=".txt,.html,text/plain" style="display:none" />
+        </label>
+
+        <label id="slot-1" class="slot-item">
+          <div class="slot-left">
+            <span class="slot-badge">2/3</span>
+            <div class="slot-info">
+              <div id="name-1" class="slot-name">bike_navi_part2.txt 선택</div>
+              <div id="meta-1" class="slot-meta">JS 전반부 파일</div>
+            </div>
+          </div>
+          <span id="act-1" class="slot-action">선택</span>
+          <input id="input-1" type="file" accept=".txt,.html,text/plain" style="display:none" />
+        </label>
+
+        <label id="slot-2" class="slot-item">
+          <div class="slot-left">
+            <span class="slot-badge">3/3</span>
+            <div class="slot-info">
+              <div id="name-2" class="slot-name">bike_navi_part3.txt 선택</div>
+              <div id="meta-2" class="slot-meta">JS 후반부 · 끝 파일</div>
+            </div>
+          </div>
+          <span id="act-2" class="slot-action">선택</span>
+          <input id="input-2" type="file" accept=".txt,.html,text/plain" style="display:none" />
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-reset" onclick="resetAll()">초기화</button>
+        <button type="button" id="btn-merge" class="btn btn-merge" onclick="mergeAndValidate()" disabled>
+          ✅ 합치기 + 검사 실행
+        </button>
+      </div>
+
+      <!-- 검증 결과 + 다운로드 버튼들 -->
+      <div id="result-box" class="result-box">
+        <div id="result-head" class="result-head"></div>
+        <ul id="check-list" class="check-list"></ul>
+        <div id="stat-chips" class="stat-chips"></div>
+
+        <div id="save-actions" class="save-actions">
+          <a id="direct-download-link" class="btn-dl-primary" download="Bike Navi.html" href="#">
+            📥 Bike Navi.html 다운로드 (Chrome 전용)
+          </a>
+
+          <button type="button" id="btn-share-file" class="btn-dl-share" onclick="shareIndexHtmlFile()">
+            📤 파일로 내보내기 / 내 파일에 저장
+          </button>
+
+          <div class="save-sub-grid">
+            <a id="dataurl-download-link" class="btn-dl-sub" download="Bike Navi.html" href="#">
+              🔗 대체 다운로드
+            </a>
+            <button type="button" class="btn-dl-sub" onclick="copyMergedHtml()">
+              📋 전체 코드 복사
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2단계: 다운로드 없이 GitHub 바로 업로드 -->
+    <div class="gh-card">
+      <div class="card-title">
+        <span>🚀 다운로드 없이 GitHub 바로 업로드</span>
+        <span style="font-size:11px; color:#86efac;">미리보기/모바일 가능</span>
+      </div>
+      <div class="mini-note">
+        다운로드 버튼이 차단된 환경(미리보기 창 등)에서도 <b>합치기 완료 후 아래 버튼 한 번</b>으로 본인 GitHub의 HTML 파일을 바로 교체할 수 있습니다. (입력값은 내 브라우저에만 저장됨)
+      </div>
+
+      <div class="gh-grid-2">
+        <div class="field">
+          <label for="gh-owner">GitHub 아이디</label>
+          <input id="gh-owner" type="text" value="dudtkakim-commits" placeholder="예: dudtkakim-commits" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="gh-repo">저장소 이름</label>
+          <input id="gh-repo" type="text" value="Bike-Navi" placeholder="예: Bike-Navi" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="gh-grid-2">
+        <div class="field">
+          <label for="gh-path">업로드 파일명</label>
+          <input id="gh-path" type="text" value="Bike Navi.html" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="gh-branch">브랜치</label>
+          <input id="gh-branch" type="text" value="main" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="gh-token">GitHub 토큰 (ghp_... / repo 권한)</label>
+        <input id="gh-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+      </div>
+
+      <button type="button" id="btn-gh-push" class="btn-gh-push" onclick="uploadMergedToGitHub()" disabled>
+        🚀 합친 파일 → GitHub 바로 업로드
+      </button>
+
+      <div id="gh-status" class="gh-status"></div>
+    </div>
+  </div>
+
+  <script>
+    const KEY_GH_CFG = "bikenavi_merger_gh_cfg_v1";
+    const parts = [null, null, null];
+    let lastMergedContent = "";
+    let lastMergedValid = false;
+    let activeBlobUrl = null;
+    let toastTimer = null;
+    let isBlockedPreviewEnv = false;
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      box.textContent = msg;
+      box.className = "toast-box" + (type !== "info" ? " " + type : "");
+      box.style.display = "block";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.style.display = "none";
+      }, 6000);
+    }
+
+    (function detectExecutionEnv() {
+      const notice = document.getElementById("env-notice");
+      const inIframe = (window.self !== window.top);
+      const proto = location.protocol || "";
+      isBlockedPreviewEnv = inIframe;
+
+      if (inIframe) {
+        notice.innerHTML =
+          "⚠️ <b>현재 '미리보기 창(Preview)' 안에서 실행 중입니다.</b><br>" +
+          "미리보기 창은 보안 정책상 <b>다운로드·파일 내보내기 버튼이 브라우저에서 자동 차단</b>됩니다.<br>" +
+          "👉 <b>해결 방법 1 (가장 빠름):</b> 합치기 후 아래 <b>[🚀 GitHub 바로 업로드]</b> 사용<br>" +
+          "👉 <b>해결 방법 2:</b> 이 <code>merger.html</code>을 GitHub에 1회 올려두고 <b>Chrome 주소창(<code>https://...</code>)</b>에서 직접 열기";
+        notice.style.display = "block";
+      } else if (proto === "file:" || proto === "content:") {
+        notice.innerHTML =
+          "💡 로컬 파일(<code>" + proto + "</code>)로 실행 중입니다. 다운로드가 안 되면 아래 <b>[🚀 GitHub 바로 업로드]</b>를 사용하거나, 이 파일을 GitHub Pages(<code>https://...</code>)에 올려 Chrome에서 열어주세요.";
+        notice.style.display = "block";
+      }
+    })();
+
+    function getTargetOutputFileName() {
+      const raw = (document.getElementById("gh-path")?.value || "").trim().replace(/^\/+/, "");
+      return raw || "Bike Navi.html";
+    }
+
+    function loadGhConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY_GH_CFG) || "null");
+        if (!saved) return;
+        if (saved.owner) document.getElementById("gh-owner").value = saved.owner;
+        if (saved.repo) document.getElementById("gh-repo").value = saved.repo;
+        if (saved.path) document.getElementById("gh-path").value = saved.path;
+        if (saved.branch) document.getElementById("gh-branch").value = saved.branch;
+        if (saved.token) document.getElementById("gh-token").value = saved.token;
+      } catch (_) {}
+    }
+
+    function saveGhConfig() {
+      try {
+        localStorage.setItem(KEY_GH_CFG, JSON.stringify({
+          owner: document.getElementById("gh-owner").value.trim(),
+          repo: document.getElementById("gh-repo").value.trim(),
+          path: getTargetOutputFileName(),
+          branch: document.getElementById("gh-branch").value.trim() || "main",
+          token: document.getElementById("gh-token").value.trim()
+        }));
+      } catch (_) {}
+    }
+
+    ["gh-owner", "gh-repo", "gh-path", "gh-branch", "gh-token"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => {
+        saveGhConfig();
+        if (lastMergedValid && lastMergedContent) prepareDownloadLinks(lastMergedContent);
+      });
+    });
+    loadGhConfig();
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      const chunkSize = 8192;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, chunk);
+      }
+      return btoa(binary);
+    }
+
+    async function readAndCleanTextFile(file) {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let encoding = "utf-8";
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        encoding = "utf-16le";
+      } else if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        encoding = "utf-16be";
+      }
+      const raw = new TextDecoder(encoding).decode(buf);
+      return raw
+        .replace(/^\uFEFF/, "")
+        .replace(/\u0000/g, "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n");
+    }
+
+    function updateSlotUI(idx) {
+      const slot = document.getElementById(`slot-${idx}`);
+      const nameEl = document.getElementById(`name-${idx}`);
+      const metaEl = document.getElementById(`meta-${idx}`);
+      const actEl = document.getElementById(`act-${idx}`);
+      const p = parts[idx];
+
+      if (p) {
+        slot.classList.add("loaded");
+        nameEl.textContent = p.name;
+        metaEl.textContent = `${(p.bytes / 1024).toFixed(1)} KB · ${p.lines}줄`;
+        actEl.textContent = "변경";
+      } else {
+        slot.classList.remove("loaded");
+        const defaults = [
+          ["bike_navi_part1.txt 선택", "HTML · CSS 파일"],
+          ["bike_navi_part2.txt 선택", "JS 전반부 파일"],
+          ["bike_navi_part3.txt 선택", "JS 후반부 · 끝 파일"]
+        ];
+        nameEl.textContent = defaults[idx][0];
+        metaEl.textContent = defaults[idx][1];
+        actEl.textContent = "선택";
+      }
+
+      const count = parts.filter(Boolean).length;
+      document.getElementById("loaded-count").textContent = `${count} / 3 선택됨`;
+      document.getElementById("btn-merge").disabled = (count < 3);
+    }
+
+    async function loadFileToSlot(idx, file) {
+      if (!file) return;
+      try {
+        const text = await readAndCleanTextFile(file);
+        const lineCount = text.split("\n").length;
+        parts[idx] = {
+          name: file.name,
+          text,
+          bytes: new Blob([text]).size,
+          lines: lineCount
+        };
+        updateSlotUI(idx);
+      } catch (err) {
+        showToast("파일 읽기 오류: " + (err && err.message ? err.message : String(err)), "err");
+      }
+    }
+
+    for (let i = 0; i < 3; i++) {
+      document.getElementById(`input-${i}`).addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) loadFileToSlot(i, file);
+        e.target.value = "";
+      });
+    }
+
+    document.getElementById("input-multi").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length === 0) return;
+
+      const remaining = [];
+      for (const f of files) {
+        const lower = f.name.toLowerCase();
+        if (/part\s*1|[^0-9]1\.txt$/i.test(lower)) {
+          await loadFileToSlot(0, f);
+        } else if (/part\s*2|[^0-9]2\.txt$/i.test(lower)) {
+          await loadFileToSlot(1, f);
+        } else if (/part\s*3|[^0-9]3\.txt$/i.test(lower)) {
+          await loadFileToSlot(2, f);
+        } else {
+          remaining.push(f);
+        }
+      }
+
+      remaining.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+      for (const f of remaining) {
+        const emptyIdx = parts.findIndex((p) => !p);
+        if (emptyIdx >= 0) await loadFileToSlot(emptyIdx, f);
+      }
+    });
+
+    function validateMergedHtml(html) {
+      const checks = [];
+      const trimmed = html.trim();
+
+      const hasDoctype = /^<!doctype html>/i.test(trimmed);
+      checks.push({ ok: hasDoctype, msg: hasDoctype ? "시작 태그 정상 (<!DOCTYPE html>)" : "시작 태그 오류: 1/3 파일이 맞는지 확인하세요." });
+
+      const hasEndHtml = /<\/html>\s*$/i.test(trimmed);
+      checks.push({ ok: hasEndHtml, msg: hasEndHtml ? "종료 태그 정상 (</html>)" : "종료 태그 누락: 3/3 파일이 끝까지 저장됐는지 확인하세요." });
+
+      const openScripts = (html.match(/<script\b[^>]*>/gi) || []).length;
+      const closeScripts = (html.match(new RegExp("</scr" + "ipt>", "gi")) || []).length;
+      const scriptMatch = openScripts > 0 && openScripts === closeScripts;
+      checks.push({
+        ok: scriptMatch,
+        msg: scriptMatch ? `스크립트 태그 짝 정상 (${openScripts}개)` : `스크립트 태그 불일치 (열림 ${openScripts} / 닫힘 ${closeScripts})`
+      });
+
+      let jsSyntaxOk = true;
+      let jsErrorMsg = "";
+      const scriptRegex = new RegExp("<script\\b([^>]*)>([\\s\\S]*?)</scr" + "ipt>", "gi");
+      let m;
+      while ((m = scriptRegex.exec(html)) !== null) {
+        const attrs = m[1] || "";
+        const code = m[2] || "";
+        if (/\bsrc\s*=/i.test(attrs) || !code.trim()) continue;
+        try {
+          new Function(code);
+        } catch (err) {
+          jsSyntaxOk = false;
+          jsErrorMsg = err.message;
+          break;
+        }
+      }
+      checks.push({
+        ok: jsSyntaxOk,
+        msg: jsSyntaxOk ? "자바스크립트 문법 검사 통과 (에러 없음)" : `JS 문법 오류 발견: ${jsErrorMsg}`
+      });
+
+      return { allOk: checks.every((c) => c.ok), checks };
+    }
+
+    function prepareDownloadLinks(content) {
+      if (activeBlobUrl) {
+        try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+        activeBlobUrl = null;
+      }
+
+      const outName = getTargetOutputFileName();
+      const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+      activeBlobUrl = URL.createObjectURL(blob);
+
+      const directLink = document.getElementById("direct-download-link");
+      directLink.href = activeBlobUrl;
+      directLink.download = outName;
+      directLink.textContent = `📥 ${outName} 다운로드 (Chrome 전용)`;
+
+      const dataLink = document.getElementById("dataurl-download-link");
+      try {
+        dataLink.href = "data:application/octet-stream;base64," + utf8ToBase64(content);
+        dataLink.download = outName;
+      } catch (_) {
+        dataLink.href = activeBlobUrl;
+        dataLink.download = outName;
+      }
+
+      const shareBtn = document.getElementById("btn-share-file");
+      let canFileShare = false;
+      try {
+        const testFile = new File([content], outName, { type: "text/html" });
+        canFileShare = !!(navigator.canShare && navigator.canShare({ files: [testFile] }));
+      } catch (_) {
+        canFileShare = false;
+      }
+
+      if (canFileShare) {
+        shareBtn.classList.remove("unsupported");
+        shareBtn.textContent = `📤 ${outName} 내보내기 / 내 파일에 저장`;
+      } else {
+        shareBtn.classList.add("unsupported");
+        shareBtn.textContent = "📤 파일 내보내기 (현재 미리보기/브라우저 미지원)";
+      }
+    }
+
+    function mergeAndValidate() {
+      if (!parts[0] || !parts[1] || !parts[2]) {
+        showToast("1/3, 2/3, 3/3 파일 3개를 모두 선택해 주세요.", "warn");
+        return;
+      }
+
+      const merged = parts
+        .map((p) => (p.text.endsWith("\n") ? p.text : p.text + "\n"))
+        .join("");
+
+      lastMergedContent = merged;
+      const { allOk, checks } = validateMergedHtml(merged);
+      lastMergedValid = allOk;
+
+      const box = document.getElementById("result-box");
+      const head = document.getElementById("result-head");
+      const list = document.getElementById("check-list");
+      const chips = document.getElementById("stat-chips");
+      const saveActions = document.getElementById("save-actions");
+      const ghPushBtn = document.getElementById("btn-gh-push");
+
+      box.style.display = "flex";
+      box.className = "result-box " + (allOk ? "ok" : "fail");
+      head.textContent = allOk
+        ? "✅ 합치기 및 검증 통과!"
+        : "⚠️ 파일 오류 감지 (순서 또는 파일 손상 확인 필요)";
+
+      list.innerHTML = checks
+        .map((c) => `<li>${c.ok ? "✅" : "❌"} ${c.msg}</li>`)
+        .join("");
+
+      const totalBytes = new Blob([merged]).size;
+      const totalLines = merged.split("\n").length;
+      chips.innerHTML = `
+        <span class="chip">크기: ${(totalBytes / 1024).toFixed(1)} KB</span>
+        <span class="chip">총 줄 수: ${totalLines.toLocaleString()}줄</span>
+        <span class="chip">인코딩: 순수 UTF-8</span>
+      `;
+
+      if (allOk) {
+        prepareDownloadLinks(merged);
+        saveActions.style.display = "flex";
+        ghPushBtn.disabled = false;
+
+        if (isBlockedPreviewEnv) {
+          showToast("✅ 합치기 완료! 현재 미리보기 창에서는 다운로드가 차단되므로 아래 [🚀 GitHub 바로 업로드] 또는 [📋 전체 코드 복사]를 사용하세요.", "warn");
+        } else {
+          showToast(`✅ 합치기 완료! [📥 ${getTargetOutputFileName()} 다운로드] 또는 아래 [🚀 GitHub 바로 업로드]를 눌러주세요.`, "ok");
+        }
+      } else {
+        saveActions.style.display = "none";
+        ghPushBtn.disabled = true;
+        showToast("검증 오류가 발견되었습니다. 파일 순서를 확인해 주세요.", "err");
+      }
+    }
+
+    document.getElementById("direct-download-link").addEventListener("click", (e) => {
+      if (!lastMergedContent) {
+        e.preventDefault();
+        return;
+      }
+      if (isBlockedPreviewEnv) {
+        e.preventDefault();
+        showToast("⚠️ 미리보기 창 보안 정책으로 파일 다운로드가 차단되어 있습니다. 아래 [🚀 GitHub 바로 업로드]를 쓰거나 이 도구를 Chrome(https://)에서 직접 열어주세요.", "warn");
+        return;
+      }
+      showToast(`📥 ${getTargetOutputFileName()} 다운로드를 요청했습니다. Download 폴더를 확인하세요.`, "ok");
+    });
+
+    document.getElementById("dataurl-download-link").addEventListener("click", (e) => {
+      if (!lastMergedContent) {
+        e.preventDefault();
+        return;
+      }
+      if (isBlockedPreviewEnv) {
+        e.preventDefault();
+        showToast("⚠️ 미리보기 창에서는 대체 다운로드도 차단됩니다. 아래 [🚀 GitHub 바로 업로드] 또는 [📋 전체 코드 복사]를 이용해 주세요.", "warn");
+        return;
+      }
+      showToast("🔗 대체 다운로드를 요청했습니다.", "ok");
+    });
+
+    async function shareIndexHtmlFile() {
+      if (!lastMergedContent) return;
+      const outName = getTargetOutputFileName();
+      try {
+        const file = new File([lastMergedContent], outName, { type: "text/html;charset=utf-8" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: outName, files: [file] });
+          showToast("✅ 파일 내보내기 창을 열었습니다.", "ok");
+        } else {
+          showToast("⚠️ 현재 실행 창(미리보기/웹뷰)에서는 파일 내보내기가 차단되어 있습니다. 아래 [🚀 GitHub 바로 업로드]를 이용하세요.", "warn");
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          showToast("파일 내보내기 실패: " + (err.message || "브라우저 제한"), "err");
+        }
+      }
+    }
+
+    function copyMergedHtml() {
+      if (!lastMergedContent) return;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = lastMergedContent;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(`✅ 합쳐진 전체 ${getTargetOutputFileName()} 코드가 클립보드에 복사되었습니다!`, "ok");
+        } else {
+          showToast("클립보드 복사에 실패했습니다.", "err");
+        }
+      } catch (err) {
+        showToast("복사 오류: " + (err && err.message ? err.message : String(err)), "err");
+      }
+    }
+
+    async function uploadMergedToGitHub() {
+      if (!lastMergedValid || !lastMergedContent) {
+        showToast("먼저 3개 파일을 선택하고 [합치기 + 검사 실행]을 완료해 주세요.", "warn");
+        return;
+      }
+
+      const owner = document.getElementById("gh-owner").value.trim();
+      const repo = document.getElementById("gh-repo").value.trim();
+      const path = getTargetOutputFileName();
+      const branch = document.getElementById("gh-branch").value.trim() || "main";
+      const token = document.getElementById("gh-token").value.trim();
+
+      if (!owner || !repo || !token) {
+        showToast("GitHub 아이디, 저장소 이름, 토큰(ghp_...)을 모두 입력해 주세요.", "warn");
+        return;
+      }
+
+      saveGhConfig();
+
+      const pushBtn = document.getElementById("btn-gh-push");
+      const statusEl = document.getElementById("gh-status");
+      pushBtn.disabled = true;
+      pushBtn.textContent = "⏳ GitHub에 업로드 중...";
+      statusEl.style.display = "block";
+      statusEl.textContent = "1/2. 기존 파일 정보(SHA) 확인 중...";
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+      const headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+
+      try {
+        let existingSha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { method: "GET", headers });
+        if (getRes.ok) {
+          const getData = await getRes.json();
+          existingSha = getData && getData.sha ? getData.sha : null;
+        } else if (getRes.status === 401 || getRes.status === 403) {
+          throw new Error("토큰 인증 실패 (토큰 오타 또는 repo 권한 미체크)");
+        } else if (getRes.status !== 404) {
+          const errText = await getRes.text();
+          throw new Error(`조회 실패 (${getRes.status}): ${errText.slice(0, 120)}`);
+        }
+
+        statusEl.textContent = `2/2. 깨끗한 ${path} 업로드(커밋) 중...`;
+        const nowStr = new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 16);
+        const bodyObj = {
+          message: `Update ${path} via Bike Navi Merger (${nowStr} KST)`,
+          content: utf8ToBase64(lastMergedContent),
+          branch: branch
+        };
+        if (existingSha) bodyObj.sha = existingSha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify(bodyObj)
+        });
+
+        const putJson = await putRes.json().catch(() => ({}));
+        if (!putRes.ok) {
+          throw new Error(putJson.message || `업로드 실패 (HTTP ${putRes.status})`);
+        }
+
+        const pagesUrl = `https://${owner}.github.io/${repo}/${encodeURIComponent(path)}`;
+        statusEl.innerHTML =
+          `✅ <b>GitHub 업로드 완료!</b><br>` +
+          `• 파일: <b>${owner}/${repo}/${path}</b> (${branch})<br>` +
+          `• 약 1~2분 뒤 반영 주소: <a href="${pagesUrl}" target="_blank" rel="noopener">${pagesUrl}</a>`;
+        showToast(`🎉 ${path} 파일이 GitHub에 오류 없이 바로 업로드되었습니다!`, "ok");
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        statusEl.innerHTML = `❌ <b>업로드 실패:</b> ${msg}<br><span style="color:#94a3b8;">아이디·저장소명·브랜치(main/master)·토큰(repo 권한)을 확인해 주세요.</span>`;
+        showToast("GitHub 업로드 오류: " + msg, "err");
+      } finally {
+        pushBtn.disabled = false;
+        pushBtn.textContent = "🚀 합친 파일 → GitHub 바로 업로드";
+      }
+    }
+
+    function resetAll() {
+      parts[0] = null; parts[1] = null; parts[2] = null;
+      lastMergedContent = "";
+      lastMergedValid = false;
+      if (activeBlobUrl) {
+        try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+        activeBlobUrl = null;
+      }
+      updateSlotUI(0); updateSlotUI(1); updateSlotUI(2);
+      document.getElementById("result-box").style.display = "none";
+      document.getElementById("save-actions").style.display = "none";
+      document.getElementById("toast-box").style.display = "none";
+      document.getElementById("gh-status").style.display = "none";
+      document.getElementById("btn-gh-push").disabled = true;
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (activeBlobUrl) {
+        try { URL.revokeObjectURL(activeBlobUrl); } catch (_) {}
+      }
+    });
+  </script>
+</body>
+</html>
