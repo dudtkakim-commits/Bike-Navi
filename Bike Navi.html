@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v15 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v16 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -53,7 +53,7 @@
     /* 내 위치 방향 아이콘 (빨강 🔴 · Heart Rate 창 바로 위 중앙고정) */
     .center-rider-marker {
       position: absolute; top: var(--rider-anchor-y, 64%); left: 50%;
-      width: clamp(36px, 9.5vw, 44px); height: clamp(36px, 9.5vw, 44px);
+      width: clamp(18px, 4.75vw, 22px); height: clamp(18px, 4.75vw, 22px);
       transform: translate3d(-50%, -50%, 0) rotate(0deg);
       z-index: 15; pointer-events: none;
       filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.95));
@@ -61,7 +61,7 @@
     }
     .center-pulse {
       position: absolute; top: var(--rider-anchor-y, 64%); left: 50%;
-      width: clamp(48px, 12.5vw, 60px); height: clamp(48px, 12.5vw, 60px);
+      width: clamp(24px, 6.25vw, 30px); height: clamp(24px, 6.25vw, 30px);
       transform: translate3d(-50%, -50%, 0); border-radius: 50%;
       background: rgba(239, 68, 68, 0.24); border: 1.5px solid rgba(239, 68, 68, 0.78);
       z-index: 14; pointer-events: none;
@@ -1621,7 +1621,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver15</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver16</span>
         <button type="button" data-ble-btn="1" id="pill-hr" class="ble-pill" onclick="handleSensorClick('hr')">
           <span id="dot-hr" class="dot"></span>
           <span id="txt-hr">티커핏</span>
@@ -1852,10 +1852,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v15) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v16) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v15</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v16</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -2011,7 +2011,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v15</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v16</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2095,7 +2095,7 @@
 
     <div class="form-section">
       <h3>⚙️ 화면 및 카카오 API 키 설정</h3>
-      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v15</span> (카카오맵 GPX 전용 최적화)</div>
+      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v16</span> (카카오맵 GPX 전용 최적화)</div>
       <button class="action-btn btn-records" style="background:#0284c7;" onclick="requestAppFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
       <div class="search-input-row" style="margin-top:4px;">
         <input id="menu-kakao-key" class="std-input" type="text" placeholder="카카오 JavaScript 앱 키" />
@@ -2105,7 +2105,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v15";
+  const APP_VERSION = "v16";
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -4530,13 +4530,15 @@
     if (routePolyline) { routePolyline.setMap(null); routePolyline = null; }
     if (!mainMap || !Array.isArray(path) || path.length === 0) return;
     const innerColor = isSatelliteOn ? "#38bdf8" : "#0057ff";
+    const outerWeight = isSatelliteOn ? 7 : 14;
+    const innerWeight = isSatelliteOn ? 4.5 : 9;
     routeOutlinePolyline = new kakao.maps.Polyline({
       map: mainMap, path,
-      strokeWeight: 14, strokeColor: "#ffffff", strokeOpacity: 0.96, strokeStyle: "solid", zIndex: 4
+      strokeWeight: outerWeight, strokeColor: "#ffffff", strokeOpacity: 0.96, strokeStyle: "solid", zIndex: 4
     });
     routePolyline = new kakao.maps.Polyline({
       map: mainMap, path,
-      strokeWeight: 9, strokeColor: innerColor, strokeOpacity: 0.98, strokeStyle: "solid", zIndex: 5
+      strokeWeight: innerWeight, strokeColor: innerColor, strokeOpacity: 0.98, strokeStyle: "solid", zIndex: 5
     });
   }
 
