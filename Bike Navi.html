@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v10 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v11 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -1148,6 +1148,27 @@
       vertical-align: middle;
       margin-left: 4px;
     }
+    .main-ver-row {
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: none;
+      margin-top: -2px;
+      margin-bottom: -2px;
+    }
+    .main-ver-pill {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      color: #86efac;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(134, 239, 172, 0.52);
+      border-radius: 999px;
+      padding: 1px 7px;
+      backdrop-filter: blur(3px);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      line-height: 1.3;
+    }
     .turn-guide-card.imminent-mode {
       border-color: #fed7aa;
     }
@@ -1229,55 +1250,48 @@
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72);
     }
     .gpx-mgr-top {
-      padding: 9px 10px;
+      padding: 6px 10px;
       background: #0f172a;
       border-bottom: 1px solid var(--border-solid);
       display: flex;
-      flex-direction: column;
-      gap: 7px;
+      align-items: center;
+      justify-content: space-between;
       flex-shrink: 0;
-    }
-    .gpx-upload-row {
-      display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
-      gap: 7px;
     }
     .gpx-summary-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
       font-size: 12px;
       font-weight: 800;
       color: #cbd5e1;
-      flex-wrap: wrap;
     }
     .gpx-preview-stage {
       position: relative;
-      height: 36%;
-      min-height: 170px;
-      max-height: 280px;
-      border-bottom: 1px solid var(--border-solid);
-      flex-shrink: 0;
+      flex: 1 1 auto;
+      min-height: 220px;
+      border-bottom: 1.5px solid var(--border-solid);
     }
     .gpx-library-scroll {
-      flex: 1;
+      flex: 0 0 auto;
+      max-height: 252px;
       overflow-y: auto;
-      padding: 10px;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       background: var(--bg-dark);
     }
     .gpx-course-card {
       background: var(--bg-card);
       border: 1.3px solid var(--border-solid);
-      border-radius: 12px;
-      padding: 10px 11px;
+      border-radius: 11px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .gpx-course-card.selected {
       border-color: var(--kakao-green);
@@ -1285,49 +1299,68 @@
     }
     .gpx-course-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .gpx-course-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 900;
       color: #ffffff;
-      word-break: break-all;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
     }
     .gpx-course-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #cbd5e1;
+      line-height: 1.25;
     }
     .gpx-course-actions {
-      display: grid;
-      grid-template-columns: 1.4fr 0.65fr;
-      gap: 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
     }
     .gpx-btn-start {
       background: linear-gradient(135deg, #00a859, #008847);
       border: 1.2px solid #86efac;
       color: #ffffff;
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 13px;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
       font-weight: 900;
       cursor: pointer;
+      white-space: nowrap;
+    }
+    .gpx-btn-rename {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1.2px solid rgba(125, 211, 252, 0.6);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
     .gpx-btn-del {
       background: rgba(239, 68, 68, 0.18);
       border: 1.2px solid rgba(248, 113, 113, 0.65);
       color: #fca5a5;
-      border-radius: 9px;
-      padding: 8px 8px;
-      font-size: 12.5px;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
     .wz-toggle-row {
       display: flex;
@@ -1389,7 +1422,7 @@
   <!-- 화면 정중앙 빨간색 경로 이탈 경고 팝업 (GPX 전용) -->
   <div id="offroute-alert-popup" class="offroute-alert-popup" onclick="dismissOffRouteAlert()">
     <div class="offroute-title">⚠️ GPX 경로 이탈</div>
-    <div class="offroute-desc">설정된 GPX 안내 경로를 이탈했습니다.<br>지도의 빨간 GPX 경로선으로 복귀해 주세요.</div>
+    <div class="offroute-desc">설정된 GPX 안내 경로를 이탈했습니다.<br>지도의 녹색 GPX 경로선으로 복귀해 주세요.</div>
     <div id="offroute-countdown" class="offroute-countdown">경로 복귀 대기</div>
   </div>
 
@@ -1405,9 +1438,7 @@
     <div class="top-row">
       <div class="top-left-group">
         <button class="glass-pill" onclick="openMenuView()">☰ 메뉴</button>
-        <button id="btn-main-pick" class="glass-pill" onclick="triggerQuickGpxUpload()">📂 GPX등록</button>
-        <input id="quick-gpx-input" type="file" accept=".gpx" style="display:none" onchange="handleGpxFileUpload(event, true)" />
-        <button class="glass-pill" onclick="openExplorerView()">🗺️ GPX코스</button>
+        <button id="btn-main-pick" class="glass-pill" onclick="openExplorerView()">GPX코스</button>
         <div id="gps-signal-pill" class="gps-signal-pill" title="GPS 수신율">
           <span class="gps-dot"></span>
           <span id="gps-signal-txt">GPS 0%</span>
@@ -1426,6 +1457,10 @@
           <span id="txt-cad">M2Me</span>
         </button>
       </div>
+    </div>
+
+    <div class="main-ver-row">
+      <span id="main-ver-pill" class="main-ver-pill">Ver11</span>
     </div>
 
     <div class="status-banners">
@@ -1647,30 +1682,23 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v10) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v11) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header">
-    <h2 id="explorer-view-title">📂 카카오맵 GPX 코스 관리 <span class="ver-badge">v10</span></h2>
-    <div style="display:flex; gap:6px;">
-      <button class="close-view-btn" style="background:#00a859; border:1px solid #86efac;" onclick="openKakaoMapExternal()">🗺️ 카카오맵 열기</button>
+    <h2 id="explorer-view-title">📂 GPX 코스 관리 <span class="ver-badge">v11</span></h2>
+    <div style="display:flex; gap:5px; align-items:center;">
+      <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center;">
+        + 등록
+        <input type="file" accept=".gpx" style="display:none" onchange="handleGpxFileUpload(event, false)" />
+      </label>
+      <button class="close-view-btn" style="background:#1e293b; border:1px solid #475569;" onclick="openKakaoMapExternal()">🗺️ 카카오맵</button>
       <button class="close-view-btn" onclick="closeExplorerView()">닫기 ✕</button>
     </div>
   </div>
 
   <div class="gpx-mgr-top">
-    <div class="gpx-upload-row">
-      <label class="action-btn btn-go" style="cursor:pointer; background:#00a859; border-color:#86efac; padding:9px 8px; font-size:13px;">
-        📂 GPX 등록 · 바로 안내
-        <input type="file" accept=".gpx" style="display:none" onchange="handleGpxFileUpload(event, true)" />
-      </label>
-      <label class="action-btn btn-finish" style="cursor:pointer; background:#1e293b; padding:9px 8px; font-size:12.5px;">
-        ➕ 목록에만 저장
-        <input type="file" accept=".gpx" style="display:none" onchange="handleGpxFileUpload(event, false)" />
-      </label>
-    </div>
     <div class="gpx-summary-bar">
       <span id="gpx-library-count">등록된 GPX 코스 0개</span>
-      <span style="font-size:11px; color:#86efac;">터치 한 번으로 바로 안내 시작</span>
     </div>
   </div>
 
@@ -1763,7 +1791,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v10</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v11</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -1847,7 +1875,7 @@
 
     <div class="form-section">
       <h3>⚙️ 화면 및 카카오 API 키 설정</h3>
-      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v10</span> (카카오맵 GPX 전용 최적화)</div>
+      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v11</span> (카카오맵 GPX 전용 최적화)</div>
       <button class="action-btn btn-records" style="background:#0284c7;" onclick="requestAppFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
       <div class="search-input-row" style="margin-top:4px;">
         <input id="menu-kakao-key" class="std-input" type="text" placeholder="카카오 JavaScript 앱 키" />
@@ -1857,7 +1885,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v10";
+  const APP_VERSION = "v11";
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -3056,14 +3084,6 @@
   // =========================================================================
   // v10: 카카오맵 GPX 코스 관리(등록/바로 선택) · 국내 교통정보(ITS 공사구간) · 카카오맵 100% 경로 안내
   // =========================================================================
-  function triggerQuickGpxUpload() {
-    const input = document.getElementById("quick-gpx-input");
-    if (input) {
-      input.value = "";
-      input.click();
-    }
-  }
-
   function openKakaoMapExternal() {
     window.open("https://map.kakao.com/", "_blank", "noopener");
   }
@@ -3179,8 +3199,57 @@
     });
 
     let totalKm = 0;
+    let bikeTaggedSegKm = 0;
+    let roadTaggedSegKm = 0;
+    const bikeKwRe = /자전거|cycle|bike|천|강변|수변|종주|둔치|공원길|하천/i;
+    const generalRoadRe = /대로|국도|일반도로|차도|교차로|사거리|삼거리|로\b/i;
+
     for (let i = 1; i < rawTrackPts.length; i++) {
-      totalKm += haversineKm(rawTrackPts[i - 1].lat, rawTrackPts[i - 1].lng, rawTrackPts[i].lat, rawTrackPts[i].lng);
+      const segKm = haversineKm(rawTrackPts[i - 1].lat, rawTrackPts[i - 1].lng, rawTrackPts[i].lat, rawTrackPts[i].lng);
+      totalKm += segKm;
+      const ptText = `${rawTrackPts[i].name || ""} ${rawTrackPts[i].desc || ""}`.trim();
+      if (ptText) {
+        if (bikeKwRe.test(ptText)) bikeTaggedSegKm += segKm;
+        else if (generalRoadRe.test(ptText)) roadTaggedSegKm += segKm;
+      }
+    }
+
+    // GPX <time> 메타 기반 또는 자전거 평균 18km/h 기준 예상시간(분) 산출
+    let estMinutes = Math.max(1, Math.round((totalKm / 18) * 60));
+    const timeNodes = xml.querySelectorAll("trkpt > time, rtept > time");
+    if (timeNodes.length >= 2) {
+      const tStart = Date.parse(timeNodes[0].textContent || "");
+      const tEnd = Date.parse(timeNodes[timeNodes.length - 1].textContent || "");
+      if (!isNaN(tStart) && !isNaN(tEnd) && tEnd > tStart) {
+        const diffMin = Math.round((tEnd - tStart) / 60000);
+        if (diffMin >= 1 && diffMin <= 1440) estMinutes = diffMin;
+      }
+    }
+
+    // 자전거길 점유율(%) 산출 (GPX 포인트/웨이포인트/메타 키워드 기반)
+    const metaDescText = [
+      courseName,
+      xml.querySelector("trk > desc, rte > desc, metadata > desc")?.textContent || "",
+      xml.querySelector("trk > type, rte > type")?.textContent || ""
+    ].join(" ");
+    let bikeRoadPct = null;
+    let bikeRoadEstimated = false;
+    const taggedTotalKm = bikeTaggedSegKm + roadTaggedSegKm;
+    if (taggedTotalKm > 0.05) {
+      bikeRoadPct = Math.min(100, Math.max(0, Math.round((bikeTaggedSegKm / taggedTotalKm) * 100)));
+    } else {
+      let wptBike = 0, wptRoad = 0;
+      wpts.forEach((w) => {
+        const wt = `${w.name || ""} ${w.desc || ""}`;
+        if (bikeKwRe.test(wt)) wptBike++;
+        else if (generalRoadRe.test(wt)) wptRoad++;
+      });
+      if (wptBike + wptRoad > 0) {
+        bikeRoadPct = Math.min(100, Math.max(0, Math.round((wptBike / (wptBike + wptRoad)) * 100)));
+      } else if (bikeKwRe.test(metaDescText)) {
+        bikeRoadPct = 80;
+        bikeRoadEstimated = true;
+      }
     }
 
     const gpxWorkzones = [];
@@ -3216,6 +3285,9 @@
       name: courseName,
       rawTrackPts,
       totalKm: Number(totalKm.toFixed(2)),
+      estMinutes,
+      bikeRoadPct,
+      bikeRoadEstimated,
       pointCount: rawTrackPts.length,
       annotatedWaypoints,
       gpxWorkzones
@@ -3240,6 +3312,9 @@
           id: Date.now(),
           name: parsed.name,
           totalKm: parsed.totalKm,
+          estMinutes: parsed.estMinutes,
+          bikeRoadPct: parsed.bikeRoadPct,
+          bikeRoadEstimated: !!parsed.bikeRoadEstimated,
           pointCount: parsed.pointCount,
           registeredAt: kstDate,
           points: downsampleGpxPointsForStorage(parsed.rawTrackPts, 1800),
@@ -3262,6 +3337,42 @@
       }
     };
     reader.readAsText(file);
+  }
+
+  function formatEstDurationKo(mins) {
+    const m = Math.max(1, Math.round(Number(mins) || 1));
+    if (m < 60) return `약 ${m}분`;
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    return rem > 0 ? `약 ${h}시간 ${rem}분` : `약 ${h}시간`;
+  }
+
+  function renameGpxCourse(courseId, ev) {
+    if (ev) ev.stopPropagation();
+    const lib = loadGpxLibrary();
+    const target = lib.find((c) => c.id === courseId);
+    if (!target) return;
+    const nextName = prompt("변경할 GPX 코스 이름을 입력하세요.", target.name || "");
+    if (nextName === null) return;
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      alert("코스 이름은 비워둘 수 없습니다.");
+      return;
+    }
+    const prevName = target.name;
+    target.name = trimmed;
+    saveGpxLibrary(lib);
+
+    if (activeDestination && activeDestination.name === prevName) {
+      activeDestination.name = trimmed;
+      const destTitleEl = document.getElementById("nav-dest-name");
+      if (destTitleEl) destTitleEl.textContent = `🏁 ${trimmed}`;
+      saveActiveRouteToStorage();
+    }
+    renderGpxLibraryList();
+    if (explorerTurnDrawerOpen && selectedPreviewGpxId === courseId) {
+      renderExplorerTurnDrawer();
+    }
   }
 
   function deleteGpxCourse(courseId, ev) {
@@ -3465,11 +3576,11 @@
 
     if (lib.length === 0) {
       listEl.innerHTML = `
-        <div style="text-align:center; color:#cbd5e1; padding:28px 12px; line-height:1.6;">
-          <div style="font-size:14.5px; font-weight:900; color:#86efac; margin-bottom:6px;">등록된 GPX 코스가 없습니다</div>
-          <div style="font-size:12.5px; color:#94a3b8;">
-            상단 <b>[🗺️ 카카오맵 열기]</b>에서 자전거 경로 GPX를 만든 뒤<br>
-            <b>[📂 GPX 등록 · 바로 안내]</b>로 저장해 두면 터치 한 번으로 바로 안내를 시작할 수 있습니다.
+        <div style="text-align:center; color:#cbd5e1; padding:22px 12px; line-height:1.55;">
+          <div style="font-size:14px; font-weight:900; color:#86efac; margin-bottom:4px;">등록된 GPX 코스가 없습니다</div>
+          <div style="font-size:12px; color:#94a3b8;">
+            우측 상단 <b>[+ 등록]</b> 버튼으로 카카오맵 GPX 파일을 추가한 뒤<br>
+            목록의 <b>[▶]</b> 버튼으로 경로 안내를 시작하세요.
           </div>
         </div>`;
       return;
@@ -3479,28 +3590,39 @@
     lib.forEach((course) => {
       const card = document.createElement("div");
       card.className = `gpx-course-card${selectedPreviewGpxId === course.id ? " selected" : ""}`;
+      const distKm = Number(course.totalKm || 0);
+      const estMins = typeof course.estMinutes === "number" && course.estMinutes > 0
+        ? course.estMinutes
+        : Math.max(1, Math.round((distKm / 18) * 60));
+      const bikePctTxt = (typeof course.bikeRoadPct === "number" && !isNaN(course.bikeRoadPct))
+        ? `🚴 자전거길 ${course.bikeRoadPct}%${course.bikeRoadEstimated ? "(추정)" : ""}`
+        : `🚴 자전거길 미표기`;
+      const regDateShort = course.registeredAt ? String(course.registeredAt).slice(0, 10) : "-";
       const wzBadge = (course.gpxWorkzones && course.gpxWorkzones.length > 0)
-        ? `<span style="background:rgba(245,158,11,0.22); border:1px solid #f59e0b; color:#fde68a; border-radius:6px; padding:1px 6px; font-size:10.5px; font-weight:800;">🚧 공사/우회 ${course.gpxWorkzones.length}</span>`
+        ? `<span style="background:rgba(245,158,11,0.22); border:1px solid #f59e0b; color:#fde68a; border-radius:6px; padding:1px 5px; font-size:10px; font-weight:800;">🚧 ${course.gpxWorkzones.length}</span>`
         : "";
       card.innerHTML = `
         <div class="gpx-course-top">
-          <div class="gpx-course-title">🚴 ${course.name}</div>
+          <div class="gpx-course-title" title="${course.name}">🚴 ${course.name}</div>
           ${wzBadge}
+          <div class="gpx-course-actions">
+            <button type="button" class="gpx-btn-start" title="경로 안내 시작">▶</button>
+            <button type="button" class="gpx-btn-rename" title="코스 이름 변경">✏️</button>
+            <button type="button" class="gpx-btn-del" title="코스 삭제">🗑</button>
+          </div>
         </div>
         <div class="gpx-course-meta">
-          <span style="color:#38bdf8; font-weight:900;">📏 ${Number(course.totalKm || 0).toFixed(2)} km</span>
-          <span>📍 ${course.pointCount || (course.points ? course.points.length : 0)}개 포인트</span>
-          <span>🗓 ${course.registeredAt || "-"}</span>
-        </div>
-        <div class="gpx-course-actions">
-          <button type="button" class="gpx-btn-start">▶ 안내 시작</button>
-          <button type="button" class="gpx-btn-del">🗑 삭제</button>
+          <span style="color:#38bdf8; font-weight:900;">📏 ${distKm.toFixed(2)}km</span>
+          <span style="color:#86efac; font-weight:800;">⏱ ${formatEstDurationKo(estMins)}</span>
+          <span style="color:#fde68a; font-weight:800;">${bikePctTxt}</span>
+          <span>🗓 ${regDateShort}</span>
         </div>
       `;
       card.querySelector(".gpx-btn-start").onclick = (ev) => {
         ev.stopPropagation();
         startGpxCourseNavigation(course.id);
       };
+      card.querySelector(".gpx-btn-rename").onclick = (ev) => renameGpxCourse(course.id, ev);
       card.querySelector(".gpx-btn-del").onclick = (ev) => deleteGpxCourse(course.id, ev);
       card.onclick = () => previewGpxCourseInExplorer(course.id);
       listEl.appendChild(card);
@@ -3594,8 +3716,8 @@
     const titleEl = document.getElementById("explorer-view-title");
     if (titleEl) {
       titleEl.innerHTML = isMidRideRouteChangeMode
-        ? `🔄 라이딩 중 GPX 코스 변경 <span class="ver-badge">${APP_VERSION}</span>`
-        : `📂 카카오맵 GPX 코스 관리 <span class="ver-badge">${APP_VERSION}</span>`;
+        ? `🔄 GPX 코스 변경 <span class="ver-badge">${APP_VERSION}</span>`
+        : `📂 GPX 코스 관리 <span class="ver-badge">${APP_VERSION}</span>`;
     }
     document.getElementById("view-map-explorer").style.display = "flex";
     renderGpxLibraryList();
@@ -4112,7 +4234,7 @@
       if (routePolyline) routePolyline.setMap(null);
       routePolyline = new kakao.maps.Polyline({
         map: mainMap, path: routePathCoords,
-        strokeWeight: 6, strokeColor: "#ef4444", strokeOpacity: 0.95, strokeStyle: "solid"
+        strokeWeight: 9, strokeColor: "#007a3d", strokeOpacity: 0.96, strokeStyle: "solid"
       });
     }
     if (destMarker) destMarker.setMap(mainMap);
@@ -4171,7 +4293,7 @@
     enrichTurnStepsWithKakaoRoadNames(routeTurnSteps);
     routePolyline = new kakao.maps.Polyline({
       map: mainMap, path: finalPath,
-      strokeWeight: 6, strokeColor: "#ef4444", strokeOpacity: 0.95, strokeStyle: "solid"
+      strokeWeight: 9, strokeColor: "#007a3d", strokeOpacity: 0.96, strokeStyle: "solid"
     });
     destMarker = new kakao.maps.Marker({ map: mainMap, position: new kakao.maps.LatLng(destLat, destLng) });
 
