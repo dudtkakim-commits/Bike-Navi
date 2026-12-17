@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v12 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v13 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -1439,7 +1439,7 @@
       flex-wrap: wrap;
       font-size: 12.5px;
       font-weight: 800;
-      color: #e2e8f0;
+      color: #ffffff;
       line-height: 1.3;
     }
     .gpx-course-actions {
@@ -1567,7 +1567,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver12</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver13</span>
         <button type="button" data-ble-btn="1" id="pill-hr" class="ble-pill" onclick="handleSensorClick('hr')">
           <span id="dot-hr" class="dot"></span>
           <span id="txt-hr">티커핏</span>
@@ -1798,10 +1798,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v12) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v13) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v12</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v13</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -1809,7 +1809,7 @@
       </label>
     </div>
     <div class="gpx-hdr-right">
-      <button class="close-view-btn" style="background:#1e293b; border:1px solid #475569; padding:7px 9px;" onclick="openKakaoMapExternal()" title="카카오맵 열기">🗺️</button>
+      <button class="close-view-btn" style="background:#1e293b; border:1px solid #475569; padding:7px 10px; font-weight:800;" onclick="openKakaoMapExternal()" title="카카오맵 열기">카카오맵</button>
       <button class="close-view-btn" onclick="closeExplorerView()">닫기 ✕</button>
     </div>
   </div>
@@ -1942,7 +1942,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v12</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v13</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2026,7 +2026,7 @@
 
     <div class="form-section">
       <h3>⚙️ 화면 및 카카오 API 키 설정</h3>
-      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v12</span> (카카오맵 GPX 전용 최적화)</div>
+      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v13</span> (카카오맵 GPX 전용 최적화)</div>
       <button class="action-btn btn-records" style="background:#0284c7;" onclick="requestAppFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
       <div class="search-input-row" style="margin-top:4px;">
         <input id="menu-kakao-key" class="std-input" type="text" placeholder="카카오 JavaScript 앱 키" />
@@ -2036,7 +2036,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v12";
+  const APP_VERSION = "v13";
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -3653,6 +3653,7 @@
     fetchAndRenderRouteElevation(path, hasEle ? elevs : null);
     checkWorkzonesForActiveRoute(path, course.gpxWorkzones || []);
     saveActiveRouteToStorage();
+    requestWakeLock();
     startBackgroundKeepAlive();
 
     if (wasMidRideChange) {
@@ -3771,7 +3772,7 @@
         <div class="gpx-course-meta">
           <span style="color:#38bdf8; font-weight:900;">📏 ${distKm.toFixed(2)} km</span>
           <span style="color:#86efac; font-weight:900;">⏱ ${formatEstDurationKo(estMins)}</span>
-          <span style="color:#e2e8f0; font-weight:800;">🗓 ${regDateShort}</span>
+          <span style="color:#ffffff; font-weight:900;">🗓 ${regDateShort}</span>
         </div>
       `;
       card.querySelector(".gpx-btn-start").onclick = (ev) => {
@@ -5459,6 +5460,7 @@
       saveMapSettings();
       updateOrientationButtonUI();
       updateOrientationVisuals();
+      updateCompassCardUI();
       enableCenterLock();
 
       if (!activeDestination) {
@@ -5480,6 +5482,9 @@
           if (currentLat !== null && currentLng !== null) mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
           redrawActiveRouteOverlay();
         }
+        updateOrientationButtonUI();
+        updateOrientationVisuals();
+        updateCompassCardUI();
       }, 150);
 
       btn.className = "action-btn btn-pause"; btn.textContent = "⏸ 일시정지";
@@ -5494,8 +5499,17 @@
       offRouteStrikeCount = 0;
       lastTrackLat = currentLat; lastTrackLng = currentLng;
       lastWorkoutTickTs = Date.now();
+      requestWakeLock();
       startBackgroundKeepAlive();
-      if (!activeDestination) updateElevationCursorProgress(totalDistanceKm);
+      if (!activeDestination) {
+        if (northResetTimer) clearTimeout(northResetTimer);
+        isTwoFingerGesture = false; manualMapAngle = 0; pinchScale = 1; forwardUpMode = true;
+        saveMapSettings();
+        updateOrientationButtonUI();
+        updateOrientationVisuals();
+        updateCompassCardUI();
+        updateElevationCursorProgress(totalDistanceKm);
+      }
       btn.className = "action-btn btn-pause"; btn.textContent = "⏸ 일시정지";
     }
   }
@@ -5504,7 +5518,7 @@
     if (!isWorkoutActive || isManualPaused) { lastWorkoutTickTs = Date.now(); return; }
     const now = Date.now();
     if (lastWorkoutTickTs > 0 && now - lastWorkoutTickTs < 800) return;
-    const elapsedSec = lastWorkoutTickTs > 0 ? Math.max(1, Math.min(60, Math.round((now - lastWorkoutTickTs) / 1000))) : 1;
+    const elapsedSec = lastWorkoutTickTs > 0 ? Math.max(1, Math.min(1800, Math.round((now - lastWorkoutTickTs) / 1000))) : 1;
     lastWorkoutTickTs = now;
 
     if (lastGpsUpdateTs > 0 && now - lastGpsUpdateTs >= 3500 && currentSpeedKmh > 0) {
@@ -5546,7 +5560,7 @@
     }
     totalCalories += kcalPerSec * elapsedSec;
     updateDashboardStatsUI();
-    if (movingSeconds % 10 === 0) saveActiveSessionBackup();
+    if (elapsedSec > 2 || movingSeconds % 10 === 0) saveActiveSessionBackup();
   }
 
   function updateDashboardStatsUI() {
@@ -6480,7 +6494,30 @@
   let hrDevice = null, cadDevice = null, hrConnected = false, cadConnected = false, isHrConnecting = false, isCadConnecting = false;
   let lastBleAutoCycleTs = 0;
   let cadPollTimer = null;
+  let cadReconnectTimer = null;
+  let cadReconnectAttempts = 0;
+  let cadNextReconnectAllowedTs = 0;
+  const CAD_BACKOFF_STEPS_MS = [1500, 3000, 5000, 8000];
   const watchedBleDeviceIds = new Set();
+
+  function clearCadReconnectTimer() {
+    if (cadReconnectTimer) { clearTimeout(cadReconnectTimer); cadReconnectTimer = null; }
+  }
+
+  function scheduleCadReconnect(device) {
+    if (!device || cadDevice !== device) return;
+    if (isCadConnecting || (device.gatt && device.gatt.connected)) return;
+    clearCadReconnectTimer();
+    const delayMs = CAD_BACKOFF_STEPS_MS[Math.min(cadReconnectAttempts, CAD_BACKOFF_STEPS_MS.length - 1)];
+    cadReconnectAttempts = Math.min(cadReconnectAttempts + 1, CAD_BACKOFF_STEPS_MS.length);
+    cadNextReconnectAllowedTs = Date.now() + delayMs;
+    cadReconnectTimer = setTimeout(() => {
+      cadReconnectTimer = null;
+      if (cadDevice === device && !cadConnected && !isCadConnecting && !(device.gatt && device.gatt.connected)) {
+        connectCadDevice(device);
+      }
+    }, delayMs);
+  }
 
   function connectGattWithTimeout(device, timeoutMs = 7000) {
     if (!device || !device.gatt) return Promise.reject(new Error("GATT 미지원 기기"));
@@ -6550,9 +6587,11 @@
         if (hrDevice && !hrConnected && !isHrConnecting) {
           connectHrDevice(hrDevice);
         }
-        if (cadDevice && !cadConnected && !isCadConnecting) {
+        if (cadDevice && !cadConnected && !isCadConnecting && !(cadDevice.gatt && cadDevice.gatt.connected) && Date.now() >= cadNextReconnectAllowedTs) {
           setTimeout(() => {
-            if (cadDevice && !cadConnected && !isCadConnecting) connectCadDevice(cadDevice);
+            if (cadDevice && !cadConnected && !isCadConnecting && !(cadDevice.gatt && cadDevice.gatt.connected) && Date.now() >= cadNextReconnectAllowedTs) {
+              connectCadDevice(cadDevice);
+            }
           }, 600);
         }
       }
@@ -6575,7 +6614,7 @@
     try {
       device.addEventListener("advertisementreceived", () => {
         if (type === "hr" && !hrConnected && !isHrConnecting) connectHrDevice(device);
-        if (type === "cad" && !cadConnected && !isCadConnecting) connectCadDevice(device);
+        if (type === "cad" && !cadConnected && !isCadConnecting && !(device.gatt && device.gatt.connected) && Date.now() >= cadNextReconnectAllowedTs) connectCadDevice(device);
       });
       device.watchAdvertisements().catch(() => {
         watchedBleDeviceIds.delete(watchKey);
@@ -6590,13 +6629,20 @@
     if (now - lastBleAutoCycleTs < 3500) return;
     lastBleAutoCycleTs = now;
 
-    if (hrDevice && hrDevice.gatt && !hrDevice.gatt.connected) {
+    if (hrDevice && !isHrConnecting && hrDevice.gatt && !hrDevice.gatt.connected) {
       hrConnected = false;
       updateSensorBatteryUI("hr", null);
     }
-    if (cadDevice && cadDevice.gatt && !cadDevice.gatt.connected) {
-      cadConnected = false;
-      updateSensorBatteryUI("cad", null);
+    if (cadDevice && !isCadConnecting && cadDevice.gatt) {
+      if (cadDevice.gatt.connected) {
+        if (!cadConnected) {
+          cadConnected = true;
+          setBlePillState("cad", "connected", "M2Me");
+        }
+      } else if (cadConnected) {
+        cadConnected = false;
+        updateSensorBatteryUI("cad", null);
+      }
     }
 
     if (!hrDevice || !cadDevice) {
@@ -6607,10 +6653,12 @@
     if (hrDevice && !hrConnected && !isHrConnecting) {
       connectHrDevice(hrDevice);
     }
-    if (cadDevice && !cadConnected && !isCadConnecting) {
+    if (cadDevice && !cadConnected && !isCadConnecting && !(cadDevice.gatt && cadDevice.gatt.connected) && now >= cadNextReconnectAllowedTs) {
       const delay = (hrDevice && !hrConnected) ? 600 : 0;
       setTimeout(() => {
-        if (cadDevice && !cadConnected && !isCadConnecting) connectCadDevice(cadDevice);
+        if (cadDevice && !cadConnected && !isCadConnecting && !(cadDevice.gatt && cadDevice.gatt.connected) && Date.now() >= cadNextReconnectAllowedTs) {
+          connectCadDevice(cadDevice);
+        }
       }, delay);
     }
   }
@@ -6620,12 +6668,26 @@
       if (isWorkoutActive || activeDestination) {
         requestWakeLock();
         startBackgroundKeepAlive();
+        if (gpsWatchId === null || (lastGpsUpdateTs > 0 && Date.now() - lastGpsUpdateTs > 15000)) {
+          restartGpsWatcher();
+        }
+        if (isWorkoutActive && !isManualPaused && typeof onWorkoutTick === "function") {
+          onWorkoutTick();
+          saveActiveSessionBackup();
+        }
       }
       lastBleAutoCycleTs = 0;
       triggerBleAutoConnectCycle();
     } else if (isWorkoutActive || activeDestination) {
       startBackgroundKeepAlive();
+      if (isWorkoutActive) saveActiveSessionBackup();
+      if (activeDestination) saveActiveRouteToStorage();
     }
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (isWorkoutActive || movingSeconds > 0) saveActiveSessionBackup();
+    if (activeDestination) saveActiveRouteToStorage();
   });
 
   function checkBluetoothEnvironmentReady() {
@@ -6812,27 +6874,31 @@
   }
 
   async function connectCadDevice(device) {
-    if (!device || isCadConnecting || cadConnected) return cadConnected;
+    if (!device || isCadConnecting) return cadConnected;
+    if (cadConnected && device.gatt && device.gatt.connected) return true;
     isCadConnecting = true;
+    clearCadReconnectTimer();
     clearCadPollTimer();
     setBlePillState("cad", "connecting", "M2Me");
     try {
       device.ongattserverdisconnected = () => {
-        cadConnected = false; isCadConnecting = false;
+        if (cadDevice !== device) return;
+        cadConnected = false;
+        isCadConnecting = false;
         clearCadPollTimer();
         updateSensorBatteryUI("cad", null);
         setBlePillState("cad", "connecting", "M2Me");
-        setTimeout(() => { if (cadDevice === device && !cadConnected) connectCadDevice(device); }, 2500);
+        scheduleCadReconnect(device);
       };
 
       let server = null;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          server = await connectGattWithTimeout(device, 7000);
+          server = await connectGattWithTimeout(device, 9000);
           if (server && server.connected) break;
         } catch (err) {
           if (attempt === 1) throw err;
-          await new Promise((r) => setTimeout(r, 350));
+          await new Promise((r) => setTimeout(r, 500));
         }
       }
       if (!server || !server.connected) throw new Error("GATT 연결 실패");
@@ -6963,6 +7029,9 @@
       } catch (_) {}
 
       cadConnected = true;
+      cadReconnectAttempts = 0;
+      cadNextReconnectAllowedTs = 0;
+      clearCadReconnectTimer();
       setBlePillState("cad", "connected", "M2Me");
       updateSensorBatteryUI("cad", batPct);
       return true;
@@ -6972,7 +7041,12 @@
       setBlePillState("cad", "off", "M2Me");
       updateSensorBatteryUI("cad", null);
       return false;
-    } finally { isCadConnecting = false; }
+    } finally {
+      isCadConnecting = false;
+      if (cadDevice === device && !cadConnected && !(device.gatt && device.gatt.connected)) {
+        scheduleCadReconnect(device);
+      }
+    }
   }
 
   function parseStandardCsc(e) {
@@ -7138,7 +7212,21 @@
   function openMenuView() { syncProfileToForm(); updateSavedSensorText(); syncItsSettingsToMenu(); document.getElementById("view-menu").style.display = "flex"; }
   function closeMenuView() { document.getElementById("view-menu").style.display = "none"; }
 
-  async function requestWakeLock() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {} }
+  async function requestWakeLock() {
+    try {
+      if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+      if (wakeLock && !wakeLock.released) return;
+      wakeLock = await navigator.wakeLock.request("screen");
+      if (wakeLock) {
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+          if (document.visibilityState === "visible" && (isWorkoutActive || activeDestination)) {
+            setTimeout(() => requestWakeLock(), 600);
+          }
+        });
+      }
+    } catch (_) {}
+  }
 
   function formatDuration(sec) {
     const h = String(Math.floor(sec / 3600)).padStart(2, "0");
