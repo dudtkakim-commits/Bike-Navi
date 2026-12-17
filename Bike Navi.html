@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v14 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v15 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -1456,6 +1456,26 @@
       justify-content: space-between;
       gap: 6px;
     }
+    .gpx-course-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border: 1px solid #7dd3fc;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .gpx-course-date {
+      color: #ffffff !important;
+      font-weight: 900;
+    }
     .gpx-course-title {
       font-size: 13.5px;
       font-weight: 900;
@@ -1601,7 +1621,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver14</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver15</span>
         <button type="button" data-ble-btn="1" id="pill-hr" class="ble-pill" onclick="handleSensorClick('hr')">
           <span id="dot-hr" class="dot"></span>
           <span id="txt-hr">티커핏</span>
@@ -1832,10 +1852,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v14) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v15) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v14</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v15</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -1991,7 +2011,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v14</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v15</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2075,7 +2095,7 @@
 
     <div class="form-section">
       <h3>⚙️ 화면 및 카카오 API 키 설정</h3>
-      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v14</span> (카카오맵 GPX 전용 최적화)</div>
+      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v15</span> (카카오맵 GPX 전용 최적화)</div>
       <button class="action-btn btn-records" style="background:#0284c7;" onclick="requestAppFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
       <div class="search-input-row" style="margin-top:4px;">
         <input id="menu-kakao-key" class="std-input" type="text" placeholder="카카오 JavaScript 앱 키" />
@@ -2085,7 +2105,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v14";
+  const APP_VERSION = "v15";
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -2117,17 +2137,30 @@
         bgKeepAliveWorker = new Worker(url);
         URL.revokeObjectURL(url);
         let lastBgGpsNudgeTs = 0;
+        let lastBgWatcherRestartTs = 0;
+        let lastBgBackupTs = 0;
         bgKeepAliveWorker.onmessage = () => {
           const now = Date.now();
           if (isWorkoutActive && !isManualPaused && typeof onWorkoutTick === "function") {
             if (lastWorkoutTickTs > 0 && now - lastWorkoutTickTs >= 950) {
               onWorkoutTick();
             }
-            if (lastGpsUpdateTs > 0 && now - lastGpsUpdateTs >= 20000 && now - lastBgGpsNudgeTs >= 20000 && "geolocation" in navigator) {
+            if (now - lastBgBackupTs >= 15000) {
+              lastBgBackupTs = now;
+              if (typeof saveActiveSessionBackup === "function") saveActiveSessionBackup();
+              if (activeDestination && typeof saveActiveRouteToStorage === "function") saveActiveRouteToStorage();
+            }
+          }
+          if ((isWorkoutActive || activeDestination) && !isManualPaused && "geolocation" in navigator) {
+            if (lastGpsUpdateTs > 0 && now - lastGpsUpdateTs >= 18000 && now - lastBgGpsNudgeTs >= 18000) {
               lastBgGpsNudgeTs = now;
               try {
-                navigator.geolocation.getCurrentPosition(handleGpsPosition, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 });
+                navigator.geolocation.getCurrentPosition(handleGpsPosition, () => {}, { enableHighAccuracy: true, maximumAge: 8000, timeout: 12000 });
               } catch (_) {}
+            }
+            if (lastGpsUpdateTs > 0 && now - lastGpsUpdateTs >= 45000 && now - lastBgWatcherRestartTs >= 45000) {
+              lastBgWatcherRestartTs = now;
+              if (typeof restartGpsWatcher === "function") restartGpsWatcher();
             }
           }
         };
@@ -2475,7 +2508,7 @@
   }
 
   // GPX 전용 경로, 카카오맵 스타일 회전 안내, 공사구간/우회 알림, 고도/경사도 프로필 상태 (v10)
-  let activeDestination = null, activeWaypoints = [], routePolyline = null, destMarker = null, routePathCoords = [];
+  let activeDestination = null, activeWaypoints = [], routeOutlinePolyline = null, routePolyline = null, destMarker = null, routePathCoords = [];
   let routeTurnSteps = []; // [{ lat, lng, icon, label, roadName, actionText, stepDistM, routeDistKm }]
   let turnVoiceSpokenMap = {}; // 500m / 300m / 100m / 50m / 잠시후 중복 발화 방지
   let routeElevationProfile = []; // [{ distKm, elevM, gradePct, colorInfo }]
@@ -3244,6 +3277,9 @@
     if (bicycleLayerOn) {
       mainMap.addOverlayMapTypeId(kakao.maps.MapTypeId.BICYCLE);
     }
+    if (activeDestination && routePathCoords.length > 0) {
+      redrawActiveRouteOverlay();
+    }
     saveMapSettings();
     scheduleSafeMapRelayout(60);
   }
@@ -3507,11 +3543,21 @@
     wpts.forEach(collectAnnotation);
     rawTrackPts.forEach((p) => { if (p.name || p.desc) collectAnnotation(p); });
 
+    let maxElevM = null;
+    for (let i = 0; i < rawTrackPts.length; i++) {
+      const eVal = rawTrackPts[i].ele;
+      if (typeof eVal === "number" && !isNaN(eVal)) {
+        if (maxElevM === null || eVal > maxElevM) maxElevM = eVal;
+      }
+    }
+    if (maxElevM !== null) maxElevM = Math.round(maxElevM);
+
     return {
       name: courseName,
       rawTrackPts,
       totalKm: Number(totalKm.toFixed(2)),
       estMinutes,
+      maxElevM,
       bikeRoadPct,
       bikeRoadEstimated,
       pointCount: rawTrackPts.length,
@@ -3539,6 +3585,7 @@
           name: parsed.name,
           totalKm: parsed.totalKm,
           estMinutes: parsed.estMinutes,
+          maxElevM: parsed.maxElevM,
           bikeRoadPct: parsed.bikeRoadPct,
           bikeRoadEstimated: !!parsed.bikeRoadEstimated,
           pointCount: parsed.pointCount,
@@ -3821,7 +3868,7 @@
     }
 
     listEl.innerHTML = "";
-    lib.forEach((course) => {
+    lib.forEach((course, idx) => {
       const card = document.createElement("div");
       card.className = `gpx-course-card${selectedPreviewGpxId === course.id ? " selected" : ""}`;
       const distKm = Number(course.totalKm || 0);
@@ -3829,11 +3876,25 @@
         ? course.estMinutes
         : Math.max(1, Math.round((distKm / 18) * 60));
       const regDateShort = course.registeredAt ? String(course.registeredAt).slice(0, 10) : "-";
+      let maxElev = (typeof course.maxElevM === "number" && !isNaN(course.maxElevM)) ? Math.round(course.maxElevM) : null;
+      if (maxElev === null && Array.isArray(course.points)) {
+        for (let i = 0; i < course.points.length; i++) {
+          const ev = course.points[i] && course.points[i].ele;
+          if (typeof ev === "number" && !isNaN(ev)) {
+            if (maxElev === null || ev > maxElev) maxElev = ev;
+          }
+        }
+        if (maxElev !== null) maxElev = Math.round(maxElev);
+      }
+      const maxElevHtml = maxElev !== null
+        ? `<span style="color:#fde047; font-weight:900;">⛰ 최대 ${maxElev}m</span>`
+        : `<span style="color:#e2e8f0; font-weight:800;">⛰ 미표기</span>`;
       const wzBadge = (course.gpxWorkzones && course.gpxWorkzones.length > 0)
         ? `<span style="background:rgba(245,158,11,0.22); border:1px solid #f59e0b; color:#fde68a; border-radius:6px; padding:1px 5px; font-size:10px; font-weight:800;">🚧 ${course.gpxWorkzones.length}</span>`
         : "";
       card.innerHTML = `
         <div class="gpx-course-top">
+          <span class="gpx-course-num-badge">#${idx + 1}</span>
           <div class="gpx-course-title" title="${course.name}">🚴 ${course.name}</div>
           ${wzBadge}
           <div class="gpx-course-actions">
@@ -3845,7 +3906,8 @@
         <div class="gpx-course-meta">
           <span style="color:#38bdf8; font-weight:900;">📏 ${distKm.toFixed(2)} km</span>
           <span style="color:#86efac; font-weight:900;">⏱ ${formatEstDurationKo(estMins)}</span>
-          <span style="color:#ffffff; font-weight:900;">🗓 ${regDateShort}</span>
+          ${maxElevHtml}
+          <span class="gpx-course-date">🗓 ${regDateShort}</span>
         </div>
       `;
       card.querySelector(".gpx-btn-start").onclick = (ev) => {
@@ -4463,14 +4525,25 @@
     });
   }
 
+  function drawActiveRouteDoublePolyline(path) {
+    if (routeOutlinePolyline) { routeOutlinePolyline.setMap(null); routeOutlinePolyline = null; }
+    if (routePolyline) { routePolyline.setMap(null); routePolyline = null; }
+    if (!mainMap || !Array.isArray(path) || path.length === 0) return;
+    const innerColor = isSatelliteOn ? "#38bdf8" : "#0057ff";
+    routeOutlinePolyline = new kakao.maps.Polyline({
+      map: mainMap, path,
+      strokeWeight: 14, strokeColor: "#ffffff", strokeOpacity: 0.96, strokeStyle: "solid", zIndex: 4
+    });
+    routePolyline = new kakao.maps.Polyline({
+      map: mainMap, path,
+      strokeWeight: 9, strokeColor: innerColor, strokeOpacity: 0.98, strokeStyle: "solid", zIndex: 5
+    });
+  }
+
   function redrawActiveRouteOverlay() {
     if (!mainMap || !activeDestination) return;
     if (routePathCoords.length > 0) {
-      if (routePolyline) routePolyline.setMap(null);
-      routePolyline = new kakao.maps.Polyline({
-        map: mainMap, path: routePathCoords,
-        strokeWeight: 9, strokeColor: "#007a3d", strokeOpacity: 0.96, strokeStyle: "solid"
-      });
+      drawActiveRouteDoublePolyline(routePathCoords);
     }
     if (destMarker) destMarker.setMap(mainMap);
     renderWorkzoneMapOverlays();
@@ -4519,17 +4592,15 @@
   }
 
   function renderRoutePolyline(name, path, destLat, destLng) {
-    if (routePolyline) routePolyline.setMap(null);
+    if (routeOutlinePolyline) { routeOutlinePolyline.setMap(null); routeOutlinePolyline = null; }
+    if (routePolyline) { routePolyline.setMap(null); routePolyline = null; }
     if (destMarker) destMarker.setMap(null);
 
     let finalPath = Array.isArray(path) ? path.slice() : [];
     routePathCoords = finalPath;
     attachTurnStepDistances(finalPath, routeTurnSteps);
     enrichTurnStepsWithKakaoRoadNames(routeTurnSteps);
-    routePolyline = new kakao.maps.Polyline({
-      map: mainMap, path: finalPath,
-      strokeWeight: 9, strokeColor: "#007a3d", strokeOpacity: 0.96, strokeStyle: "solid"
-    });
+    drawActiveRouteDoublePolyline(finalPath);
     destMarker = new kakao.maps.Marker({ map: mainMap, position: new kakao.maps.LatLng(destLat, destLng) });
 
     mainMap.setLevel(savedMapZoomLevel, { animate: false });
@@ -5341,6 +5412,7 @@
     elevBarPreviewLatLng = null;
     activeDestination = null; activeWaypoints = []; routePathCoords = []; routeTurnSteps = [];
     routeElevationProfile = []; routeTotalDistKm = 0;
+    if (routeOutlinePolyline) { routeOutlinePolyline.setMap(null); routeOutlinePolyline = null; }
     if (routePolyline) { routePolyline.setMap(null); routePolyline = null; }
     if (destMarker) { destMarker.setMap(null); destMarker = null; }
     document.getElementById("nav-hud-bar").style.display = "none";
@@ -6821,6 +6893,8 @@
     if (now - lastBleAutoCycleTs < 3500) return;
     lastBleAutoCycleTs = now;
 
+    const isHiddenBg = (document.visibilityState === "hidden");
+
     if (hrDevice && !isHrConnecting && hrDevice.gatt && !hrDevice.gatt.connected) {
       hrConnected = false;
       updateSensorBatteryUI("hr", null);
@@ -6835,6 +6909,11 @@
         cadConnected = false;
         updateSensorBatteryUI("cad", null);
       }
+    }
+
+    // 백그라운드(화면 꺼짐) 상태에서는 이미 연결된 BLE GATT 세션을 흔들지 않도록 불필요한 스캔/재탐색 억제
+    if (isHiddenBg && ((hrDevice && hrConnected) || (cadDevice && cadConnected))) {
+      return;
     }
 
     if (!hrDevice || !cadDevice) {
