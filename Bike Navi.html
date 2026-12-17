@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v13 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v14 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -1031,6 +1031,40 @@
     }
 
     /* 7. 다른 폰 기록 조회 클라우드 동기화 바 */
+    .records-total-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      padding: 9px 12px;
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      border-bottom: 1.5px solid var(--border-solid);
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .records-total-item {
+      background: var(--bg-card);
+      border: 1.2px solid var(--border-solid);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .records-total-item .lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+    .records-total-item .val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .records-sync-bar {
       padding: 8px 12px;
       background: #131c31;
@@ -1567,7 +1601,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver13</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver14</span>
         <button type="button" data-ble-btn="1" id="pill-hr" class="ble-pill" onclick="handleSensorClick('hr')">
           <span id="dot-hr" class="dot"></span>
           <span id="txt-hr">티커핏</span>
@@ -1798,10 +1832,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v13) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v14) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v13</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v14</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -1885,6 +1919,21 @@
     </div>
   </div>
 
+  <div id="records-total-summary" class="records-total-summary">
+    <div class="records-total-item">
+      <span class="lbl">🚴 총 누적 거리</span>
+      <span id="records-total-dist" class="val" style="color:#38bdf8;">0.00 km</span>
+    </div>
+    <div class="records-total-item">
+      <span class="lbl">⏱ 총 누적 시간</span>
+      <span id="records-total-time" class="val" style="color:#4ade80;">00:00:00</span>
+    </div>
+    <div class="records-total-item" style="align-items:center; padding:7px 11px;">
+      <span class="lbl">주행</span>
+      <span id="records-total-count" class="val" style="font-size:14.5px; color:#fbbf24;">0회</span>
+    </div>
+  </div>
+
   <div id="record-list-container" class="scroll-body"></div>
 
   <div id="record-detail-container" class="scroll-body" style="display:none;">
@@ -1942,7 +1991,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v13</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v14</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2026,7 +2075,7 @@
 
     <div class="form-section">
       <h3>⚙️ 화면 및 카카오 API 키 설정</h3>
-      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v13</span> (카카오맵 GPX 전용 최적화)</div>
+      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v14</span> (카카오맵 GPX 전용 최적화)</div>
       <button class="action-btn btn-records" style="background:#0284c7;" onclick="requestAppFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
       <div class="search-input-row" style="margin-top:4px;">
         <input id="menu-kakao-key" class="std-input" type="text" placeholder="카카오 JavaScript 앱 키" />
@@ -2036,7 +2085,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v13";
+  const APP_VERSION = "v14";
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -2067,11 +2116,18 @@
         const url = URL.createObjectURL(blob);
         bgKeepAliveWorker = new Worker(url);
         URL.revokeObjectURL(url);
+        let lastBgGpsNudgeTs = 0;
         bgKeepAliveWorker.onmessage = () => {
+          const now = Date.now();
           if (isWorkoutActive && !isManualPaused && typeof onWorkoutTick === "function") {
-            const now = Date.now();
             if (lastWorkoutTickTs > 0 && now - lastWorkoutTickTs >= 950) {
               onWorkoutTick();
+            }
+            if (lastGpsUpdateTs > 0 && now - lastGpsUpdateTs >= 20000 && now - lastBgGpsNudgeTs >= 20000 && "geolocation" in navigator) {
+              lastBgGpsNudgeTs = now;
+              try {
+                navigator.geolocation.getCurrentPosition(handleGpsPosition, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 });
+              } catch (_) {}
             }
           }
         };
@@ -2459,6 +2515,11 @@
 
   let currentLat = null, currentLng = null, currentAlt = 0, currentSpeedKmh = 0, currentHr = 0, currentCadence = 0;
   let lastCadenceTs = 0, lastGpsUpdateTs = 0, gpsWatchId = null;
+  let lastValidHeading = null, freeRideStartTs = 0;
+  let smoothedGpsLat = null, smoothedGpsLng = null;
+  let lastMapCenterLat = null, lastMapCenterLng = null;
+  let lastTrackRecordTs = 0, reverseHeadingStrikeCount = 0;
+  const FREE_RIDE_STABILIZE_MS = 3500;
   let lastWeatherFetchTs = 0;
 
   let isWorkoutActive = false, isManualPaused = false, isAutoPaused = false, lowSpeedSeconds = 0;
@@ -2575,6 +2636,18 @@
             return;
           }
           updateCompassCardUI(avgHeading);
+          return;
+        }
+        // v14: 자율주행 중 자동 일시정지·정지/저속(<3km/h) 또는 시작 직후 안정화 구간에서는 나침반 역회전/흔들림 잠금
+        if (isWorkoutActive && !activeDestination) {
+          const inStartupDelay = (Date.now() - freeRideStartTs) < FREE_RIDE_STABILIZE_MS;
+          if (isAutoPaused || isManualPaused || currentSpeedKmh < 3.0 || inStartupDelay) {
+            if (lastValidHeading !== null) currentHeading = lastValidHeading;
+            updateCompassCardUI(currentHeading);
+            return;
+          }
+          // 정상 주행 중에는 GPS 진행 방향 우선 (나침반 튀김 억제)
+          updateCompassCardUI(currentHeading);
           return;
         }
         applySmoothHeading(avgHeading, false);
@@ -5314,54 +5387,120 @@
 
   function handleGpsPosition(pos) {
     const { latitude, longitude, altitude, speed, heading, accuracy } = pos.coords;
+    const nowTs = Date.now();
+    const prevGpsTs = lastGpsUpdateTs;
     const wasNullLocation = (currentLat === null || currentLng === null);
-    lastGpsUpdateTs = Date.now();
+    lastGpsUpdateTs = nowTs;
     updateGpsSignalBadge(accuracy);
 
-    fetchCurrentTemperature(latitude, longitude);
+    const isPoorAccuracy = (accuracy !== null && !isNaN(accuracy) && accuracy > 35 && !wasNullLocation);
+    const isHidden = (document.visibilityState === "hidden");
+
+    if (!isHidden) fetchCurrentTemperature(latitude, longitude);
 
     let kmh = 0;
-    if (speed !== null && !isNaN(speed)) kmh = speed * 3.6;
-    else if (currentLat !== null && currentLng !== null) kmh = haversineKm(currentLat, currentLng, latitude, longitude) * 1000 * 3.6;
-    currentSpeedKmh = kmh >= 1.5 ? kmh : 0;
-    document.getElementById("val-speed").textContent = currentSpeedKmh.toFixed(1);
+    if (speed !== null && !isNaN(speed)) {
+      kmh = speed * 3.6;
+    } else if (currentLat !== null && currentLng !== null && prevGpsTs > 0) {
+      const dtSec = Math.max(1, (nowTs - prevGpsTs) / 1000);
+      kmh = (haversineKm(currentLat, currentLng, latitude, longitude) / dtSec) * 3600;
+    }
+    if (!isPoorAccuracy) {
+      currentSpeedKmh = kmh >= 1.5 ? kmh : 0;
+      document.getElementById("val-speed").textContent = currentSpeedKmh.toFixed(1);
+    }
 
-    if (activeDestination && forwardUpMode && !isTwoFingerGesture && manualMapAngle === 0) {
-      const routeBearing = getRouteForwardBearingAt(latitude, longitude);
-      if (currentSpeedKmh >= 3.5 && heading !== null && !isNaN(heading)) {
-        if (routeBearing !== null) {
-          const dDiff = Math.abs(((heading - routeBearing + 540) % 360) - 180);
-          applySmoothHeading(dDiff <= 45 ? routeBearing : heading, true, true);
-        } else {
-          applySmoothHeading(heading, true, true);
-        }
-      } else if (lastBearingLat !== null && lastBearingLng !== null && currentSpeedKmh >= 2.0) {
-        const movedM = haversineKm(lastBearingLat, lastBearingLng, latitude, longitude) * 1000;
-        if (movedM >= 3.0) {
-          const moveBearing = calculateBearing(lastBearingLat, lastBearingLng, latitude, longitude);
-          applySmoothHeading(routeBearing !== null ? routeBearing : moveBearing, true, true);
-          lastBearingLat = latitude; lastBearingLng = longitude;
-        }
-      } else if (routeBearing !== null) {
-        applySmoothHeading(routeBearing, true, true);
-      }
-      if (lastBearingLat === null) { lastBearingLat = latitude; lastBearingLng = longitude; }
-    } else {
-      const compassFresh = (Date.now() - lastCompassTs) < 2500;
-      if (currentSpeedKmh >= 5.0 && heading !== null && !isNaN(heading)) {
-        applySmoothHeading(heading, true);
-      } else if (currentSpeedKmh >= 2.5 && !compassFresh) {
-        if (lastBearingLat !== null && lastBearingLng !== null) {
-          const movedM = haversineKm(lastBearingLat, lastBearingLng, latitude, longitude) * 1000;
-          if (movedM >= 3.5) {
-            applySmoothHeading(calculateBearing(lastBearingLat, lastBearingLng, latitude, longitude), true);
-            lastBearingLat = latitude; lastBearingLng = longitude;
-          }
-        } else { lastBearingLat = latitude; lastBearingLng = longitude; }
+    // v14: 화면 꺼짐 중 GPS가 지연된 뒤 실제 이동 좌표가 들어오면 자동일시정지를 즉시 해제해 트랙 누락 방지
+    if (isWorkoutActive && !isManualPaused && isAutoPaused && !isPoorAccuracy) {
+      const movedSinceTrackM = (lastTrackLat !== null && lastTrackLng !== null)
+        ? haversineKm(lastTrackLat, lastTrackLng, latitude, longitude) * 1000
+        : 0;
+      if (currentSpeedKmh >= 2.5 || movedSinceTrackM >= 12) {
+        isAutoPaused = false;
+        lowSpeedSeconds = 0;
+        const apBanner = document.getElementById("autopause-banner");
+        if (apBanner) apBanner.style.display = "none";
       }
     }
 
-    currentLat = latitude; currentLng = longitude;
+    const inFreeRideStartupDelay = (isWorkoutActive && !activeDestination && (nowTs - freeRideStartTs) < FREE_RIDE_STABILIZE_MS);
+
+    if (activeDestination && forwardUpMode && !isTwoFingerGesture && manualMapAngle === 0) {
+      if (!isPoorAccuracy) {
+        const routeBearing = getRouteForwardBearingAt(latitude, longitude);
+        if (currentSpeedKmh >= 3.5 && heading !== null && !isNaN(heading)) {
+          if (routeBearing !== null) {
+            const dDiff = Math.abs(((heading - routeBearing + 540) % 360) - 180);
+            applySmoothHeading(dDiff <= 45 ? routeBearing : heading, true, true);
+          } else {
+            applySmoothHeading(heading, true, true);
+          }
+        } else if (lastBearingLat !== null && lastBearingLng !== null && currentSpeedKmh >= 2.0) {
+          const movedM = haversineKm(lastBearingLat, lastBearingLng, latitude, longitude) * 1000;
+          if (movedM >= 3.0) {
+            const moveBearing = calculateBearing(lastBearingLat, lastBearingLng, latitude, longitude);
+            applySmoothHeading(routeBearing !== null ? routeBearing : moveBearing, true, true);
+            lastBearingLat = latitude; lastBearingLng = longitude;
+          }
+        } else if (routeBearing !== null) {
+          applySmoothHeading(routeBearing, true, true);
+        }
+        if (lastBearingLat === null) { lastBearingLat = latitude; lastBearingLng = longitude; }
+        lastValidHeading = currentHeading;
+      }
+    } else if (!isPoorAccuracy) {
+      // v14: 자율주행(경로 미설정) 방향 안정화 - 자동멈춤·저속(<3.0km/h)·초기 안정화 구간에서는 방향 잠금
+      const headingLocked = isAutoPaused || isManualPaused || currentSpeedKmh < 3.0 || inFreeRideStartupDelay || (accuracy !== null && !isNaN(accuracy) && accuracy > 25);
+      if (headingLocked) {
+        if (lastValidHeading !== null) currentHeading = lastValidHeading;
+        reverseHeadingStrikeCount = 0;
+      } else {
+        let candidateHeading = null;
+        if (currentSpeedKmh >= 5.0 && heading !== null && !isNaN(heading)) {
+          candidateHeading = heading;
+          lastBearingLat = latitude; lastBearingLng = longitude;
+        } else if (currentSpeedKmh >= 3.0) {
+          if (lastBearingLat !== null && lastBearingLng !== null) {
+            const movedM = haversineKm(lastBearingLat, lastBearingLng, latitude, longitude) * 1000;
+            if (movedM >= 5.0) {
+              candidateHeading = calculateBearing(lastBearingLat, lastBearingLng, latitude, longitude);
+              lastBearingLat = latitude; lastBearingLng = longitude;
+            }
+          } else {
+            lastBearingLat = latitude; lastBearingLng = longitude;
+          }
+        }
+        if (candidateHeading !== null) {
+          const refHeading = lastValidHeading !== null ? lastValidHeading : currentHeading;
+          const turnDiff = Math.abs(((candidateHeading - refHeading + 540) % 360) - 180);
+          // 저속(<8km/h)에서 단일 샘플이 135° 이상 갑자기 역방향으로 튀면 2회 연속 확인 전까지 무시
+          if (turnDiff >= 135 && currentSpeedKmh < 8.0) {
+            reverseHeadingStrikeCount++;
+            if (reverseHeadingStrikeCount >= 2) {
+              applySmoothHeading(candidateHeading, true);
+              lastValidHeading = currentHeading;
+              reverseHeadingStrikeCount = 0;
+            }
+          } else {
+            reverseHeadingStrikeCount = 0;
+            applySmoothHeading(candidateHeading, true);
+            lastValidHeading = currentHeading;
+          }
+        }
+      }
+    }
+
+    if (!isPoorAccuracy) {
+      currentLat = latitude; currentLng = longitude;
+      if (smoothedGpsLat === null || smoothedGpsLng === null || wasNullLocation) {
+        smoothedGpsLat = latitude; smoothedGpsLng = longitude;
+      } else {
+        const posAlpha = currentSpeedKmh >= 6.0 ? 0.55 : (currentSpeedKmh >= 3.0 ? 0.35 : 0.18);
+        smoothedGpsLat = smoothedGpsLat + (latitude - smoothedGpsLat) * posAlpha;
+        smoothedGpsLng = smoothedGpsLng + (longitude - smoothedGpsLng) * posAlpha;
+      }
+    }
+
     if (altitude !== null && !isNaN(altitude)) {
       currentAlt = Math.round(altitude);
       document.getElementById("val-alt").textContent = `${currentAlt}m`;
@@ -5384,15 +5523,27 @@
 
     // v10: GPX 전용 모드 (외부 자동 경로탐색 미사용)
 
-    if (mainMap && centerLocked) mainMap.setCenter(new kakao.maps.LatLng(latitude, longitude));
-    updateRiderMarkerScreenPos();
+    if (!isHidden && mainMap && centerLocked && !isPoorAccuracy) {
+      const targetLat = (!activeDestination && smoothedGpsLat !== null) ? smoothedGpsLat : latitude;
+      const targetLng = (!activeDestination && smoothedGpsLng !== null) ? smoothedGpsLng : longitude;
+      const centerDriftM = (lastMapCenterLat !== null && lastMapCenterLng !== null)
+        ? haversineKm(lastMapCenterLat, lastMapCenterLng, targetLat, targetLng) * 1000
+        : 999;
+      const centerDeadbandM = inFreeRideStartupDelay ? 6.0 : (currentSpeedKmh < 3.0 ? 4.5 : 2.5);
+      if (wasNullLocation || centerDriftM >= centerDeadbandM) {
+        mainMap.setCenter(new kakao.maps.LatLng(targetLat, targetLng));
+        lastMapCenterLat = targetLat;
+        lastMapCenterLng = targetLng;
+      }
+    }
+    if (!isHidden) updateRiderMarkerScreenPos();
 
     if (activeDestination) {
-      updateNavHud();
+      if (!isHidden) updateNavHud();
       if (isWorkoutActive && !isManualPaused) checkOffRouteStatus(latitude, longitude);
     }
 
-    if (isWorkoutActive && !isManualPaused && !isAutoPaused) {
+    if (isWorkoutActive && !isManualPaused && !isAutoPaused && !isPoorAccuracy) {
       if (currentSpeedKmh > maxSpeedKmh) maxSpeedKmh = currentSpeedKmh;
       if (currentSpeedKmh >= 2.5 && currentSpeedKmh < minSpeedKmh) minSpeedKmh = currentSpeedKmh;
       if (altitude !== null && !isNaN(altitude)) {
@@ -5401,24 +5552,31 @@
       }
       if (lastTrackLat !== null && lastTrackLng !== null) {
         const segKm = haversineKm(lastTrackLat, lastTrackLng, latitude, longitude);
-        if (segKm >= 0.003 && segKm < 0.25) {
+        const dtTrackSec = lastTrackRecordTs > 0 ? Math.max(1, (nowTs - lastTrackRecordTs) / 1000) : 1;
+        // 화면 꺼짐 중 GPS가 간헐적으로 수신되어도 정상 주행 구간(최대 시속 90km 기준, 상한 3km)은 누락 없이 기록
+        const maxAllowedSegKm = Math.max(0.25, Math.min(3.0, dtTrackSec * 0.025));
+        if (segKm >= 0.003 && segKm < maxAllowedSegKm) {
           totalDistanceKm += segKm;
           document.getElementById("val-dist").textContent = totalDistanceKm.toFixed(2);
           trackPoints.push({ lat: latitude, lng: longitude, speed: Number(currentSpeedKmh.toFixed(1)), hr: currentHr, cad: currentCadence, alt: currentAlt, grade: Number((currentLiveGradePct || 0).toFixed(1)), t: new Date().toISOString() });
-          if (mainMap && trackPolyline) trackPolyline.setPath(trackPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng)));
+          if (!isHidden && mainMap && trackPolyline) trackPolyline.setPath(trackPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng)));
           lastTrackLat = latitude; lastTrackLng = longitude;
+          lastTrackRecordTs = nowTs;
           if (!activeDestination) {
             recordFreeRideElevPoint(false);
-            updateElevationCursorProgress(totalDistanceKm);
+            if (!isHidden) updateElevationCursorProgress(totalDistanceKm);
           }
+          if (isHidden || trackPoints.length % 5 === 0) saveActiveSessionBackup();
         }
       } else {
         lastTrackLat = latitude; lastTrackLng = longitude;
+        lastTrackRecordTs = nowTs;
         trackPoints.push({ lat: latitude, lng: longitude, speed: Number(currentSpeedKmh.toFixed(1)), hr: currentHr, cad: currentCadence, alt: currentAlt, grade: Number((currentLiveGradePct || 0).toFixed(1)), t: new Date().toISOString() });
         if (!activeDestination) {
           recordFreeRideElevPoint(true);
-          updateElevationCursorProgress(totalDistanceKm);
+          if (!isHidden) updateElevationCursorProgress(totalDistanceKm);
         }
+        saveActiveSessionBackup();
       }
     }
   }
@@ -5447,6 +5605,13 @@
     if (!isWorkoutActive) {
       isWorkoutActive = true; isManualPaused = false; isAutoPaused = false; lowSpeedSeconds = 0;
       lastTrackLat = currentLat; lastTrackLng = currentLng;
+      lastTrackRecordTs = Date.now();
+      freeRideStartTs = Date.now();
+      lastValidHeading = currentHeading;
+      smoothedGpsLat = currentLat; smoothedGpsLng = currentLng;
+      lastMapCenterLat = currentLat; lastMapCenterLng = currentLng;
+      lastBearingLat = currentLat; lastBearingLng = currentLng;
+      reverseHeadingStrikeCount = 0;
       lastWorkoutTickTs = Date.now();
       offRouteStrikeCount = 0;
       dismissOffRouteAlert();
@@ -5504,6 +5669,11 @@
       if (!activeDestination) {
         if (northResetTimer) clearTimeout(northResetTimer);
         isTwoFingerGesture = false; manualMapAngle = 0; pinchScale = 1; forwardUpMode = true;
+        freeRideStartTs = Date.now();
+        lastValidHeading = currentHeading;
+        smoothedGpsLat = currentLat; smoothedGpsLng = currentLng;
+        lastBearingLat = currentLat; lastBearingLng = currentLng;
+        reverseHeadingStrikeCount = 0;
         saveMapSettings();
         updateOrientationButtonUI();
         updateOrientationVisuals();
@@ -5521,7 +5691,8 @@
     const elapsedSec = lastWorkoutTickTs > 0 ? Math.max(1, Math.min(1800, Math.round((now - lastWorkoutTickTs) / 1000))) : 1;
     lastWorkoutTickTs = now;
 
-    if (lastGpsUpdateTs > 0 && now - lastGpsUpdateTs >= 3500 && currentSpeedKmh > 0) {
+    const gpsStaleMs = (document.visibilityState === "hidden") ? 15000 : 3500;
+    if (lastGpsUpdateTs > 0 && now - lastGpsUpdateTs >= gpsStaleMs && currentSpeedKmh > 0) {
       currentSpeedKmh = 0;
       document.getElementById("val-speed").textContent = "0.0";
     }
@@ -6114,10 +6285,27 @@
     document.getElementById("view-records").style.display = "none";
   }
 
+  function updateRecordsTotalSummary(records) {
+    const distEl = document.getElementById("records-total-dist");
+    const timeEl = document.getElementById("records-total-time");
+    const cntEl = document.getElementById("records-total-count");
+    const list = Array.isArray(records) ? records : [];
+    let totalDistKm = 0;
+    let totalSec = 0;
+    list.forEach((r) => {
+      totalDistKm += Number(r && r.distanceKm ? r.distanceKm : 0) || 0;
+      totalSec += Number(r && r.durationSec ? r.durationSec : 0) || 0;
+    });
+    if (distEl) distEl.textContent = `${totalDistKm.toFixed(2)} km`;
+    if (timeEl) timeEl.textContent = formatDuration(Math.round(totalSec));
+    if (cntEl) cntEl.textContent = `${list.length}회`;
+  }
+
   function renderRecordListItems() {
     const listEl = document.getElementById("record-list-container");
     if (!listEl) return;
     const records = getSavedRecords();
+    updateRecordsTotalSummary(records);
     if (records.length === 0) {
       listEl.innerHTML = `<div style="text-align:center; color:#cbd5e1; padding:40px 10px;">저장된 주행 기록이 없습니다.<br><span style="font-size:12px; color:#94a3b8;">다른 폰의 기록을 불러오려면 상단 [🔄 동기화]를 눌러주세요.</span></div>`;
       return;
@@ -6146,6 +6334,8 @@
     document.getElementById("record-detail-container").style.display = "none";
     const syncBar = document.getElementById("records-sync-bar");
     if (syncBar) syncBar.style.display = "flex";
+    const totalSummaryBar = document.getElementById("records-total-summary");
+    if (totalSummaryBar) totalSummaryBar.style.display = "grid";
     const listEl = document.getElementById("record-list-container");
     listEl.style.display = "flex";
     renderRecordListItems();
@@ -6345,6 +6535,8 @@
     document.getElementById("record-list-container").style.display = "none";
     const syncBar = document.getElementById("records-sync-bar");
     if (syncBar) syncBar.style.display = "none";
+    const totalSummaryBar = document.getElementById("records-total-summary");
+    if (totalSummaryBar) totalSummaryBar.style.display = "none";
     document.getElementById("record-detail-container").style.display = "flex";
     document.getElementById("detail-date-title").textContent = `📅 ${rec.date}`;
 
@@ -6675,6 +6867,14 @@
           onWorkoutTick();
           saveActiveSessionBackup();
         }
+        if (mainMap && trackPolyline && trackPoints.length > 0) {
+          trackPolyline.setPath(trackPoints.map((p) => new kakao.maps.LatLng(p.lat, p.lng)));
+        }
+        if (mainMap && centerLocked && currentLat !== null && currentLng !== null) {
+          mainMap.setCenter(new kakao.maps.LatLng(currentLat, currentLng));
+          lastMapCenterLat = currentLat; lastMapCenterLng = currentLng;
+        }
+        if (!activeDestination) updateElevationCursorProgress(totalDistanceKm);
       }
       lastBleAutoCycleTs = 0;
       triggerBleAutoConnectCycle();
