@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Bike Navi" />
   <link id="pwa-manifest" rel="manifest" />
-  <title>My Bike Navi Pro v16 - 카카오맵 GPX 자전거 내비게이션</title>
+  <title>My Bike Navi Pro v17 - 카카오맵 GPX 자전거 내비게이션</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -153,25 +153,25 @@
 
     /* 도착지 정보 HUD */
     .nav-hud-bar {
-      background: rgba(15, 23, 42, 0.78); border: 1.4px solid var(--kakao-green); border-radius: 14px;
-      padding: 6px 10px; display: none;
+      background: rgba(15, 23, 42, 0.88); border: 1.6px solid var(--kakao-green); border-radius: 14px;
+      padding: 7px 11px; display: none;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center; gap: 8px;
       backdrop-filter: blur(5px); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.98);
     }
     .nav-left-col { overflow: hidden; text-align: left; }
     .nav-dest-title {
-      font-size: clamp(13px, 3.6vw, 15.5px); font-weight: 900; color: #86efac;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: clamp(15px, 4.1vw, 18.5px); font-weight: 900; color: #fde047;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
     }
     .nav-rem-dist {
-      font-size: clamp(13px, 3.6vw, 15.5px); font-weight: 900; color: #ffffff; margin-top: 1px;
-      white-space: nowrap;
+      font-size: clamp(16.5px, 4.6vw, 20.5px); font-weight: 900; color: #ffffff; margin-top: 2px;
+      white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.15;
     }
-    .nav-right-col { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 3px; overflow: hidden; }
+    .nav-right-col { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; overflow: hidden; }
     .nav-eta-full {
-      font-size: clamp(13px, 3.7vw, 16.5px); font-weight: 900; color: #4ade80;
-      font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.4px;
+      font-size: clamp(15.5px, 4.3vw, 19.5px); font-weight: 900; color: #fde047;
+      font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.4px; line-height: 1.2;
     }
     .nav-right-sub { display: flex; align-items: center; gap: 5px; }
 
@@ -377,22 +377,23 @@
     .turn-guide-card.idle-mode {
       border-color: rgba(148, 163, 184, 0.45);
     }
-    /* 1단: 다음 회전 안내 헤더 (초록 · 큰 흰색 거리 · 노란색 거리 없음) */
+    /* 1단: 다음 회전 안내 헤더 (가로 너비 유지 · 글자 확대 · 세로 여유 확장) */
     .turn-row.next-primary {
-      background: linear-gradient(135deg, rgba(0, 168, 89, 0.94), rgba(0, 136, 71, 0.94));
-      padding: 6px 9px;
+      background: linear-gradient(135deg, rgba(0, 168, 89, 0.96), rgba(0, 136, 71, 0.96));
+      padding: 9px 10px;
+      min-height: 58px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .turn-guide-card.idle-mode .turn-row.next-primary {
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.80);
     }
     .turn-icon-box {
-      width: clamp(28px, 7.6vw, 34px);
-      height: clamp(28px, 7.6vw, 34px);
+      width: clamp(32px, 8.2vw, 38px);
+      height: clamp(32px, 8.2vw, 38px);
       border-radius: 9px;
-      background: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.24);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -403,40 +404,45 @@
       flex-direction: column;
       min-width: 0;
       flex: 1;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
     }
     .turn-dist-big {
-      font-size: clamp(17px, 4.8vw, 21px);
+      font-size: clamp(21px, 5.8vw, 26px);
       font-weight: 900;
       color: #ffffff;
-      line-height: 1.05;
+      line-height: 1.08;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.4px;
+      letter-spacing: -0.5px;
       white-space: nowrap;
     }
     .turn-name {
-      font-size: clamp(11px, 3vw, 12.5px);
-      font-weight: 800;
-      color: #ecfdf5;
-      margin-top: 2px;
-      white-space: nowrap;
+      font-size: clamp(13px, 3.6vw, 15px);
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 3px;
+      line-height: 1.2;
+      white-space: normal;
       overflow: hidden;
-      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: keep-all;
     }
-    /* 2단: 다다음 회전 안내 (누적 거리 큰 흰색 숫자 표시 · 노란색 거리 삭제) */
+    /* 2단: 다음 이후 회전 안내 ('다다음' 텍스트 삭제 · 글자 확대 · 세로 여유 확장) */
     .turn-row.next-secondary {
-      background: rgba(15, 23, 42, 0.92);
-      padding: 6px 9px;
+      background: rgba(15, 23, 42, 0.94);
+      padding: 8px 10px;
+      min-height: 52px;
       display: flex;
       align-items: center;
       gap: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 1px solid rgba(255, 255, 255, 0.20);
     }
     .turn-sec-icon {
-      width: clamp(24px, 6.5vw, 28px);
-      height: clamp(24px, 6.5vw, 28px);
+      width: clamp(26px, 7vw, 32px);
+      height: clamp(26px, 7vw, 32px);
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -454,29 +460,21 @@
       gap: 5px;
       min-width: 0;
     }
-    .turn-badge-lbl {
-      font-size: 9.5px;
-      font-weight: 900;
-      color: #86efac;
-      background: rgba(0, 168, 89, 0.28);
-      border-radius: 5px;
-      padding: 1px 5px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
     .turn-dist-big-sec {
-      font-size: clamp(15.5px, 4.3vw, 19px);
+      font-size: clamp(18.5px, 5.1vw, 23px);
       font-weight: 900;
-      color: #ffffff;
-      line-height: 1.05;
+      color: #fde047;
+      line-height: 1.08;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.4px;
       white-space: nowrap;
     }
     .turn-row.next-secondary .turn-name {
-      font-size: clamp(10.5px, 2.8vw, 12px);
-      color: #e2e8f0;
+      font-size: clamp(12.5px, 3.3vw, 14px);
+      color: #ffffff;
+      font-weight: 800;
       margin-top: 2px;
+      line-height: 1.2;
     }
 
     /* 폴더폰 등 넓은 화면: 좌측 상단 예시창(왼쪽)과 300m 팝업창(오른쪽)을 나란히 배치해 겹침 방지 및 시야 확보 */
@@ -645,7 +643,7 @@
     }
     .t-value { font-size: clamp(22px, 6.4vw, 31px); font-weight: 900; line-height: 1.02; font-variant-numeric: tabular-nums; margin: 0; }
     .t-value.time-main { font-size: clamp(18px, 5vw, 25px); color: #38bdf8; }
-    .t-value.cadence { color: #34d399; }
+    .t-value.cadence { color: #fde047; }
     .t-unit { font-size: clamp(11px, 3vw, 13px); font-weight: 800; color: #f1f5f9; white-space: nowrap; }
     .t-unit-inline {
       font-size: clamp(10.5px, 2.8vw, 12.5px); font-weight: 900; color: #e2e8f0;
@@ -662,8 +660,8 @@
     .sensor-bat-pill {
       margin-top: 0; padding: 1px 5px; border-radius: 7px;
       font-size: clamp(9.5px, 2.4vw, 11px); font-weight: 800;
-      background: rgba(20, 83, 45, 0.62); border: 1px solid rgba(74, 222, 128, 0.65);
-      color: #86efac; white-space: nowrap; line-height: 1.1;
+      background: rgba(20, 83, 45, 0.72); border: 1px solid rgba(134, 239, 172, 0.75);
+      color: #ffffff; white-space: nowrap; line-height: 1.1;
       display: none; flex-shrink: 0;
     }
 
@@ -1621,7 +1619,7 @@
       <div id="idle-clock-pill" class="idle-clock-pill">--:--</div>
 
       <div class="sensor-pills">
-        <span id="main-ver-pill" class="main-ver-pill">Ver16</span>
+        <span id="main-ver-pill" class="main-ver-pill">Ver17</span>
         <button type="button" data-ble-btn="1" id="pill-hr" class="ble-pill" onclick="handleSensorClick('hr')">
           <span id="dot-hr" class="dot"></span>
           <span id="txt-hr">티커핏</span>
@@ -1644,7 +1642,7 @@
         <div class="nav-right-col">
           <div id="nav-eta-text" class="nav-eta-full">도착 --:-- (약 --분)</div>
           <div class="nav-right-sub">
-            <span id="nav-arrow-icon" style="font-size:16px; font-weight:900; color:#86efac;">⬆</span>
+            <span id="nav-arrow-icon" style="font-size:17px; font-weight:900; color:#fde047;">⬆</span>
             <button onclick="openMidRideRouteChange()" style="background:rgba(0,168,89,0.38); border:1px solid #86efac; color:#dcfce7; border-radius:8px; padding:3px 7px; font-size:11px; font-weight:800; cursor:pointer;">GPX변경</button>
             <button onclick="clearRoute()" style="background:rgba(239,68,68,0.38); border:1px solid #ef4444; color:#fca5a5; border-radius:8px; padding:3px 8px; font-size:11px; font-weight:800; cursor:pointer;">종료</button>
           </div>
@@ -1699,7 +1697,6 @@
             <div id="turn2-icon" class="turn-sec-icon"></div>
             <div class="turn-sec-content">
               <div class="turn-sec-top">
-                <span class="turn-badge-lbl">다다음</span>
                 <span id="turn2-dist" class="turn-dist-big-sec">--</span>
               </div>
               <span id="turn2-name" class="turn-name">목적지 지정 시 표시</span>
@@ -1852,10 +1849,10 @@
   </div>
 </div>
 
-<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v16) -->
+<!-- 6. GPX 코스 관리 & 카카오맵 GPX 안내 창 (v17) -->
 <div id="view-map-explorer" class="full-overlay-view">
   <div class="view-header kakao-bike-header gpx-header-grid">
-    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v16</span></h2>
+    <h2 id="explorer-view-title" class="gpx-hdr-left">📂 GPX 코스 <span class="ver-badge">v17</span></h2>
     <div class="gpx-hdr-center">
       <label class="close-view-btn" style="background:#00a859; border:1px solid #86efac; cursor:pointer; display:inline-flex; align-items:center; padding:7px 14px; font-weight:900;">
         + 등록
@@ -2011,7 +2008,7 @@
 <!-- 메뉴 & 신체정보 관리 창 -->
 <div id="view-menu" class="full-overlay-view">
   <div class="view-header">
-    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v16</span></h2>
+    <h2>☰ 설정 및 신체정보 관리 <span class="ver-badge">v17</span></h2>
     <button class="close-view-btn" onclick="closeMenuView()">닫기 ✕</button>
   </div>
 
@@ -2095,7 +2092,7 @@
 
     <div class="form-section">
       <h3>⚙️ 화면 및 카카오 API 키 설정</h3>
-      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v16</span> (카카오맵 GPX 전용 최적화)</div>
+      <div style="font-size:12px; color:#86efac; font-weight:800;">앱 버전: <span id="menu-app-version">v17</span> (카카오맵 GPX 전용 최적화)</div>
       <button class="action-btn btn-records" style="background:#0284c7;" onclick="requestAppFullScreen()">⛶ 브라우저 전체화면 전환 (주소창 숨김)</button>
       <div class="search-input-row" style="margin-top:4px;">
         <input id="menu-kakao-key" class="std-input" type="text" placeholder="카카오 JavaScript 앱 키" />
@@ -2105,7 +2102,7 @@
   </div>
 </div>
 <script>
-  const APP_VERSION = "v16";
+  const APP_VERSION = "v17";
   const DEFAULT_KAKAO_APP_KEY = "d5b135ce49858fc17e10e8e73424c754";
   const KEY_API = "bikenavi_kakao_key_v4";
   const KEY_PROFILE = "bikenavi_body_profile_v4";
@@ -3636,6 +3633,7 @@
     }
     const prevName = target.name;
     target.name = trimmed;
+    target.updatedAt = Date.now();
     saveGpxLibrary(lib);
     localStorage.setItem("bikenavi_env_updated_at_v12", String(Date.now()));
     if (typeof syncRecordsWithCloud === "function") syncRecordsWithCloud(false, true);
@@ -4698,23 +4696,8 @@
 
     const dM = Math.max(0, nextTurn.distM);
 
-    // 500m 이내부터 카카오맵 스타일 접근 팝업창 표시 (50m 이하/잠시후 오렌지 전환)
-    if (popup && arrowEl && distEl && labelEl) {
-      arrowEl.innerHTML = getKakaoTurnSvg(nextTurn.icon || "⬆️", 40);
-      distEl.textContent = dM <= 25 ? `잠시 후 (${Math.max(5, Math.round(dM))}m)` : formatShortDist(dM);
-      labelEl.textContent = nextTurn.label || "직진";
-      if (fillEl) {
-        const pct = Math.max(0, Math.min(100, (dM / 500) * 100));
-        fillEl.style.width = `${pct.toFixed(1)}%`;
-      }
-      if (nextTxtEl) {
-        nextTxtEl.textContent = secondTurn
-          ? `이후 ${secondTurn.label} (${formatShortDist(secondTurn.distM)})`
-          : "이후 최종 목적지 도착";
-      }
-      popup.classList.toggle("imminent", dM <= 50);
-      popup.style.display = "flex";
-    }
+    // v17: 500m 전 팝업창 비활성화 (좌측 상단 고정 안내창 #turn-guide-card 로만 표시, 음성 안내는 유지)
+    hideTurnApproachPopup();
 
     // 카카오맵 거리별 음성안내: 500m / 300m / 100m / 50m / 잠시 후(25m 이내)
     if (isReroutingNow || isOffRouteAlertActive) return;
@@ -4838,7 +4821,7 @@
   // =========================================================================
   function getGradientColorInfo(gradePct) {
     if (gradePct < -2.0) return { color: "#38bdf8", fill: "rgba(56, 189, 248, 0.45)", label: "내리막" };
-    if (gradePct < 3.0)  return { color: "#22c55e", fill: "rgba(34, 197, 94, 0.45)", label: "평지" };
+    if (gradePct < 3.0)  return { color: "#ffffff", fill: "rgba(34, 197, 94, 0.45)", label: "평지" };
     if (gradePct < 6.0)  return { color: "#eab308", fill: "rgba(234, 179, 8, 0.48)", label: "완만" };
     if (gradePct < 10.0) return { color: "#f97316", fill: "rgba(249, 115, 22, 0.52)", label: "급경사" };
     return { color: "#ef4444", fill: "rgba(239, 68, 68, 0.55)", label: "초급경사" };
@@ -5924,8 +5907,14 @@
     const pushItem = (c) => {
       if (!c || !c.id || (deletedSet && deletedSet.has(c.id))) return;
       const prev = map.get(c.id);
-      if (!prev) map.set(c.id, c);
-      else if ((c.points || []).length >= (prev.points || []).length) map.set(c.id, c);
+      if (!prev) {
+        map.set(c.id, c);
+      } else {
+        const cTs = Number(c.updatedAt || 0);
+        const pTs = Number(prev.updatedAt || 0);
+        if (cTs > pTs) map.set(c.id, c);
+        else if (cTs === pTs && (c.points || []).length >= (prev.points || []).length) map.set(c.id, c);
+      }
     };
     (Array.isArray(remoteList) ? remoteList : []).forEach(pushItem);
     (Array.isArray(localList) ? localList : []).forEach(pushItem);
@@ -5996,52 +5985,120 @@
     if (typeof syncItsSettingsToMenu === "function") syncItsSettingsToMenu();
   }
 
+  function cleanSyncInput(val, stripAllSpaces = false) {
+    let s = String(val || "").replace(/[\u200B-\u200D\uFEFF\r\n\t]/g, "").trim();
+    if (stripAllSpaces) s = s.replace(/\s+/g, "");
+    return s;
+  }
+
+  function explainGitHubHttpError(status, msg = "") {
+    if (status === 401) return "401 토큰 오류 (만료 또는 오타)";
+    if (status === 403) return "403 권한 부족 (토큰 Contents: Read&Write 필요)";
+    if (status === 404) return "404 저장소/브랜치/파일 없음 (또는 토큰 권한 확인)";
+    if (status === 409) return "409 충돌 (SHA 불일치 · 다시 동기화 시도)";
+    if (status === 422) return "422 요청 형식 오류";
+    return msg ? `${status} (${msg})` : `HTTP ${status}`;
+  }
+
+  async function githubPutWithShaRetry(apiUrl, branch, headers, message, jsonContent, initialSha) {
+    let shaToUse = initialSha || null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const bodyObj = {
+        message,
+        content: encodeUtf8ToBase64(jsonContent),
+        branch
+      };
+      if (shaToUse) bodyObj.sha = shaToUse;
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify(bodyObj)
+      });
+      if (putRes.ok) return { ok: true, status: putRes.status, error: null };
+      if (putRes.status === 409 && attempt === 0) {
+        try {
+          const refRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: "no-store" });
+          if (refRes.ok) {
+            const refData = await refRes.json();
+            shaToUse = refData && refData.sha ? refData.sha : shaToUse;
+            continue;
+          }
+        } catch (_) {}
+      }
+      const errJson = await putRes.json().catch(() => ({}));
+      return { ok: false, status: putRes.status, error: explainGitHubHttpError(putRes.status, errJson && errJson.message ? errJson.message : "") };
+    }
+    return { ok: false, status: 409, error: explainGitHubHttpError(409) };
+  }
+
   async function syncEnvWithCloud(cfg, headers, forcePushIfToken = false) {
     const envApiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeURIComponent(ENV_CLOUD_FILENAME)}`;
     const envRawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch)}/${encodeURIComponent(ENV_CLOUD_FILENAME)}?t=${Date.now()}`;
     let remoteEnv = null;
     let remoteEnvSha = null;
+    let fetchedEnv = false;
+    let pushedEnv = false;
+    let envError = null;
 
     try {
       const res = await fetch(`${envApiUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers, cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         remoteEnvSha = data && data.sha ? data.sha : null;
-        if (data && data.content) remoteEnv = JSON.parse(decodeBase64ToUtf8(data.content));
+        if (data && data.content) {
+          remoteEnv = JSON.parse(decodeBase64ToUtf8(data.content));
+          fetchedEnv = true;
+        }
+      } else if (res.status === 404) {
+        fetchedEnv = true; // 최초 업로드 전
+      } else if (res.status === 401 || res.status === 403) {
+        const errJson = await res.json().catch(() => ({}));
+        envError = explainGitHubHttpError(res.status, errJson && errJson.message ? errJson.message : "");
       }
-    } catch (_) {}
+    } catch (_) {
+      envError = "네트워크/CORS 오류";
+    }
 
-    if (!remoteEnv && !cfg.token) {
+    if (!remoteEnv && !cfg.token && !envError) {
       try {
         const rawRes = await fetch(envRawUrl, { cache: "no-store" });
-        if (rawRes.ok) remoteEnv = await rawRes.json();
+        if (rawRes.ok) {
+          remoteEnv = await rawRes.json();
+          fetchedEnv = true;
+        } else if (rawRes.status === 404) {
+          fetchedEnv = true;
+        }
       } catch (_) {}
     }
 
     if (remoteEnv) applyImportedEnvPayload(remoteEnv, false);
 
-    if (cfg.token) {
+    if (cfg.token && !envError) {
       const localEnv = buildFullEnvPayload();
       const remoteCount = remoteEnv && Array.isArray(remoteEnv.gpxLibrary) ? remoteEnv.gpxLibrary.length : -1;
       const remoteTs = remoteEnv ? Number(remoteEnv.updatedAt || 0) : 0;
-      const needEnvPush = forcePushIfToken || !remoteEnv || localEnv.gpxLibrary.length !== remoteCount || localEnv.updatedAt > remoteTs;
+      const remoteDelCnt = remoteEnv && Array.isArray(remoteEnv.deletedGpxIds) ? remoteEnv.deletedGpxIds.length : 0;
+      const needEnvPush = forcePushIfToken || !remoteEnv || localEnv.gpxLibrary.length !== remoteCount || localEnv.deletedGpxIds.length !== remoteDelCnt || localEnv.updatedAt > remoteTs;
       if (needEnvPush) {
         const nowKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 16);
-        const bodyObj = {
-          message: `Sync Bike Navi env & GPX (${localEnv.gpxLibrary.length} courses · ${nowKst} KST)`,
-          content: encodeUtf8ToBase64(JSON.stringify(localEnv)),
-          branch: cfg.branch
-        };
-        if (remoteEnvSha) bodyObj.sha = remoteEnvSha;
         try {
-          await fetch(envApiUrl, {
-            method: "PUT",
-            headers: { ...headers, "Content-Type": "application/json" },
-            body: JSON.stringify(bodyObj)
-          });
-        } catch (_) {}
+          const putOut = await githubPutWithShaRetry(
+            envApiUrl,
+            cfg.branch,
+            headers,
+            `Sync Bike Navi env & GPX (${localEnv.gpxLibrary.length} courses · ${nowKst} KST)`,
+            JSON.stringify(localEnv),
+            remoteEnvSha
+          );
+          if (putOut.ok) pushedEnv = true;
+          else envError = putOut.error;
+        } catch (_) {
+          envError = "환경 업로드 네트워크 오류";
+        }
       }
     }
+    return { fetchedEnv, pushedEnv, envError };
   }
 
   function detectDefaultCloudSyncConfig() {
@@ -6064,11 +6121,11 @@
       const saved = JSON.parse(localStorage.getItem(KEY_CLOUD_SYNC) || "null");
       if (saved && typeof saved === "object") {
         return {
-          owner: (saved.owner || def.owner).trim(),
-          repo: (saved.repo || def.repo).trim(),
-          branch: (saved.branch || def.branch).trim(),
-          file: (saved.file || def.file).trim(),
-          token: (saved.token || "").trim()
+          owner: cleanSyncInput(saved.owner || def.owner, true),
+          repo: cleanSyncInput(saved.repo || def.repo, true),
+          branch: cleanSyncInput(saved.branch || def.branch, true),
+          file: cleanSyncInput(saved.file || def.file, false),
+          token: cleanSyncInput(saved.token || "", true)
         };
       }
     } catch (_) {}
@@ -6106,11 +6163,11 @@
 
   async function saveCloudSyncConfigAndSync() {
     const cfg = {
-      owner: (document.getElementById("sync-gh-owner")?.value || "").trim(),
-      repo: (document.getElementById("sync-gh-repo")?.value || "").trim(),
-      branch: (document.getElementById("sync-gh-branch")?.value || "main").trim() || "main",
-      file: (document.getElementById("sync-gh-file")?.value || "ride_records.json").trim() || "ride_records.json",
-      token: (document.getElementById("sync-gh-token")?.value || "").trim()
+      owner: cleanSyncInput(document.getElementById("sync-gh-owner")?.value, true),
+      repo: cleanSyncInput(document.getElementById("sync-gh-repo")?.value, true),
+      branch: cleanSyncInput(document.getElementById("sync-gh-branch")?.value, true) || "main",
+      file: cleanSyncInput(document.getElementById("sync-gh-file")?.value, false) || "ride_records.json",
+      token: cleanSyncInput(document.getElementById("sync-gh-token")?.value, true)
     };
     if (!cfg.owner || !cfg.repo) {
       alert("GitHub 아이디와 저장소 이름을 입력해 주세요.");
@@ -6192,6 +6249,8 @@
       let remoteRecords = [];
       let remoteSha = null;
       let fetchedRemote = false;
+      let pushedOk = false;
+      let recError = null;
 
       try {
         const res = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers, cache: "no-store" });
@@ -6208,8 +6267,13 @@
         } else if (res.status === 404) {
           fetchedRemote = true;
           remoteRecords = [];
+        } else {
+          const errJson = await res.json().catch(() => ({}));
+          recError = explainGitHubHttpError(res.status, errJson && errJson.message ? errJson.message : "");
         }
-      } catch (_) {}
+      } catch (_) {
+        recError = "네트워크/CORS 오류";
+      }
 
       if (!fetchedRemote && !cfg.token) {
         try {
@@ -6219,9 +6283,11 @@
             if (Array.isArray(parsed)) {
               remoteRecords = parsed;
               fetchedRemote = true;
+              recError = null;
             }
           } else if (rawRes.status === 404) {
             fetchedRemote = true;
+            recError = null;
           }
         } catch (_) {}
       }
@@ -6237,35 +6303,47 @@
         JSON.stringify(merged.map((r) => r.id)) !== JSON.stringify(remoteRecords.map((r) => r.id))
       );
 
-      let pushedOk = false;
-      if (needPush) {
-        const nowKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 16);
-        const bodyObj = {
-          message: `Sync Bike Navi ride records (${merged.length} rides · ${nowKst} KST)`,
-          content: encodeUtf8ToBase64(JSON.stringify(merged)),
-          branch: cfg.branch
-        };
-        if (remoteSha) bodyObj.sha = remoteSha;
-
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers: { ...headers, "Content-Type": "application/json" },
-          body: JSON.stringify(bodyObj)
-        });
-        if (putRes.ok) {
-          pushedOk = true;
-        } else if (interactive) {
-          const errJson = await putRes.json().catch(() => ({}));
-          setCloudSyncStatusText(`⚠️ 업로드 실패: ${errJson.message || putRes.status}`, "#facc15");
+      if (needPush && (!recError || forcePushIfToken)) {
+        try {
+          const nowKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 16);
+          const putOut = await githubPutWithShaRetry(
+            apiUrl,
+            cfg.branch,
+            headers,
+            `Sync Bike Navi ride records (${merged.length} rides · ${nowKst} KST)`,
+            JSON.stringify(merged),
+            remoteSha
+          );
+          if (putOut.ok) {
+            pushedOk = true;
+            recError = null;
+          } else {
+            recError = putOut.error;
+          }
+        } catch (_) {
+          recError = "기록 업로드 네트워크 오류";
         }
       }
 
-      await syncEnvWithCloud(cfg, headers, forcePushIfToken);
+      // 독립 try/catch: ride_records.json 이 실패/404여도 bike_navi_env.json(GPX·설정)은 계속 동기화
+      let envResult = { fetchedEnv: false, pushedEnv: false, envError: null };
+      try {
+        envResult = await syncEnvWithCloud(cfg, headers, forcePushIfToken);
+      } catch (_) {
+        envResult = { fetchedEnv: false, pushedEnv: false, envError: "환경 동기화 오류" };
+      }
+
       const gpxCnt = loadGpxLibrary().length;
       const timeHm = getNowTimeStrings().hm;
-      if (pushedOk) {
+      const errSummary = recError || envResult.envError;
+      if (errSummary) {
+        setCloudSyncStatusText(`⚠️ 동기화 오류: ${errSummary}`, "#facc15");
+        if (interactive) {
+          alert(`GitHub 클라우드 동기화 실패\n원인: ${errSummary}\n\n• 토큰은 Fine-grained 토큰의 Contents: Read and write(또는 Classic repo) 권한이 필요합니다.`);
+        }
+      } else if (pushedOk || envResult.pushedEnv) {
         setCloudSyncStatusText(`☁️ 클라우드 업로드 완료 (기록 ${merged.length} · GPX ${gpxCnt} · ${timeHm})`, "#4ade80");
-      } else if (fetchedRemote) {
+      } else if (fetchedRemote || envResult.fetchedEnv) {
         setCloudSyncStatusText(`☁️ 동기화 완료 (기록 ${merged.length} · GPX ${gpxCnt} · ${timeHm})`, "#4ade80");
       } else {
         setCloudSyncStatusText(`☁️ 오프라인/대기 (기록 ${localRecords.length} · GPX ${gpxCnt})`, "#94a3b8");
